@@ -1,0 +1,53 @@
+import { z } from "zod";
+
+type Input = Record<string, string | undefined>;
+const localOrigin = z.url().refine((value) => {
+  const url = URL.parse(value);
+  if (!url) return false;
+  return value === url.origin && url.protocol === "http:" &&
+    ["localhost", "127.0.0.1"].includes(url.hostname);
+});
+const publicKey = z.string().regex(/^sb_publishable_[A-Za-z0-9_-]+$/);
+const local = z.object({
+  APP_ORIGIN: localOrigin.default("http://localhost:3000"),
+  NEXT_PUBLIC_SUPABASE_URL: localOrigin.default("http://127.0.0.1:55321"),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publicKey.optional(),
+});
+const staging = z.object({
+  APP_ORIGIN: z.url().refine((value) => {
+    const url = URL.parse(value);
+    if (!url) return false;
+    return value === url.origin && url.protocol === "https:" && url.hostname.includes(".");
+  }),
+  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: publicKey,
+  STAGING_SUPABASE_REF: z.string().regex(/^[a-z0-9]{20}$/),
+});
+
+// Called only by Next config. Never forward the process environment to a client.
+export function validateEnvironment(env: Input) {
+  const mode = env.APP_ENV ?? "development";
+  if (env.VERCEL_ENV === "production" || mode === "production") {
+    throw new Error("Production deployment is disabled during initialization");
+  }
+  if (env.VERCEL_ENV === "preview" && mode !== "staging") {
+    throw new Error("Preview requires staging configuration");
+  }
+  if (mode === "staging") {
+    const result = staging.safeParse(env);
+    if (!result.success || result.data.NEXT_PUBLIC_SUPABASE_URL !==
+        `https://${result.data.STAGING_SUPABASE_REF}.supabase.co`) {
+      throw new Error("Invalid staging environment or project mismatch");
+    }
+    return result.data;
+  }
+  const result = local.safeParse({
+    ...env,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+      env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || undefined,
+  });
+  if (mode !== "development" || !result.success) {
+    throw new Error("Invalid development environment");
+  }
+  return result.data;
+}

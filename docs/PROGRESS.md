@@ -1,8 +1,8 @@
 # Delivery status
 
-Phase 00 documentation prepared. 1 of 19 phases at documentation checkpoint. Zero implementation phases completed. Phase 01 awaits authorization. Production checklist 0/19.
+Phases 00 and 01 complete locally. 2 of 19 phases. Phase 02 awaits authorization. Production checklist 0/19.
 
-## Review record
+## Phase 00 review record
 
 Static checks cover the 19-file inventory, README links, 81 dictionary entries against the ER views, phase fields and prerequisite order, launch checklist count and pricing arithmetic. Diagram rendering and database enforcement remain untested.
 
@@ -14,7 +14,15 @@ Resolved sequencing by introducing minimal trial grants in 04 before paid billin
 
 - Founder and pilot owners — validate name, pricing, Starter website and QR boundary, member cap definition, template pair, manager limits, founding terms and conversion assumptions.
 - Operations — agree calendar anchor, credit authority, freeze limits, upgrades, refund effects, trial length, grace duration, reminder schedule and manual outage procedure.
-- Engineering — verify stack versions in 01, hosting budget, trusted domains, load targets, recovery objectives and worker scheduling before use.
+- Engineering — review hosting budget, trusted domains, load targets, recovery objectives and worker scheduling before use.
 - Provider and qualified advisers — confirm recurring payment enablement, future merchant route, taxes, invoice rules, privacy, minors, retention, cancellation and agreements before real operations.
 
-Next scope is exactly PLANS.md Phase 01. No phase has permission to push or deploy by default.
+## Phase 01 verification
+
+Baseline 922ab5f. Node 24.20.0, pnpm 10.34.10, Next 16.5.3, React 19.3.1, TypeScript 6.0.3, Tailwind 4.3.5 and shadcn 4.24.1. TypeScript 7 exceeds the typescript-eslint peer ceiling. ESLint 10 uses the Next core web vitals plugin, React Hooks and typescript-eslint directly because the preset imports plugins limited to ESLint 9. Strict peer resolution enabled.
+
+- Local Supabase CLI 2.109.0 matched cached Docker images after newer image downloads failed. Changed ports after a bind conflict on 54322. Local start and db reset --local --no-seed passed on an empty gymos instance. Checked zero public tables before and after. Stopped the stack. No hosted connection.
+- shadcn info detected App Router, RSC, TypeScript and Tailwind v4. No design system components added yet.
+- Clean staged tree exported via git checkout-index, no node_modules or environment files. With CI=true and shared package store, frozen install, lint with zero warnings, typecheck, 12 Vitest checks, optimized build and 2 Playwright Chromium checks passed. Mobile is emulated. Initial anonymous PostCSS export warning fixed before rerun.
+- GitHub Actions checked locally for YAML structure, pinned references and read-only permissions. No hosted run, staging credentials, real devices or deployment tested. Production dependency audit reported no known vulnerabilities. Pattern scan is limited to common secret formats.
+- Setup instructions in README.md. No gym features or business migrations. Next phase is design system only after review.

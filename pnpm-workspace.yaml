@@ -1,0 +1,5 @@
+strictPeerDependencies: true
+onlyBuiltDependencies:
+  - sharp
+  - esbuild
+  - supabase

@@ -14,6 +14,8 @@ Planning estimate 12–16 weeks. Week 1 planning and interviews, 2–3 foundatio
 
 ## Phase 01 — Initialization
 
+Local checks passed. Hosted CI remains unobserved. See PROGRESS.md.
+
 - Dependencies — 00
 - Scope and implementation tasks — Follow PLANS.md for stable versions, strict Next.js, pnpm, Tailwind, shadcn, local Supabase, env validation, Vitest, Playwright and CI.
 - Acceptance criteria — Clean frozen install, lint, typecheck, smoke and production build pass without credentials in Git.
