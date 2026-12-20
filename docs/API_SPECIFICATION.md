@@ -25,3 +25,7 @@ Relative to ROUTES.md hosts. Server components may call the same services direct
 | GET /admin/tenants, PATCH /admin/tenants/{id} | Platform MFA, revision and reason on change | Metadata only |
 
 Require Idempotency-Key for retryable creates and financial commands. Same actor, tenant, operation and key returns prior outcome after authorization, changed digest returns 409. Use provider ID for callbacks. Writes check expected revision under lock. Return 200 read/update, 201 created, 202 queued. Errors {code,fieldErrors,requestId} with 400 malformed, 401 missing session, 403 denied, 404 hidden object, 409 conflict, 422 invalid rule, 429 throttled with Retry-After, 503 temporary dependency failure. Never expose SQL, secrets or unrelated record existence.
+
+## Phase 03 actual transport
+
+POST /api/access is the internal same-origin form endpoint. No v1 business endpoints are live. Strict JSON actions include login (email, password), session, logout, enroll, verify (factor, code), invite (email, branch, role) and accept (token). No client tenant or profile field. Roles allowed for invites are reception, manager and member. Existing verified accounts accept codes on the issuing host. The response state is signedOut, unassigned, mfa, gym or platform. Store no response in shared caches. Invitation codes are random single-use values with SHA-256 digests and a 24-hour expiry. Replays and unauthorized actions fail. The future public v1 contract remains deferred.

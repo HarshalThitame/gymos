@@ -34,6 +34,8 @@ Local checks passed. See PROGRESS.md.
 
 ## Phase 03 — Auth and RBAC
 
+Local gates passed. See PROGRESS.md and the policy inventory in DATABASE.md.
+
 - Dependencies — 02
 - Scope and implementation tasks — Migrate identity, grants and host registry, add login, MFA, invitations, policy helpers and audit.
 - Acceptance criteria — Unknown host denied, multi-gym roles isolated, platform has no private access.

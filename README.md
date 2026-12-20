@@ -46,3 +46,20 @@ On a fresh Linux runner install Chromium system dependencies first (CI uses --wi
 ## Staging boundary
 
 Use .env.staging.example as a checklist for a separate staging environment. Set APP_ENV=staging, an HTTPS application origin, the dedicated project's URL and publishable key, and a separately controlled STAGING_SUPABASE_REF. Verify the project identity with its administrator. Validation checks format and URL/reference agreement only. Preview builds require staging. APP_ENV=production and Vercel production are blocked in this phase. NODE_ENV=production alone selects an optimized local build. No remote project is provisioned or linked.
+
+## Phase 03 local access
+
+The root remains a public synthetic design preview. Login is available only on a registered gym hostname or the separate administrator host. A verified account must already exist. No default account, public onboarding or automatic owner assignment is included.
+
+With Docker, Node, Corepack and Python 3 installed, use the following steps on an isolated development machine. Keep local Supabase ports private.
+
+```sh
+corepack pnpm db:start
+corepack pnpm exec supabase migration up --local
+python3 scripts/local_auth.py
+corepack pnpm dev
+```
+
+The one-time helper provisions the local gymos_runtime login and writes a mode 0600 .env.local only if neither password nor file exists. Keep this file private. Existing installations should preserve their configuration and use an independently provisioned runtime login. The restricted role is the only allowed application DB login. Never set its URL to the migration connection.
+
+Open http://admin.localhost:3000/login for the platform gate. For gyms use http://{verified-slug}.localhost:3000/login after a domain has been provisioned. No permanent gym data is seeded. See [test instructions](docs/TESTING.md) for ephemeral local fixtures.

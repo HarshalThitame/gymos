@@ -157,3 +157,9 @@ G means global identity, platform or catalog with restricted grants. T requires 
 ## Duplication and evolution
 
 Identity is global, member data local and optional to link. Preserve contract and invoice snapshots when catalogs change. History records transitions, audit records actors. Calculate balances from posted records. Enquiry converts once to a gym lead. Sales leads belong exclusively to GYMOS. Keep subscriptions separate from gym contracts and payment tables. Professional replaces the proposed Elite label. Demo fixtures live outside production. Use reviewed forward migrations with backfill checks and recovery instructions.
+
+## Phase 03 policy inventory
+
+Both migrations target the private gymos schema. profiles.id is the Auth user UUID. branches, tenants and profiles provide SELECT only under own_branch, own_tenant and own_profile. All other tables have RLS with no direct runtime policies. This includes tenant_settings, tenant_domains, tenant_users, branch_grants, roles, permissions, role_permissions, platform_admins, invitations, audit_logs, platform_audit, session_hosts and limits. No direct browser grants. Only reviewed server functions can perform scoped writes. Service credentials are excluded from app requests.
+
+resolve_host reads verified active mappings. grants_for_actor joins live tenant, branch and role grants. allowed checks both capability and branch. access_info checks platform and gym separately. bind_session links Auth sessions to a host. The trusted runtime sets actor, assurance and host in a transaction. Never expose this login or arbitrary SQL to clients. Expiring limits use a digest key. session_hosts inherits provider session lifetime. Future migration review must explicitly enable RLS and revoke public function access. Recovery is to stop access, preserve audit and apply a reviewed forward migration.

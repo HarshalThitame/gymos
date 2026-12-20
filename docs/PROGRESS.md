@@ -1,6 +1,6 @@
 # Delivery status
 
-Phases 00–02 complete locally. 3 of 19 phases. Phase 03 awaits authorization. Production checklist 0/19.
+Phases 00–03 complete locally. 4 of 19 phases. Phase 04 awaits authorization. Production checklist 0/19.
 
 ## Phase 00 review record
 
@@ -30,3 +30,9 @@ Baseline 922ab5f. Node 24.20.0, pnpm 10.34.10, Next 16.5.3, React 19.3.1, TypeSc
 ## Phase 02 verification
 
 Phase 01 pushed and verified at 270cb4e. Local preview only. Lint, typecheck, 12 Vitest checks, production build and 8 Playwright checks passed. Chromium desktop and emulated mobile captured light and dark screenshots under test-results. Tested widths from 320 to 1280, reduced motion, chart data, form validation, temporary search results, sidebar, drawer and retry. Fixed dialog focus restoration after Escape. Axe WCAG A/AA checks covered the overview in both themes. No physical device, manual screen reader, hosted CI or persistence verification. Stop before Phase 03.
+
+## Phase 03 verification
+
+Baseline 681b05b. Two migrations applied locally with 16 RLS tables. Restricted role tests passed for dual gym membership, separate branch rights, forged writes, platform privacy, denied direct grants, pending domains and reused connections. Local Supabase and the compiled Next server passed verified account login, owner and platform TOTP, backup device recovery, invitation email binding, replay rejection, revocation and audit checks. An early MFA-required response returned 200 for a denied invitation attempt. Corrected it to 403 and reran the integration suite. Zero synthetic users and tenants remained.
+
+Lint, typecheck, production build, 20 Vitest cases and 10 desktop/mobile Playwright cases passed. Mobile Chromium also tested real local login, cookie flags, resume and logout with ephemeral fixtures. No physical device, hosted database, hosted CI, ingress or deployment checked. Login is host scoped. The existing design preview has no private data. Account provisioning and trial grants remain Phase 04. Recovery requires a previously verified backup factor.

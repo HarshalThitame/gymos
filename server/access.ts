@@ -1,0 +1,268 @@
+import "server-only";
+import postgres from "postgres";
+import { createHash, randomBytes } from "node:crypto";
+import { z } from "zod";
+import { validateEnvironment } from "@/lib/env";
+import { authority } from "@/lib/host";
+import { NextRequest, NextResponse } from "next/server";
+
+const email = z.email().max(254).toLowerCase();
+const action = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("login"),
+    email,
+    password: z.string().min(1).max(256),
+  }),
+  z.strictObject({
+    action: z.literal("verify"),
+    factor: z.uuid(),
+    code: z.string().regex(/^\d{6}$/),
+  }),
+  z.strictObject({
+    action: z.literal("invite"),
+    email,
+    branch: z.uuid(),
+    role: z.enum(["manager", "reception", "member"]),
+  }),
+  z.strictObject({
+    action: z.literal("accept"),
+    token: z.string().regex(/^[a-f0-9]{64}$/),
+  }),
+  z.strictObject({ action: z.literal("session") }),
+  z.strictObject({ action: z.literal("logout") }),
+  z.strictObject({ action: z.literal("enroll") }),
+]);
+const userSchema = z.object({
+  id: z.uuid(),
+  email_confirmed_at: z.string(),
+  factors: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        factor_type: z.string(),
+        status: z.string(),
+      }),
+    )
+    .optional(),
+});
+const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+const reply = (data: object, status = 200) =>
+  NextResponse.json(data, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+const deny = (status = 403) => reply({ error: "Access unavailable" }, status);
+let pool: ReturnType<typeof postgres> | undefined;
+
+export async function resolveHost(hostname: string) {
+  const staging = process.env.APP_ENV === "staging";
+  const dsn = process.env.GYMOS_RUNTIME_URL;
+  if (!dsn) return null;
+  const db = new URL(dsn);
+  if (
+    db.username !== "gymos_runtime" ||
+    (!staging && !["127.0.0.1", "localhost"].includes(db.hostname))
+  )
+    return null;
+  const sql = (pool ??= postgres(dsn, {
+    prepare: false,
+    max: 5,
+    connect_timeout: 5,
+    idle_timeout: 15,
+    ssl: staging ? "verify-full" : false,
+    onnotice: () => {},
+  }));
+  const platform =
+    hostname ===
+    (staging ? process.env.GYMOS_PLATFORM_HOST : "admin.localhost");
+  const host = platform ? "@platform" : hostname;
+  if (!platform) {
+    const [domain] = await sql`select gymos.resolve_host(${host}) as id`;
+    if (!domain?.id) return null;
+  }
+  return { sql, host };
+}
+
+export async function access(req: NextRequest) {
+  const staging = process.env.APP_ENV === "staging";
+  const hostname = authority(req.headers, staging);
+  if (
+    !hostname ||
+    !req.headers.get("content-type")?.startsWith("application/json")
+  )
+    return deny();
+  const length = Number(req.headers.get("content-length"));
+  if (!Number.isInteger(length) || length < 1 || length > 4096)
+    return deny(400);
+  const parsed = action.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return deny(400);
+  const input = parsed.data;
+  const env = validateEnvironment(process.env);
+  const key = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!key) return deny(503);
+  const context = await resolveHost(hostname);
+  if (!context) return deny(404);
+  const { sql, host } = context;
+  const cookie = staging ? "__Host-gymos" : "gymos";
+  let token = req.cookies.get(cookie)?.value;
+  const limits = async (id: string, cap: number) => {
+    const [result] =
+      await sql`select gymos.throttle(${sha(input.action + "|" + id)},${cap}) as ok`;
+    return result?.ok === true;
+  };
+  if (input.action !== "logout") {
+    // Only a trusted ingress may populate the staging client IP header.
+    const ip = staging ? req.headers.get("x-vercel-forwarded-for") : "loopback";
+    if (!ip || !(await limits("ip:" + ip, 120))) return deny(429);
+    if (input.action === "login" && !(await limits("email:" + input.email, 10)))
+      return deny(429);
+  }
+  async function provider(path: string, body?: object) {
+    const response = await fetch(
+      env.NEXT_PUBLIC_SUPABASE_URL + "/auth/v1/" + path,
+      {
+        method: body ? "POST" : "GET",
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          apikey: key!,
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: "Bearer " + token } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      },
+    );
+    if (!response.ok) throw new Error("Auth denied");
+    return response.status === 204 ? null : response.json();
+  }
+  if (input.action === "logout") {
+    if (token) await provider("logout?scope=local", {}).catch(() => null);
+    const out = reply({ state: "signedOut" });
+    out.cookies.set(cookie, "", {
+      path: "/",
+      secure: staging,
+      httpOnly: true,
+      sameSite: "strict",
+      maxAge: 0,
+    });
+    return out;
+  }
+  const authResult = z.object({ access_token: z.string() });
+  if (input.action === "login") {
+    token = undefined;
+    token = authResult.parse(
+      await provider("token?grant_type=password", {
+        email: input.email,
+        password: input.password,
+      }),
+    ).access_token;
+  }
+  if (!token) return deny(401);
+  // Validate this exact token with Auth before reading its assurance and session claims.
+  async function identity(jwt: string) {
+    const user = userSchema.parse(await provider("user"));
+    const claims = z
+      .object({
+        sub: z.uuid(),
+        session_id: z.uuid(),
+        aal: z.enum(["aal1", "aal2"]),
+        exp: z.number(),
+      })
+      .parse(
+        JSON.parse(Buffer.from(jwt.split(".")[1]!, "base64url").toString()),
+      );
+    if (user.id !== claims.sub || claims.exp <= Date.now() / 1000)
+      throw new Error("Invalid session");
+    return { user, claims };
+  }
+  let verified = await identity(token);
+  if (
+    ["invite", "accept", "verify", "enroll"].includes(input.action) &&
+    !(await limits("user:" + verified.user.id, 10))
+  )
+    return deny(429);
+  async function scoped<T>(work: (tx: postgres.TransactionSql) => Promise<T>) {
+    const { claims } = verified;
+    return sql.begin(async (tx) => {
+      await tx`select set_config('gymos.actor',${claims.sub},true),set_config('gymos.host',${host},true),set_config('gymos.aal',${claims.aal},true)`;
+      const [session] =
+        await tx`select gymos.bind_session(${claims.session_id},${input.action === "login"}) as ok`;
+      if (!session?.ok) throw new Error("Session denied");
+      return work(tx);
+    });
+  }
+  if (input.action === "verify" || input.action === "enroll") {
+    await scoped(async () => true);
+    if (input.action === "enroll") {
+      if (
+        verified.user.factors?.some((f) => f.status === "verified") &&
+        verified.claims.aal !== "aal2"
+      )
+        return deny();
+      const factor = z
+        .object({ id: z.uuid(), totp: z.object({ secret: z.string() }) })
+        .parse(
+          await provider("factors", {
+            factor_type: "totp",
+            friendly_name: "GYMOS " + randomBytes(4).toString("hex"),
+          }),
+        );
+      return reply({
+        state: "mfa",
+        factor: factor.id,
+        secret: factor.totp.secret,
+      });
+    }
+    const path = "factors/" + input.factor;
+    const challenge = z
+      .object({ id: z.uuid() })
+      .parse(await provider(path + "/challenge", {}));
+    token = authResult.parse(
+      await provider(path + "/verify", {
+        challenge_id: challenge.id,
+        code: input.code,
+      }),
+    ).access_token;
+    verified = await identity(token);
+    if (verified.claims.aal !== "aal2") return deny();
+  }
+  const factors =
+    verified.user.factors
+      ?.filter((f) => f.status === "verified" && f.factor_type === "totp")
+      .map((f) => f.id) ?? [];
+  const result = await scoped(async (tx) => {
+    if (input.action === "invite" && verified.claims.aal !== "aal2")
+      throw new Error("MFA required");
+    const restricted = verified.claims.aal !== "aal2" && factors.length > 0;
+    if (restricted && input.action === "accept")
+      throw new Error("MFA required");
+    if (restricted) return { state: "mfa", factors };
+    if (input.action === "accept")
+      await tx`select gymos.accept_invite(${sha(input.token)})`;
+    const [access] = await tx`select gymos.access_info() as state`;
+    const state = access?.state;
+    if (state === "denied") throw new Error("Denied");
+    if (state !== "gym") return { state, factors };
+    const grants =
+      await tx`select distinct b.id,b.code,g.role_code as role,gymos.allowed(b.id,'staff.invite') as invite
+      from gymos.branches b join gymos.grants_for_actor() g on g.branch=b.id order by b.code`;
+    if (input.action === "invite") {
+      const secret = randomBytes(32).toString("hex");
+      await tx`select gymos.issue_invite(${input.branch},${input.email},${input.role},${sha(secret)})`;
+      return { state, grants, secret };
+    }
+    return { state, grants };
+  });
+  const out = reply(result);
+  if (input.action === "login" || input.action === "verify") {
+    out.cookies.set(cookie, token, {
+      path: "/",
+      secure: staging,
+      httpOnly: true,
+      sameSite: "strict",
+      expires: new Date(verified.claims.exp * 1000),
+    });
+  }
+  return out;
+}

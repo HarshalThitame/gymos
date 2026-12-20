@@ -1,0 +1,49 @@
+.shell.auth-shell {
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--canvas);
+}
+.auth-shell main {
+  width: min(100%, 510px);
+  padding: 16px;
+}
+.auth-shell .panel {
+  padding: clamp(18px, 5vw, 36px);
+}
+.auth-shell h1 {
+  font-size: 26px;
+  font-weight: 720;
+  margin: 24px 0 16px;
+  letter-spacing: -1px;
+}
+.auth-shell fieldset,
+.auth-shell form {
+  min-width: 0;
+}
+.auth-shell p,
+.auth-shell details,
+.auth-shell form {
+  margin: 16px 0;
+}
+.auth-shell [role="alert"] {
+  color: var(--danger);
+}
+.auth-shell summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.auth-shell code {
+  overflow-wrap: anywhere;
+}
+.auth-shell select {
+  display: block;
+  margin-bottom: 14px;
+  width: 100%;
+}
+.auth-shell .primary {
+  width: 100%;
+}
+.auth-shell fieldset:disabled {
+  opacity: 0.7;
+}

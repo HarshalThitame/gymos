@@ -35,3 +35,14 @@ Reinspect code, migrations, policy grants, services, UI states and assertions. C
 - [ ] Responsive and accessibility tests
 - [ ] Monitoring and incident drill
 - [ ] Customer support and recovery
+
+## Local identity suite
+
+Use only the isolated local stack after README setup. Python requests, Node and Playwright Chromium are required. To exercise the compiled app, run pnpm build then pnpm start -H 127.0.0.1 -p 3421 in a separate terminal. Use the following commands from the project directory.
+
+```sh
+docker exec -i supabase_db_gymos psql -X -U supabase_admin -d postgres < tests/db/identity.sql
+python3 scripts/test_auth.py 3421
+```
+
+The SQL harness uses the local container administrator solely for fixture setup and SET ROLE. It asserts permissions under gymos_runtime and rolls back fixtures. The integration harness uses local CLI settings to create synthetic verified users, sends login requests through the app, checks the mobile cookie lifecycle and uses a second enrolled TOTP factor after a time-window change. It removes its own fixtures in finally. No production URLs are accepted. Do not interrupt mid-test. Local rate limits can delay immediate repeated runs. Standard CI includes host and denial tests. Docker-backed tests run separately.

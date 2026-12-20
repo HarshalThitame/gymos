@@ -22,3 +22,9 @@ Local checks passed in a clean index export. See docs/PROGRESS.md for versions, 
 
 Baseline 270cb4e. Build semantic tokens and local typography, responsive desk and compact shells, accessible controls, form and table patterns, motion and state examples. Use synthetic local data only. Check keyboard, theme, reduced motion, contrast, snapshots and core suites. Stop before authentication.
 Local preview verified. See docs/PROGRESS.md. No database changes.
+
+## 03 · Identity and access
+
+Baseline 681b05b. Keep synthetic preview isolated. Add scoped identity migration, dedicated runtime role and local Auth configuration, host-bound login and MFA, invitation and audit paths. Verify real local Auth, adversarial SQL fixtures and browser flows. Preserve production and existing volumes. Stop before onboarding.
+
+Local gates passed as recorded in docs/PROGRESS.md. No hosted migrations. Next scope requires Phase 04 authorization.
