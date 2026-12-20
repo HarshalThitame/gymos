@@ -1,6 +1,6 @@
 # Delivery status
 
-Phases 00–03 complete locally. 4 of 19 phases. Phase 04 awaits authorization. Production checklist 0/19.
+Phases 00–04 complete locally. 5 of 19 phases. Phase 05 awaits authorization. Production checklist 0/19.
 
 ## Phase 00 review record
 
@@ -36,3 +36,9 @@ Phase 01 pushed and verified at 270cb4e. Local preview only. Lint, typecheck, 12
 Baseline 681b05b. Two migrations applied locally with 16 RLS tables. Restricted role tests passed for dual gym membership, separate branch rights, forged writes, platform privacy, denied direct grants, pending domains and reused connections. Local Supabase and the compiled Next server passed verified account login, owner and platform TOTP, backup device recovery, invitation email binding, replay rejection, revocation and audit checks. An early MFA-required response returned 200 for a denied invitation attempt. Corrected it to 403 and reran the integration suite. Zero synthetic users and tenants remained.
 
 Lint, typecheck, production build, 20 Vitest cases and 10 desktop/mobile Playwright cases passed. Mobile Chromium also tested real local login, cookie flags, resume and logout with ephemeral fixtures. No physical device, hosted database, hosted CI, ingress or deployment checked. Login is host scoped. The existing design preview has no private data. Account provisioning and trial grants remain Phase 04. Recovery requires a previously verified backup factor.
+
+## Phase 04 verification
+
+Baseline ba50885. Applied two local migrations. All 21 gymos tables have RLS. Verified parallel slug collisions, concurrent repeated activation, an unauthorized owner, AAL1 denial, single-branch capacity and expired trial writes with scripts/test_onboarding.py. The SQL role isolation regression also passed. Verified compiled mobile signup through local Mailpit, confirmation, TOTP, saved draft after reload, Growth plan, activation replay, resized logo, owner workspace and tenant sign-in page. Phase 03 live local authentication regression passed. Final disposable users and tenants count was zero.
+
+Lint, strict typecheck, 31 Vitest checks, production build and 12 Playwright checks passed. Vite warns about future native config loading of vitest.config.ts. Hosted mail, DNS, real devices, staging, production and payment providers were not exercised. Member quota values are available, with consumption deferred to member creation in 05. No public preview update.

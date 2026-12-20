@@ -44,6 +44,8 @@ Local gates passed. See PROGRESS.md and the policy inventory in DATABASE.md.
 
 ## Phase 04 — Onboarding
 
+Local gates passed. See PROGRESS.md for evidence.
+
 - Dependencies — 03
 - Scope and implementation tasks — Create tenant transaction, first branch, branding, minimal plan catalog, trial grants and resumable checklist.
 - Acceptance criteria — One owner and trial per signup, later steps remain gated.

@@ -1,6 +1,6 @@
 # GYMOS · Fitness Business Operating System
 
-India-first subscription software for gym operators. Working brand. Phase 02 adds an interactive design preview with synthetic data. Product features remain scheduled for later phases.
+India-first subscription software for gym operators. Working brand. The root shows a synthetic design preview. Verified owners can register a gym locally through the accounts host.
 
 Start with [instructions](AGENTS.md), [execution plan](PLANS.md), [status](docs/PROGRESS.md) and [phase gates](docs/ROADMAP.md).
 
@@ -47,9 +47,9 @@ On a fresh Linux runner install Chromium system dependencies first (CI uses --wi
 
 Use .env.staging.example as a checklist for a separate staging environment. Set APP_ENV=staging, an HTTPS application origin, the dedicated project's URL and publishable key, and a separately controlled STAGING_SUPABASE_REF. Verify the project identity with its administrator. Validation checks format and URL/reference agreement only. Preview builds require staging. APP_ENV=production and Vercel production are blocked in this phase. NODE_ENV=production alone selects an optimized local build. No remote project is provisioned or linked.
 
-## Phase 03 local access
+## Local access and gym registration
 
-The root remains a public synthetic design preview. Login is available only on a registered gym hostname or the separate administrator host. A verified account must already exist. No default account, public onboarding or automatic owner assignment is included.
+The root remains a public synthetic design preview. Login uses separate accounts, gym and platform hosts. No default account is seeded.
 
 With Docker, Node, Corepack and Python 3 installed, use the following steps on an isolated development machine. Keep local Supabase ports private.
 
@@ -63,3 +63,9 @@ corepack pnpm dev
 The one-time helper provisions the local gymos_runtime login and writes a mode 0600 .env.local only if neither password nor file exists. Keep this file private. Existing installations should preserve their configuration and use an independently provisioned runtime login. The restricted role is the only allowed application DB login. Never set its URL to the migration connection.
 
 Open http://admin.localhost:3000/login for the platform gate. For gyms use http://{verified-slug}.localhost:3000/login after a domain has been provisioned. No permanent gym data is seeded. See [test instructions](docs/TESTING.md) for ephemeral local fixtures.
+
+### Register a local gym
+
+After the setup above, open http://accounts.localhost:3000/signup. Use a fictional address and a unique development password. Open http://127.0.0.1:55324 for the local confirmation email. Enter the six-digit code, sign in and enroll a TOTP authenticator. Save the gym details, select a trial plan, then choose a colour and optional logo. Resume via the accounts host if interrupted. A registered gym has an independent sign-in cookie. Use the generated subdomain for branch access.
+
+Existing Phase 03 installations need the new migrations and a restart of the local Supabase stack to load the confirmation template. Preserve the existing .env.local. No remote service is configured by this setup.

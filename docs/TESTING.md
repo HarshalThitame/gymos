@@ -46,3 +46,7 @@ python3 scripts/test_auth.py 3421
 ```
 
 The SQL harness uses the local container administrator solely for fixture setup and SET ROLE. It asserts permissions under gymos_runtime and rolls back fixtures. The integration harness uses local CLI settings to create synthetic verified users, sends login requests through the app, checks the mobile cookie lifecycle and uses a second enrolled TOTP factor after a time-window change. It removes its own fixtures in finally. No production URLs are accepted. Do not interrupt mid-test. Local rate limits can delay immediate repeated runs. Standard CI includes host and denial tests. Docker-backed tests run separately.
+
+## Phase 04 local fixtures
+
+Use the isolated local setup, including the Mailpit template, and run the compiled app on port 3430. Run python3 scripts/test_onboarding.py for independent connection races and node scripts/check_onboarding.mjs 3430 for a mobile browser signup, OTP, TOTP, resume, activation replay, logo and workspace. The latter reads its own synthetic email in Mailpit. The fixtures remove their own gym and account rows. Test messages remain in the local mail sink. Run python3 scripts/test_auth.py 3430 and the Phase 03 SQL checks as regressions. Run only on the isolated local Docker project.

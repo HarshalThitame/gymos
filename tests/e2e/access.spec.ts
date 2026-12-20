@@ -13,3 +13,15 @@ test("untrusted host and forged origin fail closed", async ({
   expect(result.status()).toBe(403);
   expect(result.headers()["cache-control"]).toContain("no-store");
 });
+
+test("signup is scoped to the accounts host", async ({ page, baseURL }) => {
+  expect((await page.goto("/signup"))?.status()).toBe(404);
+  const url = new URL("/signup", baseURL);
+  url.hostname = "accounts.localhost";
+  await page.goto(url.href);
+  await expect(
+    page.getByRole("heading", { name: "Create your owner account" }),
+  ).toBeVisible();
+  await page.getByText("Already registered? Sign in").click();
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+});

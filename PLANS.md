@@ -28,3 +28,8 @@ Local preview verified. See docs/PROGRESS.md. No database changes.
 Baseline 681b05b. Keep synthetic preview isolated. Add scoped identity migration, dedicated runtime role and local Auth configuration, host-bound login and MFA, invitation and audit paths. Verify real local Auth, adversarial SQL fixtures and browser flows. Preserve production and existing volumes. Stop before onboarding.
 
 Local gates passed as recorded in docs/PROGRESS.md. No hosted migrations. Next scope requires Phase 04 authorization.
+
+## 04 · Gym onboarding
+
+Baseline ba50885. Extend verified host login with an accounts-only registration and OTP flow. Require owner MFA. Save gym details before atomic reservation, trial and branding. Verify slug collisions, retry, expiry, cross-tenant denial, interrupted setup and the protected workspace. Local migrations only. Stop before member management.
+Local verification passed. See docs/PROGRESS.md. No hosted changes or Phase 05 implementation.

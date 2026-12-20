@@ -25,3 +25,7 @@ Create draft automatically when website access is enabled. Validate required con
 ## Communication
 
 Lead → contacted → demo/visit → converted or lost. Keep contact history, next action and consent. Proposed renewal emails seven days and one day before local expiry. Deduplicate by contract, expiry, offset and channel. Recheck current expiry, preference, eligibility and purpose before delivery. Cancel stale work, suppress bounces and opt-outs, retry transient failures with backoff and quarantine ambiguous sends. Marketing requires separate opt-in.
+
+## Phase 04 defaults
+
+One verified account can self-provision one gym with one branch. An identity can still hold invited roles at other gyms. The selected catalog version determines a 336-hour trial. Starter, Growth and Professional use 100, 300 and 750 member limits. The only trial operations now exposed are setup, owner access and authorized invitations. Enterprise and payments remain unavailable. Choosing a plan does not create a debt, paid subscription or auto-renewal. Approval of commercial terms remains open.

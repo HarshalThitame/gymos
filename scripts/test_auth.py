@@ -56,6 +56,7 @@ try:
       insert into platform_admins(profile_id) values ('{admin}');
       insert into tenants(id,slug) values ('{tenant}','{suffix}');
       insert into branches(id,tenant_id,code) values ('{branch}','{tenant}','A');
+      insert into saas_subscriptions(tenant_id,plan_id) select '{tenant}',id from saas_plans where code='growth' and available;
       insert into tenant_domains(tenant_id,normalized_host,verified) values ('{tenant}','{host}',true);
       insert into tenant_users(tenant_id,profile_id,role_id) select '{tenant}','{owner}',id from roles where code='owner';
       insert into branch_grants(tenant_id,grant_id,branch_id) select tenant_id,id,'{branch}' from tenant_users where tenant_id='{tenant}';
@@ -103,6 +104,7 @@ finally:
          delete from tenant_users where tenant_id='{tenant}';
          delete from tenant_domains where tenant_id='{tenant}';
          delete from branches where tenant_id='{tenant}';
+         delete from saas_subscriptions where tenant_id='{tenant}';
          delete from tenants where id='{tenant}';
          delete from platform_audit where actor='{uid}';
          delete from platform_admins where profile_id='{uid}';

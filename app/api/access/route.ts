@@ -4,7 +4,17 @@ import type { NextRequest } from "next/server";
 export async function POST(request: NextRequest) {
   try {
     return await access(request);
-  } catch {
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      "code" in error &&
+      (error.code === "P0409" || error.code === "P0410")
+    ) {
+      return Response.json(
+        { error: error.code === "P0410" ? "slug" : "revision" },
+        { status: 409, headers: { "Cache-Control": "no-store" } },
+      );
+    }
     return Response.json(
       { error: "Access denied" },
       { status: 403, headers: { "Cache-Control": "no-store" } },

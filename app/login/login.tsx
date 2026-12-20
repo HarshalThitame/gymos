@@ -3,21 +3,42 @@
 import { useState } from "react";
 import { Button, Field } from "@/components/ui/primitives";
 import "./login.css";
+import SetupFlow, { headings, Workspace } from "../signup/setup";
+import type { Setup } from "@/lib/onboarding";
 
 type Access = {
-  state: "signedOut" | "gym" | "platform" | "mfa" | "unassigned";
+  setup?: Setup;
+  workspace?: Setup;
+  state:
+    | "confirmation"
+    | "setup"
+    | "signedOut"
+    | "gym"
+    | "platform"
+    | "mfa"
+    | "unassigned";
   grants?: { id: string; code: string; role: string; invite: boolean }[];
   factors?: string[];
   factor?: string;
   secret?: string;
 };
 
-export default function Login() {
+export default function Login({
+  base,
+  register = false,
+}: {
+  base?: string;
+  register?: boolean;
+}) {
+  const [signup, setSignup] = useState(register);
+  const [address, setAddress] = useState("");
+  const [notice, setNotice] = useState("");
   const [session, setSession] = useState<Access>({ state: "signedOut" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   async function send(action: string, fields: object = {}) {
     setBusy(true);
+    setNotice("");
     setError("");
     try {
       const result = await fetch("/api/access", {
@@ -27,17 +48,35 @@ export default function Login() {
       });
       if (!result.ok) {
         setError(
-          result.status === 429
-            ? "Too many attempts. Try again in five minutes."
-            : result.status === 503
-              ? "Authentication is not configured."
-              : result.status === 404
-                ? "Unknown gym address."
-                : "Access denied. Check your details and try again.",
+          result.status === 409
+            ? (await result.json()).error === "slug"
+              ? "This gym address is taken. Edit your details and choose another."
+              : "Your setup changed. Resume to reload the latest step."
+            : result.status === 422
+              ? "Choose a valid PNG or JPEG under the size limits."
+              : result.status === 400
+                ? "Check your input and try again."
+                : result.status === 429
+                  ? "Too many attempts. Try again in five minutes."
+                  : result.status === 503
+                    ? "Authentication is not configured."
+                    : result.status === 404
+                      ? "Unknown gym address."
+                      : "Access denied. Check your details and try again.",
         );
         return;
       }
-      setSession(await result.json());
+      const next = await result.json();
+      if (action === "confirm") {
+        setSignup(false);
+        setNotice("Email verified. Sign in to continue.");
+      }
+      if (action === "resend") setNotice("Check your inbox for a new code.");
+      if (action === "logout") {
+        setSignup(false);
+        setAddress("");
+      }
+      setSession(next);
     } catch {
       setError("Cannot connect. Check your network and retry.");
     } finally {
@@ -48,7 +87,7 @@ export default function Login() {
     session.grants?.filter((g) => g.invite && g.role === "owner") ?? [];
   const factors = session.factor ? [session.factor] : (session.factors ?? []);
   return (
-    <div className="shell auth-shell">
+    <div className={"shell auth-shell" + (base ? " accounts" : "")}>
       <main>
         <section className="panel" aria-busy={busy}>
           <div className="flex items-center gap-3">
@@ -60,210 +99,347 @@ export default function Login() {
             GYMOS
           </div>
           <h1>
-            {session.state === "signedOut"
-              ? "Sign in"
-              : session.state === "mfa"
-                ? "Two-step verification"
-                : "Account access"}
+            {session.setup
+              ? headings[session.setup.step]
+              : session.state === "confirmation"
+                ? "Verify your email"
+                : session.state === "signedOut"
+                  ? signup
+                    ? "Create your owner account"
+                    : "Sign in"
+                  : session.state === "mfa"
+                    ? "Two-step verification"
+                    : "Account access"}
           </h1>
+          {base && session.state === "signedOut" && (
+            <p className="intro">
+              {signup
+                ? "Set up your first branch and try GYMOS free for 14 days. No payment details needed."
+                : "Continue your gym setup or open your owner workspace."}
+            </p>
+          )}
+          {base && session.state === "mfa" && !factors.length && (
+            <p>
+              Protect your owner account with a code from an authenticator app.
+            </p>
+          )}
+          {notice && <p role="status">{notice}</p>}
           <fieldset disabled={busy}>
-            {session.state === "signedOut" ? (
+            {session.state === "confirmation" ? (
               <>
+                <p>Enter the six-digit code sent to {address}.</p>
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    void send(
-                      "login",
-                      Object.fromEntries(new FormData(e.currentTarget)),
-                    );
+                    void send("confirm", {
+                      email: address,
+                      code: new FormData(e.currentTarget).get("code"),
+                    });
                   }}
                 >
                   <Field
-                    id="email"
-                    label="Email address"
-                    name="email"
-                    autoComplete="username"
-                    type="email"
+                    id="email-code"
+                    label="Email code"
+                    name="code"
+                    autoComplete="one-time-code"
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
                     required
                   />
-                  <Field
-                    id="password"
-                    label="Password"
-                    name="password"
-                    type="password"
-                    autoComplete="current-password"
-                    required
-                  />
-                  <Button className="primary" type="submit">
-                    Sign in
+                  <Button type="submit" className="primary">
+                    Verify email
                   </Button>
                 </form>
-                <Button className="link" onClick={() => send("session")}>
-                  Resume existing session
+                <Button
+                  className="link"
+                  onClick={() => send("resend", { email: address })}
+                >
+                  Resend code
                 </Button>
+                <Button
+                  onClick={() => {
+                    setError("");
+                    setSession({ state: "signedOut" });
+                  }}
+                >
+                  Go back
+                </Button>
+              </>
+            ) : session.setup && base ? (
+              <>
+                <SetupFlow
+                  key={session.setup.revision}
+                  data={session.setup}
+                  base={base}
+                  send={send}
+                />
+                <Button className="link" onClick={() => send("session")}>
+                  Resume setup
+                </Button>
+                <Button onClick={() => send("logout")}>Sign out</Button>
               </>
             ) : (
               <>
-                {session.state === "mfa" ? (
+                {session.state === "signedOut" ? (
                   <>
-                    {!factors.length ? (
-                      <Button
-                        className="primary"
-                        onClick={() => send("enroll")}
-                      >
-                        Set up authenticator
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        setAddress(
+                          String(new FormData(e.currentTarget).get("email")),
+                        );
+                        void send(
+                          signup ? "signup" : "login",
+                          Object.fromEntries(new FormData(e.currentTarget)),
+                        );
+                      }}
+                    >
+                      <Field
+                        id="email"
+                        label="Email address"
+                        name="email"
+                        defaultValue={address}
+                        autoComplete="username"
+                        type="email"
+                        required
+                      />
+                      <Field
+                        id="password"
+                        label={
+                          signup
+                            ? "Password (12 characters minimum)"
+                            : "Password"
+                        }
+                        minLength={signup ? 12 : 1}
+                        name="password"
+                        type="password"
+                        autoComplete={
+                          signup ? "new-password" : "current-password"
+                        }
+                        required
+                      />
+                      <Button className="primary" type="submit">
+                        {signup ? "Send verification code" : "Sign in"}
                       </Button>
-                    ) : (
-                      <>
-                        {session.secret && (
-                          <p>
-                            Enter this setup key in your authenticator app. Keep
-                            it private.
-                            <br />
-                            <code>{session.secret}</code>
-                          </p>
-                        )}
+                    </form>
+                    {base && (
+                      <Button
+                        className="link"
+                        onClick={() => {
+                          setSignup(!signup);
+                          setError("");
+                          setNotice("");
+                        }}
+                      >
+                        {signup
+                          ? "Already registered? Sign in"
+                          : "Create an owner account"}
+                      </Button>
+                    )}
+                    {base && (
+                      <details>
+                        <summary>Continue email verification</summary>
                         <form
                           onSubmit={(e) => {
                             e.preventDefault();
-                            void send(
-                              "verify",
-                              Object.fromEntries(new FormData(e.currentTarget)),
+                            setAddress(
+                              String(
+                                new FormData(e.currentTarget).get("email"),
+                              ),
                             );
+                            setError("");
+                            setSession({ state: "confirmation" });
                           }}
                         >
-                          <label>
-                            Authenticator{" "}
-                            <select name="factor">
-                              {factors.map((id, i) => (
-                                <option value={id} key={id}>
-                                  Device {i + 1}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
                           <Field
-                            id="code"
-                            name="code"
-                            label="6-digit code"
-                            inputMode="numeric"
-                            pattern="[0-9]{6}"
-                            autoComplete="one-time-code"
+                            id="pending"
+                            label="Registered email"
+                            name="email"
+                            type="email"
                             required
                           />
-                          <Button className="primary" type="submit">
-                            Verify
+                          <Button type="submit" className="link">
+                            Enter existing code
                           </Button>
                         </form>
-                      </>
+                      </details>
                     )}
-                    <p>
-                      Lost your device? Use a second enrolled authenticator or
-                      contact your administrator.
-                    </p>
+                    <Button className="link" onClick={() => send("session")}>
+                      Resume existing session
+                    </Button>
                   </>
                 ) : (
                   <>
-                    {session.state === "platform" ? (
-                      <p>Platform administrator verified.</p>
-                    ) : (
+                    {session.state === "mfa" ? (
                       <>
-                        {session.state === "unassigned" && (
-                          <p>
-                            No active branch access. Ask your gym owner for an
-                            invitation.
-                          </p>
-                        )}
-                        {session.grants?.map((g) => (
-                          <p key={g.id + g.role}>
-                            {g.code} · {g.role}
-                          </p>
-                        ))}
-                        {branches.length > 0 && (
-                          <form
-                            onSubmit={(e) => {
-                              e.preventDefault();
-                              void send(
-                                "invite",
-                                Object.fromEntries(
-                                  new FormData(e.currentTarget),
-                                ),
-                              );
-                            }}
+                        {!factors.length ? (
+                          <Button
+                            className="primary"
+                            onClick={() => send("enroll")}
                           >
-                            <h2>Invite a user</h2>
-                            <Field
-                              id="recipient"
-                              label="Verified account email"
-                              name="email"
-                              type="email"
-                              required
-                            />
-                            <label>
-                              Branch{" "}
-                              <select name="branch">
-                                {branches.map((g) => (
-                                  <option key={g.id} value={g.id}>
-                                    {g.code}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
-                            <label>
-                              Role{" "}
-                              <select name="role">
-                                <option value="reception">Reception</option>
-                                <option value="manager">Manager</option>
-                                <option value="member">Member</option>
-                              </select>
-                            </label>
-                            <Button className="primary" type="submit">
-                              Create invitation
-                            </Button>
+                            Set up authenticator
+                          </Button>
+                        ) : (
+                          <>
                             {session.secret && (
-                              <p role="status">
-                                Share privately with the recipient. Valid for 24
-                                hours.
+                              <p>
+                                Enter this setup key in your authenticator app.
+                                Keep it private.
                                 <br />
                                 <code>{session.secret}</code>
                               </p>
                             )}
-                          </form>
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                void send(
+                                  "verify",
+                                  Object.fromEntries(
+                                    new FormData(e.currentTarget),
+                                  ),
+                                );
+                              }}
+                            >
+                              <label>
+                                Authenticator{" "}
+                                <select name="factor">
+                                  {factors.map((id, i) => (
+                                    <option value={id} key={id}>
+                                      Device {i + 1}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                              <Field
+                                id="code"
+                                name="code"
+                                label="6-digit code"
+                                inputMode="numeric"
+                                pattern="[0-9]{6}"
+                                autoComplete="one-time-code"
+                                required
+                              />
+                              <Button className="primary" type="submit">
+                                Verify
+                              </Button>
+                            </form>
+                          </>
                         )}
-                        <details>
-                          <summary>Accept invitation</summary>
-                          <form
-                            onSubmit={(e) => {
-                              e.preventDefault();
-                              void send(
-                                "accept",
-                                Object.fromEntries(
-                                  new FormData(e.currentTarget),
-                                ),
-                              );
-                            }}
-                          >
-                            <Field
-                              id="token"
-                              label="Invitation code"
-                              type="password"
-                              name="token"
-                              required
-                              autoComplete="off"
-                            />
-                            <Button type="submit" className="primary">
-                              Accept
-                            </Button>
-                          </form>
-                        </details>
+                        <p>
+                          Lost your device? Use a second enrolled authenticator
+                          or contact your administrator.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        {session.state === "platform" ? (
+                          <p>Platform administrator verified.</p>
+                        ) : (
+                          <>
+                            {session.state === "unassigned" && (
+                              <p>
+                                No active branch access. Ask your gym owner for
+                                an invitation.
+                              </p>
+                            )}
+                            {session.workspace && (
+                              <Workspace data={session.workspace} />
+                            )}
+                            {session.grants?.map((g) => (
+                              <p key={g.id + g.role}>
+                                {g.code} · {g.role}
+                              </p>
+                            ))}
+                            {branches.length > 0 &&
+                              session.workspace?.step !== "expired" && (
+                                <form
+                                  onSubmit={(e) => {
+                                    e.preventDefault();
+                                    void send(
+                                      "invite",
+                                      Object.fromEntries(
+                                        new FormData(e.currentTarget),
+                                      ),
+                                    );
+                                  }}
+                                >
+                                  <h2>Invite a user</h2>
+                                  <Field
+                                    id="recipient"
+                                    label="Verified account email"
+                                    name="email"
+                                    type="email"
+                                    required
+                                  />
+                                  <label>
+                                    Branch{" "}
+                                    <select name="branch">
+                                      {branches.map((g) => (
+                                        <option key={g.id} value={g.id}>
+                                          {g.code}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                  <label>
+                                    Role{" "}
+                                    <select name="role">
+                                      <option value="reception">
+                                        Reception
+                                      </option>
+                                      <option value="manager">Manager</option>
+                                      <option value="member">Member</option>
+                                    </select>
+                                  </label>
+                                  <Button className="primary" type="submit">
+                                    Create invitation
+                                  </Button>
+                                  {session.secret && (
+                                    <p role="status">
+                                      Share privately with the recipient. Valid
+                                      for 24 hours.
+                                      <br />
+                                      <code>{session.secret}</code>
+                                    </p>
+                                  )}
+                                </form>
+                              )}
+                            <details>
+                              <summary>Accept invitation</summary>
+                              <form
+                                onSubmit={(e) => {
+                                  e.preventDefault();
+                                  void send(
+                                    "accept",
+                                    Object.fromEntries(
+                                      new FormData(e.currentTarget),
+                                    ),
+                                  );
+                                }}
+                              >
+                                <Field
+                                  id="token"
+                                  label="Invitation code"
+                                  type="password"
+                                  name="token"
+                                  required
+                                  autoComplete="off"
+                                />
+                                <Button type="submit" className="primary">
+                                  Accept
+                                </Button>
+                              </form>
+                            </details>
+                          </>
+                        )}
+                        <Button className="link" onClick={() => send("enroll")}>
+                          Add authenticator
+                        </Button>
                       </>
                     )}
-                    <Button className="link" onClick={() => send("enroll")}>
-                      Add authenticator
-                    </Button>
+                    <Button onClick={() => send("logout")}>Sign out</Button>
                   </>
                 )}
-                <Button onClick={() => send("logout")}>Sign out</Button>
               </>
             )}
           </fieldset>

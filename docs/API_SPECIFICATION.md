@@ -29,3 +29,12 @@ Require Idempotency-Key for retryable creates and financial commands. Same actor
 ## Phase 03 actual transport
 
 POST /api/access is the internal same-origin form endpoint. No v1 business endpoints are live. Strict JSON actions include login (email, password), session, logout, enroll, verify (factor, code), invite (email, branch, role) and accept (token). No client tenant or profile field. Roles allowed for invites are reception, manager and member. Existing verified accounts accept codes on the issuing host. The response state is signedOut, unassigned, mfa, gym or platform. Store no response in shared caches. Invitation codes are random single-use values with SHA-256 digests and a 24-hour expiry. Replays and unauthorized actions fail. The future public v1 contract remains deferred.
+
+## Phase 04 self-service actions
+
+On the accounts host, POST /api/access accepts signup (email and 12–128 character password), confirm (email and six-digit signup code) and resend (email). Sign in after confirmation. The existing login, session and verify actions return the MFA challenge or an owner setup projection. A verified AAL2 session is required for all setup data.
+
+- details accepts name, branch, address, slug and revision (initially zero). It saves a draft and returns the available plan versions.
+- activate accepts the returned plan UUID and revision. A duplicate activation returns the previously provisioned workspace. Prices, expiry, tenant, owner and scope are never client inputs.
+- brand accepts revision, hex accent and optional base64 PNG/JPEG. Maximum original size 256 KiB. The endpoint decodes bounded input and stores only a resized WebP derivative.
+- Conflict status 409 distinguishes a stale revision from a taken slug. Invalid uploads return 422. The request ceiling is 4096 bytes except for branding, which allows 351000 bytes. Tenant login reads the workspace for its original active owner. The public dashboard preview does not consume this projection.

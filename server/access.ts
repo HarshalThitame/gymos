@@ -6,8 +6,23 @@ import { validateEnvironment } from "@/lib/env";
 import { authority } from "@/lib/host";
 import { NextRequest, NextResponse } from "next/server";
 
+import { setupActions } from "@/lib/onboarding";
+import { gymBase, normalizeLogo, setup } from "./onboarding";
+
 const email = z.email().max(254).toLowerCase();
 const action = z.discriminatedUnion("action", [
+  ...setupActions,
+  z.strictObject({
+    action: z.literal("signup"),
+    email,
+    password: z.string().min(12).max(128),
+  }),
+  z.strictObject({
+    action: z.literal("confirm"),
+    email,
+    code: z.string().regex(/^\d{6}$/),
+  }),
+  z.strictObject({ action: z.literal("resend"), email }),
   z.strictObject({
     action: z.literal("login"),
     email,
@@ -75,8 +90,9 @@ export async function resolveHost(hostname: string) {
   const platform =
     hostname ===
     (staging ? process.env.GYMOS_PLATFORM_HOST : "admin.localhost");
-  const host = platform ? "@platform" : hostname;
-  if (!platform) {
+  const accounts = hostname === "accounts." + gymBase();
+  const host = platform ? "@platform" : accounts ? "@accounts" : hostname;
+  if (!platform && !accounts) {
     const [domain] = await sql`select gymos.resolve_host(${host}) as id`;
     if (!domain?.id) return null;
   }
@@ -92,17 +108,27 @@ export async function access(req: NextRequest) {
   )
     return deny();
   const length = Number(req.headers.get("content-length"));
-  if (!Number.isInteger(length) || length < 1 || length > 4096)
+  if (!Number.isInteger(length) || length < 1 || length > 351000)
     return deny(400);
   const parsed = action.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return deny(400);
   const input = parsed.data;
+  if (length > 4096 && input.action !== "brand") return deny(400);
   const env = validateEnvironment(process.env);
   const key = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!key) return deny(503);
   const context = await resolveHost(hostname);
   if (!context) return deny(404);
   const { sql, host } = context;
+  const accounts = host === "@accounts";
+  if (
+    !accounts &&
+    ["signup", "confirm", "resend", "details", "activate", "brand"].includes(
+      input.action,
+    )
+  )
+    return deny(404);
+  if (accounts && ["accept", "invite"].includes(input.action)) return deny();
   const cookie = staging ? "__Host-gymos" : "gymos";
   let token = req.cookies.get(cookie)?.value;
   const limits = async (id: string, cap: number) => {
@@ -114,7 +140,13 @@ export async function access(req: NextRequest) {
     // Only a trusted ingress may populate the staging client IP header.
     const ip = staging ? req.headers.get("x-vercel-forwarded-for") : "loopback";
     if (!ip || !(await limits("ip:" + ip, 120))) return deny(429);
-    if (input.action === "login" && !(await limits("email:" + input.email, 10)))
+    if (
+      "email" in input &&
+      !(await limits(
+        "email:" + input.email,
+        input.action === "signup" || input.action === "resend" ? 3 : 10,
+      ))
+    )
       return deny(429);
   }
   async function provider(path: string, body?: object) {
@@ -135,6 +167,29 @@ export async function access(req: NextRequest) {
     );
     if (!response.ok) throw new Error("Auth denied");
     return response.status === 204 ? null : response.json();
+  }
+  if (
+    input.action === "signup" ||
+    input.action === "resend" ||
+    input.action === "confirm"
+  ) {
+    token = undefined;
+    if (input.action === "signup")
+      await provider("signup", {
+        email: input.email,
+        password: input.password,
+      });
+    if (input.action === "resend")
+      await provider("resend", { type: "signup", email: input.email });
+    if (input.action === "confirm") {
+      await provider("verify", {
+        email: input.email,
+        token: input.code,
+        type: "signup",
+      });
+      return reply({ state: "signedOut" });
+    }
+    return reply({ state: "confirmation" });
   }
   if (input.action === "logout") {
     if (token) await provider("logout?scope=local", {}).catch(() => null);
@@ -178,7 +233,15 @@ export async function access(req: NextRequest) {
   }
   let verified = await identity(token);
   if (
-    ["invite", "accept", "verify", "enroll"].includes(input.action) &&
+    [
+      "invite",
+      "accept",
+      "verify",
+      "enroll",
+      "details",
+      "activate",
+      "brand",
+    ].includes(input.action) &&
     !(await limits("user:" + verified.user.id, 10))
   )
     return deny(429);
@@ -231,7 +294,31 @@ export async function access(req: NextRequest) {
     verified.user.factors
       ?.filter((f) => f.status === "verified" && f.factor_type === "totp")
       .map((f) => f.id) ?? [];
+  if (input.action === "brand" && input.logo) {
+    if (verified.claims.aal !== "aal2") return deny();
+    try {
+      input.logo = await normalizeLogo(input.logo);
+    } catch {
+      return deny(422);
+    }
+  }
   const result = await scoped(async (tx) => {
+    if (accounts) {
+      if (verified.claims.aal !== "aal2") {
+        if (["details", "activate", "brand"].includes(input.action))
+          throw new Error("MFA required");
+        return { state: "mfa", factors };
+      }
+      if (
+        input.action === "details" ||
+        input.action === "activate" ||
+        input.action === "brand"
+      ) {
+        const { action, ...data } = input;
+        return { state: "setup", setup: await setup(tx, action, data) };
+      }
+      return { state: "setup", setup: await setup(tx) };
+    }
     if (input.action === "invite" && verified.claims.aal !== "aal2")
       throw new Error("MFA required");
     const restricted = verified.claims.aal !== "aal2" && factors.length > 0;
@@ -252,7 +339,10 @@ export async function access(req: NextRequest) {
       await tx`select gymos.issue_invite(${input.branch},${input.email},${input.role},${sha(secret)})`;
       return { state, grants, secret };
     }
-    return { state, grants };
+    const workspace = grants.some((g) => g.role === "owner")
+      ? await setup(tx)
+      : null;
+    return { state, grants, workspace };
   });
   const out = reply(result);
   if (input.action === "login" || input.action === "verify") {

@@ -1,0 +1,140 @@
+.shell.accounts {
+  background:
+    radial-gradient(ellipse at top left, #d5f3eb, transparent 60%), #f0f4fa;
+}
+.accounts main {
+  width: min(100%, 590px);
+  padding-block: 36px;
+}
+.accounts .panel {
+  box-shadow: 0 20px 60px #183d480d;
+  overflow-wrap: anywhere;
+}
+.accounts .primary,
+.owner-card .primary {
+  height: auto;
+  padding: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.accounts .btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.accounts .field input {
+  width: 100%;
+}
+.accounts .field input[type="color"] {
+  padding: 4px;
+  cursor: pointer;
+}
+.accounts input[type="file"] {
+  padding: 9px;
+  font-size: 14px;
+}
+.accounts input[type="file"]::file-selector-button {
+  font-weight: 650;
+  color: var(--action);
+  cursor: pointer;
+  margin-right: 10px;
+}
+.accounts .plan,
+.identity,
+.owner-card li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.accounts .plan {
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin: 10px 0;
+  cursor: pointer;
+}
+.accounts .plan:has(:checked) {
+  background: #effbf7;
+  border-color: var(--action);
+}
+.plan input {
+  accent-color: var(--action);
+  min-height: 20px;
+}
+.plan span:last-child,
+.owner-card small {
+  margin-left: auto;
+  text-align: right;
+}
+.setup-review {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--canvas);
+}
+.identity {
+  background: #101c2c;
+  color: white;
+  border-radius: 12px;
+  padding: 20px;
+  border-top: 5px solid;
+  overflow-wrap: anywhere;
+}
+.identity .logo {
+  background: white center/contain no-repeat;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #10645d;
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+.owner-card li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.owner-card li svg {
+  color: var(--action);
+}
+.owner-card ul {
+  margin-bottom: 18px;
+}
+.accounts .link {
+  white-space: normal;
+}
+@media (max-width: 410px) {
+  .accounts .plan {
+    padding: 8px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .accounts .link {
+    display: flex;
+  }
+  .accounts main {
+    padding: 10px;
+  }
+}
+.accounts .panel > div:first-child {
+  font-size: 19px;
+  letter-spacing: -0.6px;
+  font-weight: 800;
+}
+.accounts .intro {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+  margin-top: -6px;
+}
+.accounts details {
+  border-block: 1px solid var(--line);
+  margin: 2px 0;
+  color: var(--muted);
+}
+.accounts fieldset > .link {
+  display: flex;
+  padding-inline: 0;
+}
+.accounts .panel {
+  border-top: 4px solid #10645d;
+}
