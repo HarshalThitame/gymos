@@ -1,0 +1,27 @@
+# HTTP contracts · proposed /api/v1
+
+Relative to ROUTES.md hosts. Server components may call the same services directly. Deny unexpected fields including tenant_id. UUID identifiers, ISO local dates, UTC instants, integer paise with currency. Validate size and type before processing. GET lists return {items,nextCursor}, default 25, max 100, stable sort by time and id. Bind cursor to tenant and filters.
+
+| Method and path | Caller and input | Result |
+|---|---|---|
+| POST /onboarding | Verified owner, slug, branch, zone, selected plan | Created context or replay |
+| POST /invitations, /invitations/accept | Owner supplies role and address, verified recipient supplies token | Invite or scoped grant |
+| GET, POST /members | Desk, query or validated profile | Page or member |
+| PATCH /members/{id} | Desk, revision and allowed fields | Updated record |
+| POST /members/import, /members/export | Owner, file preview or confirmed batch, filters | Validation report or job |
+| POST /memberships | Desk, memberId, planId, start | Pending contract |
+| POST /memberships/{id}/{renew,freeze,resume,cancel,credit} | Desk, revision, dates, reason, owner for credit | Updated schedule |
+| POST /invoices, /payments | Collector, lines or method and allocations | Issued invoice or receipt |
+| POST /refunds, /expenses | Owner, payment or category, amount and reason | Posted entry |
+| POST /attendance/tokens | Display grant, device proof | Token and expiry |
+| POST /attendance/{scan,manual,checkout} | Own scan of display token or staff member selection, visit for exit | Visit state |
+| GET /reports/overview | Authorized staff, branch and dates | Scoped metrics |
+| PUT /website/draft, POST /website/publish | Editor or publisher, validated version | Saved or published revision |
+| GET /me/{pass,attendance,receipts} | Linked member from session | Own projection |
+| POST /enquiries, /demos | Gym or marketing public form, contact and preferences | Accepted |
+| POST /leads/{id}/followups | Desk, due time, assignee | Scheduled action |
+| POST /subscriptions/{checkout,cancel} | Owner, plan cycle or cancellation reason | Pending provider state |
+| POST /webhooks/razorpay/saas | Signed raw event only | Durable acknowledgement |
+| GET /admin/tenants, PATCH /admin/tenants/{id} | Platform MFA, revision and reason on change | Metadata only |
+
+Require Idempotency-Key for retryable creates and financial commands. Same actor, tenant, operation and key returns prior outcome after authorization, changed digest returns 409. Use provider ID for callbacks. Writes check expected revision under lock. Return 200 read/update, 201 created, 202 queued. Errors {code,fieldErrors,requestId} with 400 malformed, 401 missing session, 403 denied, 404 hidden object, 409 conflict, 422 invalid rule, 429 throttled with Retry-After, 503 temporary dependency failure. Never expose SQL, secrets or unrelated record existence.
