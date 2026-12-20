@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/inter':
+        specifier: 5.3.2
+        version: 5.3.2
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
@@ -17,6 +20,9 @@ importers:
       lucide-react:
         specifier: 1.94.0
         version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 15.0.3
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next:
         specifier: 16.5.3
         version: 16.5.3(@babel/core@7.29.21)(@opentelemetry/api@1.9.1)(@playwright/test@1.66.1)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -39,6 +45,9 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@axe-core/playwright':
+        specifier: 4.14.1
+        version: 4.14.1(playwright-core@1.66.1)
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
@@ -90,6 +99,12 @@ packages:
   '@alloc/quick-lru@5.3.0':
     resolution: {integrity: sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA==}
     engines: {node: '>=10'}
+
+  '@axe-core/playwright@4.14.1':
+    resolution: {integrity: sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      playwright-core: '>= 1.0.0'
 
   '@babel/code-frame@7.29.20':
     resolution: {integrity: sha512-ftjFDL2cqMzvvK/x59SijatQjZM4E3T3bPdE7SyLerjEKvoVwQ6KZHGNqadPM75GWCIWNf6oH5HhF+0zP1bVIA==}
@@ -286,6 +301,9 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fontsource-variable/inter@5.3.2':
+    resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1080,6 +1098,10 @@ packages:
     resolution: {integrity: sha512-Xcz9l0z7y9yQ9rdDaxlmaI4uJHf/T8g9hOEzJcsEqX2SjCj4J20uK7+ldkDHMbpJDK76wF7xEIgxc/vSlsfw5w==}
     engines: {node: '>=10.12.0'}
 
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+    engines: {node: '>=4'}
+
   balanced-match@4.0.4:
     resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
     engines: {node: 18 || 20 || >=22}
@@ -1381,6 +1403,20 @@ packages:
 
   flatted@3.6.1:
     resolution: {integrity: sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==}
+
+  framer-motion@15.0.3:
+    resolution: {integrity: sha512-JTZdDOaGU8bSoBSuZfgd6ChDjS69q3ikNblzl0BCzYAT54thl14AO3/l8vzJDZljazP1/Kf7AviquG89TkpJVA==}
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
+      react-dom: ^18.0.0 || ^19.0.0
+      remix: ^3.1.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
+      remix:
+        optional: true
 
   fs-extra@11.4.1:
     resolution: {integrity: sha512-KYAb4c9BJQI6QqGKthV68OHe0badztdXJWKo0WtBA9IuCFPTKvE5ZdUBglP833aMjhaSPNO4A5j/EkzZtGlKjA==}
@@ -1732,6 +1768,26 @@ packages:
 
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
+
+  motion-dom@15.0.3:
+    resolution: {integrity: sha512-eqM+FHP/Xs49ZkeDbb6FTUeq/XETWiUgKESk5eMRhPYU2F0rg9plGEjMDw9q6+5GNSHjtl8VeOVJdCfHF5qsRQ==}
+
+  motion-utils@15.0.0:
+    resolution: {integrity: sha512-n1UOgSR8ec3XouH9/QG9JCPYgnzzETEAYtbb1CzMHgm2n2hz+udAY30PzyecDOsSBd8Mh7ZdOq3VwyqQieAnFg==}
+
+  motion@15.0.3:
+    resolution: {integrity: sha512-TNEN/ALprlMM/uhPSZyTnf3volbuE383YZ2U54Vs46KMahPt6nUu6uE5/d/S3IkGgkFiF4Eo/x4bbgjP/8JBgQ==}
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
+      react-dom: ^18.0.0 || ^19.0.0
+      remix: ^3.1.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
+      remix:
+        optional: true
 
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
@@ -2311,6 +2367,11 @@ snapshots:
 
   '@alloc/quick-lru@5.3.0': {}
 
+  '@axe-core/playwright@4.14.1(playwright-core@1.66.1)':
+    dependencies:
+      axe-core: 4.14.1
+      playwright-core: 1.66.1
+
   '@babel/code-frame@7.29.20':
     dependencies:
       '@babel/helper-validator-identifier': 7.29.20
@@ -2578,6 +2639,8 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@fontsource-variable/inter@5.3.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -3209,6 +3272,8 @@ snapshots:
 
   atomically@1.7.0: {}
 
+  axe-core@4.14.1: {}
+
   balanced-match@4.0.4: {}
 
   baseline-browser-mapping@2.11.46: {}
@@ -3523,6 +3588,14 @@ snapshots:
 
   flatted@3.6.1: {}
 
+  framer-motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+    dependencies:
+      motion-dom: 15.0.3
+      motion-utils: 15.0.0
+    optionalDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+
   fs-extra@11.4.1:
     dependencies:
       graceful-fs: 4.2.12
@@ -3770,6 +3843,19 @@ snapshots:
       brace-expansion: 5.1.6
 
   minimist@1.2.8: {}
+
+  motion-dom@15.0.3:
+    dependencies:
+      motion-utils: 15.0.0
+
+  motion-utils@15.0.0: {}
+
+  motion@15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+    dependencies:
+      framer-motion: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    optionalDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   ms@2.1.3: {}
 

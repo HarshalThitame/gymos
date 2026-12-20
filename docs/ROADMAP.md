@@ -24,6 +24,8 @@ Local checks passed. Hosted CI remains unobserved. See PROGRESS.md.
 
 ## Phase 02 — Design system
 
+Local checks passed. See PROGRESS.md.
+
 - Dependencies — 01
 - Scope and implementation tasks — Implement tokens, themes, shell variants, forms, tables and motion primitives.
 - Acceptance criteria — Shared responsive states with keyboard access.

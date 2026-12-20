@@ -14,3 +14,11 @@ Design from 360px, test down to 320px. Collapse sidebar into drawer and convert 
 - Member home puts validity, scan and latest receipt within thumb reach. Offer manual desk fallback on camera denial. Trainer V2 opens assigned roster only.
 
 Use Motion for short button feedback, sidebar, page fades and chart changes. Lazy-load GSAP for marketing hero and scroll storytelling. No scroll traps. Reduced motion displays final content immediately. Avoid autoplay on data-saving mobile connections. Reserve media dimensions and keep operations usable during transitions.
+
+## Phase 02 implementation
+
+The root is a synthetic workspace for visual review. Use the sidebar toggle to inspect the compact rail, or the menu at widths up to 980px. The theme button changes the current preview only. Components demonstrates six feedback states. Members demonstrates search, empty results and a temporary form. Attendance illustrates mobile cards. Finance switches periods and exposes chart data in a table.
+
+The source of truth for implemented colors and breakpoints is app/globals.css. The shared shell uses a navy rail, teal actions, 14px panel radii, local Inter Variable and system Devanagari fallback. Keyboard access uses a skip link, visible focus and native modal dialogs. Reuse components/ui/primitives.tsx for Button, Field, Modal, Feedback, Reveal and DataTable. Motion handles content entry, CSS handles control transitions. No GSAP bundle until marketing work. Owner-defined palettes still require contrast checks.
+
+Preview navigation and names live in memory. No routes, permissions, financial calculations, persistent records or exports are implied by the examples. Replace fixtures with authorized projections in the respective phases.

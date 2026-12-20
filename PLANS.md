@@ -17,3 +17,8 @@ Verify stable compatibility via official release information and peer requiremen
 Baseline 922ab5f. Phase 00 present. Resolve stable packages against peers, configure tooling and environment boundaries, exercise isolated local database and clean production smoke, review staged files and record evidence. Recovery is removal of generated local artifacts only. No hosted changes.
 
 Local checks passed in a clean index export. See docs/PROGRESS.md for versions, evidence and hosted limitations. Stop before Phase 02.
+
+## 02 · Design system
+
+Baseline 270cb4e. Build semantic tokens and local typography, responsive desk and compact shells, accessible controls, form and table patterns, motion and state examples. Use synthetic local data only. Check keyboard, theme, reduced motion, contrast, snapshots and core suites. Stop before authentication.
+Local preview verified. See docs/PROGRESS.md. No database changes.

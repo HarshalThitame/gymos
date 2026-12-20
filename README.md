@@ -1,6 +1,6 @@
 # GYMOS · Fitness Business Operating System
 
-India-first subscription software for gym operators. Working brand. Phase 01 provides a local application shell and development tools. Product features remain scheduled for later phases.
+India-first subscription software for gym operators. Working brand. Phase 02 adds an interactive design preview with synthetic data. Product features remain scheduled for later phases.
 
 Start with [instructions](AGENTS.md), [execution plan](PLANS.md), [status](docs/PROGRESS.md) and [phase gates](docs/ROADMAP.md).
 
@@ -21,7 +21,7 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm dev
 ```
 
-Open http://localhost:3000. The placeholder requires no credentials or running database. Stop the dev server before building. For optional local Supabase use Docker and the pinned CLI.
+Open http://localhost:3000. The preview requires no credentials or running database. Stop the dev server before building. For optional local Supabase use Docker and the pinned CLI.
 
 ```sh
 corepack pnpm db:start
