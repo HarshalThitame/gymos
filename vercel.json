@@ -1,5 +1,6 @@
 {
   "framework": "nextjs",
+  "regions": ["icn1"],
   "buildCommand": "if [ \"$VERCEL_ENV\" = production ]; then APP_ENV=demo corepack pnpm build; else corepack pnpm build; fi",
   "installCommand": "corepack pnpm install --frozen-lockfile"
 }
