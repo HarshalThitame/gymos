@@ -41,5 +41,5 @@ jobs:
           const routes = require("./.next/server/app-paths-manifest.json");
           const internal = ["/_global-error/page", "/_not-found/page"];
           assert.deepEqual(Object.keys(routes).filter(path => !internal.includes(path)), ["/page"]);
-          assert.match(require("node:fs").readFileSync(".next/server/app/index.html", "utf8"), /GYMOS/);
+          assert.match(require("node:fs").readFileSync("out/index.html", "utf8"), /GYMOS/);
           JS

@@ -45,7 +45,7 @@ On a fresh Linux runner install Chromium system dependencies first (CI uses --wi
 
 ## Staging boundary
 
-Use .env.staging.example as a checklist for a separate staging environment. Set APP_ENV=staging, an HTTPS application origin, the dedicated project's URL and publishable key, and a separately controlled STAGING_SUPABASE_REF. Verify the project identity with its administrator. Validation checks format and URL/reference agreement only. Preview builds require staging. APP_ENV=production remains blocked. The Vercel production target with APP_ENV unset or set to demo compiles only the synthetic dashboard via demo.tsx entries. Do not configure database secrets for this demo. NODE_ENV=production alone selects an optimized local build. No remote project is provisioned or linked.
+Use .env.staging.example as a checklist for a separate staging environment. Set APP_ENV=staging, an HTTPS application origin, the dedicated project's URL and publishable key, and a separately controlled STAGING_SUPABASE_REF. Verify the project identity with its administrator. Validation checks format and URL/reference agreement only. Preview builds require staging. APP_ENV=production remains blocked. The Vercel production build command explicitly sets APP_ENV=demo and statically exports only the synthetic dashboard via demo.tsx entries. Do not configure database secrets for this demo. NODE_ENV=production alone selects an optimized local build. No remote project is provisioned or linked.
 
 ## Local access and gym registration
 
