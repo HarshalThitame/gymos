@@ -1,4 +1,16 @@
 import "server-only";
+import { runtimeDatabaseAllowed } from "@/lib/runtime-db";
+import { subscriptionAction } from "@/features/subscriptions/schema";
+import { leadsAction, preferencesAction } from "@/features/crm/schema";
+import { portalAction, invitation } from "@/features/member-portal/schema";
+import {
+  websiteAction,
+  enquiryAction,
+} from "@/features/website-builder/schema";
+import { reportAction } from "@/features/analytics/schema";
+import { attendanceAction } from "@/features/attendance/schema";
+import { financeAction } from "@/features/finance/schema";
+import { contractAction } from "@/features/memberships/schema";
 import { memberAction } from "@/features/members/schema";
 import { directory } from "./members";
 import postgres from "postgres";
@@ -15,6 +27,12 @@ const email = z.email().max(254).toLowerCase();
 const action = z.discriminatedUnion("action", [
   ...setupActions,
   memberAction,
+  contractAction,
+  reportAction,
+  websiteAction,
+  enquiryAction,
+  attendanceAction,
+  financeAction,
   z.strictObject({
     action: z.literal("signup"),
     email,
@@ -36,12 +54,11 @@ const action = z.discriminatedUnion("action", [
     factor: z.uuid(),
     code: z.string().regex(/^\d{6}$/),
   }),
-  z.strictObject({
-    action: z.literal("invite"),
-    email,
-    branch: z.uuid(),
-    role: z.enum(["manager", "reception", "member"]),
-  }),
+  invitation,
+  portalAction,
+  subscriptionAction,
+  leadsAction,
+  preferencesAction,
   z.strictObject({
     action: z.literal("accept"),
     token: z.string().regex(/^[a-f0-9]{64}$/),
@@ -72,24 +89,27 @@ const reply = (data: object, status = 200) =>
 const deny = (status = 403) => reply({ error: "Access unavailable" }, status);
 let pool: ReturnType<typeof postgres> | undefined;
 
-export async function resolveHost(hostname: string) {
+export function runtimePool() {
   const staging = process.env.APP_ENV === "staging";
   const dsn = process.env.GYMOS_RUNTIME_URL;
   if (!dsn) return null;
   const db = new URL(dsn);
-  if (
-    db.username !== "gymos_runtime" ||
-    (!staging && !["127.0.0.1", "localhost"].includes(db.hostname))
-  )
+  if (!runtimeDatabaseAllowed(db, staging, process.env.STAGING_SUPABASE_REF))
     return null;
-  const sql = (pool ??= postgres(dsn, {
+  return (pool ??= postgres(dsn, {
     prepare: false,
-    max: 5,
+    max: staging ? 2 : 5,
     connect_timeout: 5,
     idle_timeout: 15,
     ssl: staging ? "verify-full" : false,
     onnotice: () => {},
   }));
+}
+
+export async function resolveHost(hostname: string) {
+  const staging = process.env.APP_ENV === "staging";
+  const sql = runtimePool();
+  if (!sql) return null;
   const platform =
     hostname ===
     (staging ? process.env.GYMOS_PLATFORM_HOST : "admin.localhost");
@@ -118,6 +138,7 @@ export async function access(req: NextRequest) {
   const input = parsed.data;
   if (
     input.action !== "members" &&
+    input.action !== "website" &&
     length > (input.action === "brand" ? 351000 : 4096)
   )
     return deny(400);
@@ -155,6 +176,16 @@ export async function access(req: NextRequest) {
       ))
     )
       return deny(429);
+  }
+  if (input.action === "enquiry") {
+    if (host.startsWith("@")) return deny();
+    if (
+      !(await limits("host:" + host, 100)) ||
+      !(await limits("phone:" + host + input.phone, 3))
+    )
+      return deny(429);
+    await sql`select gymos.website_enquire(${host},${input.revision},${"+91" + input.phone},${input.message})`;
+    return reply({ received: true });
   }
   async function provider(path: string, body?: object) {
     const response = await fetch(
@@ -309,6 +340,196 @@ export async function access(req: NextRequest) {
       return deny(422);
     }
   }
+  if (input.action === "subscription") {
+    if (host.startsWith("@") || verified.claims.aal !== "aal2") return deny();
+    const c = input.command;
+    if (
+      !(await limits("gym:" + host, 120)) ||
+      !(await limits(c.op + verified.user.id, c.op === "read" ? 60 : 6))
+    )
+      return deny(429);
+    const account = process.env.RAZORPAY_TEST_ACCOUNT;
+    const plans = ["starter", "growth", "professional"].flatMap((plan) =>
+      ["monthly", "annual"]
+        .filter((cycle) =>
+          /^plan_[a-zA-Z0-9]+$/.test(
+            process.env[
+              "RAZORPAY_" + plan.toUpperCase() + "_" + cycle.toUpperCase()
+            ] ?? "",
+          ),
+        )
+        .map((cycle) => plan + "_" + cycle),
+    );
+    const enabled =
+      account &&
+      /^[A-Za-z0-9_]{4,64}$/.test(account) &&
+      process.env.RAZORPAY_WEBHOOK_SECRET
+        ? plans
+        : [];
+    if (c.op === "checkout" && !enabled.includes(c.plan + "_" + c.cycle))
+      return deny(503);
+    const command =
+      c.op === "checkout"
+        ? {
+            ...c,
+            account: account!,
+            providerPlan:
+              process.env[
+                "RAZORPAY_" + c.plan.toUpperCase() + "_" + c.cycle.toUpperCase()
+              ]!,
+          }
+        : c;
+    return scoped(async (tx) => {
+      const [row] =
+        await tx`select gymos.subscription_command(${input.branch},${tx.json(command)}) as result`;
+      return reply(
+        c.op === "export" ? row!.result : { ...row!.result, enabled },
+      );
+    });
+  }
+  if (input.action === "website") {
+    if (host.startsWith("@") || verified.claims.aal !== "aal2") return deny();
+    if (!(await limits("user:" + verified.user.id, 60))) return deny(429);
+    const c = input.command;
+    return scoped(async (tx) => {
+      if (c.op === "media" && c.image) {
+        const [permission] =
+          await tx`select gymos.website_access(${input.branch}) as ok`;
+        if (!permission?.ok) return deny();
+        try {
+          c.image = await normalizeLogo(c.image, c.slot !== "logo");
+        } catch {
+          return deny(422);
+        }
+      }
+      const [row] =
+        await tx`select gymos.website_command(${input.branch},${tx.json(c)}) as result`;
+      return reply(row!.result);
+    });
+  }
+  if (input.action === "reports") {
+    if (
+      host.startsWith("@") ||
+      (factors.length && verified.claims.aal !== "aal2")
+    )
+      return deny();
+    if (!(await limits("reports:" + verified.user.id, 40))) return deny(429);
+    return scoped(async (tx) => {
+      const [row] =
+        await tx`select gymos.branch_report(${input.branch},${input.range?.from ?? null},${input.range?.to ?? null}) as result`;
+      return reply(row!.result);
+    });
+  }
+  if (input.action === "leads" || input.action === "preferences") {
+    if (
+      host.startsWith("@") ||
+      (factors.length && verified.claims.aal !== "aal2")
+    )
+      return deny();
+    if (!(await limits("actor:" + verified.user.id, 60))) return deny(429);
+    const marker = sha("portal:" + verified.claims.session_id);
+    if (
+      input.action === "preferences" &&
+      input.enabled !== undefined &&
+      req.headers.get("X-Member-Session") !== marker
+    )
+      return deny();
+    return scoped(async (tx) => {
+      const [row] =
+        input.action === "leads"
+          ? await tx`select gymos.lead_command(${input.branch},${tx.json(input.command)}) as result`
+          : await tx`select gymos.reminder_preference(${input.enabled ?? null}) as result`;
+      return reply(
+        input.action === "preferences"
+          ? { ...row!.result, session: marker }
+          : row!.result,
+      );
+    });
+  }
+  if (input.action === "portal") {
+    if (
+      host.startsWith("@") ||
+      (factors.length && verified.claims.aal !== "aal2")
+    )
+      return deny();
+    if (!(await limits("actor:" + verified.user.id, 90))) return deny(429);
+    return scoped(async (tx) => {
+      const [row] = await tx`select gymos.member_portal() as result`;
+      return reply({
+        ...row!.result,
+        expires: verified.claims.exp,
+        session: sha("portal:" + verified.claims.session_id),
+      });
+    });
+  }
+  if (input.action === "attendance") {
+    if (
+      host.startsWith("@") ||
+      (factors.length && verified.claims.aal !== "aal2")
+    )
+      return deny();
+    const command = input.command;
+    const key = z.uuid().safeParse(req.headers.get("Idempotency-Key"));
+    if (command.op === "manual" && !key.success) return deny(400);
+    if (
+      !(await limits("host:" + host, 1200)) ||
+      !(await limits("actor:" + verified.user.id, 110)) ||
+      (command.op === "scan" && !(await limits("scan:" + verified.user.id, 15)))
+    )
+      return deny(429);
+    const proof = sha(verified.claims.session_id);
+    const nonce =
+      command.op === "rotate" ? randomBytes(32).toString("hex") : undefined;
+    const payload =
+      command.op === "scan"
+        ? { op: "scan", digest: sha(command.token) }
+        : nonce
+          ? { ...command, digest: sha(nonce) }
+          : command;
+    return scoped(async (tx) => {
+      if (command.op === "scan") {
+        const session = req.headers.get("X-Member-Session");
+        if (
+          session !== null &&
+          session !== sha("portal:" + verified.claims.session_id)
+        )
+          return deny();
+        const [scope] = await tx`select gymos.portal_branch() as branch`;
+        if (scope?.branch !== input.branch) return deny();
+      }
+      const [row] =
+        await tx`select gymos.attendance_command(${input.branch},${tx.json(payload)},${proof},${key.data ?? null}) as result`;
+      return reply(nonce ? { ...row!.result, token: nonce } : row!.result);
+    });
+  }
+  if (input.action === "finance") {
+    if (
+      host.startsWith("@") ||
+      (factors.length && verified.claims.aal !== "aal2")
+    )
+      return deny();
+    const key = z.uuid().safeParse(req.headers.get("Idempotency-Key"));
+    if (input.command.op !== "list" && !key.success) return deny(400);
+    if (!(await limits("finance:" + verified.user.id, 100))) return deny(429);
+    return scoped(async (tx) => {
+      const [row] =
+        await tx`select gymos.finance_command(${input.branch},${tx.json(input.command)},${key.data ?? null}) as result`;
+      return reply(row!.result);
+    });
+  }
+  if (input.action === "contracts") {
+    if (
+      host.startsWith("@") ||
+      (factors.length && verified.claims.aal !== "aal2")
+    )
+      return deny();
+    if (!(await limits("contracts:" + verified.user.id, 100))) return deny(429);
+    return scoped(async (tx) => {
+      const [row] =
+        await tx`select gymos.contract_command(${input.branch},${tx.json(input.command)}) as result`;
+      return reply(row!.result);
+    });
+  }
   if (input.action === "members") {
     if (
       host.startsWith("@") ||
@@ -352,11 +573,15 @@ export async function access(req: NextRequest) {
     if (state === "denied") throw new Error("Denied");
     if (state !== "gym") return { state, factors };
     const grants =
-      await tx`select distinct b.id,b.code,g.role_code as role,gymos.allowed(b.id,'staff.invite') as invite,gymos.directory_access(b.id) as directory
+      await tx`select distinct b.id,b.code,g.role_code as role,gymos.allowed(b.id,'staff.invite') as invite,gymos.directory_access(b.id) as directory,
+      (gymos.allowed(b.id,'reports.read') or gymos.allowed(b.id,'reports.branch')) as reports,gymos.website_access(b.id) as website, (gymos.portal_branch()=b.id) as portal,gymos.lead_access(b.id) as leads
       from gymos.branches b join gymos.grants_for_actor() g on g.branch=b.id order by b.code`;
     if (input.action === "invite") {
       const secret = randomBytes(32).toString("hex");
-      await tx`select gymos.issue_invite(${input.branch},${input.email},${input.role},${sha(secret)})`;
+      if (input.role === "member") {
+        await tx`select gymos.invite_member(${input.branch},${input.email},${input.number!},${sha(secret)})`;
+      } else
+        await tx`select gymos.issue_invite(${input.branch},${input.email},${input.role},${sha(secret)})`;
       return { state, grants, secret };
     }
     const workspace = grants.some((g) => g.role === "owner")

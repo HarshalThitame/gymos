@@ -1,6 +1,6 @@
 # Logical data dictionary
 
-81 proposed entities. Section numbers indicate first migration window. Implement only fields needed by the phase. Defer emergency contacts, documents, notes, discounts and coupons to V2 unless separately approved. Phase 03 includes a separate platform audit trail for non-tenant actions. Phase 04 creates the minimal plan and trial model. Phase 13 extends it with provider fields and paid transitions.
+The original proposal covered 81 entities. Phase inventories below record additions. Section numbers indicate first migration window. Implement only fields needed by the phase. Defer emergency contacts, documents, notes, discounts and coupons to V2 unless separately approved. Phase 03 includes a separate platform audit trail for non-tenant actions. Phase 04 creates the minimal plan and trial model. Phase 13 extends it with provider fields and paid transitions.
 
 G means global identity, platform or catalog with restricted grants. T requires tenant_id referencing tenants.id even where the parent list omits it. Each named parent represents a UUID FK, ? means nullable. Each row has UUID id PK and UTC created_at. Unique means within tenant for T unless explicitly global. Mutable records carry updated_at and revision for conflict checks.
 
@@ -53,14 +53,16 @@ G means global identity, platform or catalog with restricted grants. T requires 
 
 | Entity | Scope | Parents | Key fields and rules |
 |---|---|---|---|
-| `invoices` | T | members, memberships? | number unique, issued_at, due_date, status, total |
-| `invoice_items` | T | invoices | line_no, description, quantity, unit_price, tax, discount |
-| `payments` | T | members, branches | method, amount, received_at, receipt_no unique |
+| `invoices` | T | members, memberships | number unique, created_at, due_date, total, derived balance |
+| `invoice_items` | T | invoices | line_no, description, quantity, unit_price, tax, terms |
+| `payments` | T | members, branches | method, amount, created_at, receipt_no unique, reference |
 | `payment_allocations` | T | payments, invoices | unique(payment,invoice), amount |
-| `refunds` | T | payments | amount, external_ref, status, reason |
-| `financial_adjustments` | T | invoices, refunds? | signed_delta, reason, approver |
+| `refunds` | T | payment_allocations | amount, external_ref, reason |
+| `financial_adjustments` | T | invoices | signed_delta, reason, approver via audit |
 | `expense_categories` | T | tenants | name unique |
-| `expenses` | T | branches, expense_categories | amount, incurred_on, evidence_key |
+| `expenses` | T | branches, expense_categories | amount, incurred_on, evidence, reason |
+| `invoice_credit` | T | invoices | invoice unique, due_date, reason |
+| `finance_commands` | T | branches, profiles | unique(actor_id,operation,request_key), digest, outcome |
 | `discounts` | T | tenants | rule, validity |
 | `coupons` | T | discounts | code unique, redemption_limit |
 
@@ -68,9 +70,9 @@ G means global identity, platform or catalog with restricted grants. T requires 
 
 | Entity | Scope | Parents | Key fields and rules |
 |---|---|---|---|
-| `attendance_devices` | T | branches | device_code unique, revoked_at |
+| `attendance_devices` | T | branches | session proof digest, one active per branch, revoked_at |
 | `checkin_tokens` | T | attendance_devices | nonce_digest unique, expires_at |
-| `attendance_logs` | T | members, branches, memberships?, checkin_tokens? | in_at, out_at, override_reason |
+| `attendance_logs` | T | members, branches, memberships, checkin_tokens?, profiles | in_at, out_at, override_reason |
 
 ## 10 Publishing
 
@@ -173,3 +175,43 @@ owner_setup serializes requests by actor and checks revision before first activa
 ## Phase 05 policy inventory
 
 members has composite tenant/branch references, tenant-unique member number and optional tenant-unique profile, immutable id and revisioned status. A SELECT policy intersects verified scope, live member.write permission for this branch and trial capacity. No direct client or runtime writes. directory_change rechecks grants under the tenant lock, counts non-archived rows across branches, checks revisions and writes audit and member rows in one transaction. directory_info exposes only aggregate quota usage outside the selected branch. data.import and data.export are separately checked. member_previews is default-deny and stores only the latest digest and timestamp per tenant, branch and actor. Its one-use check participates in the same transaction as the insert. Stale previews are unusable and replaced on the next valid preview. Preserve both tables on rollback by disabling the entry point and forward-fixing the migration.
+
+## Phase 06 policy inventory
+
+Migration 20261221000700 adds membership_plans, memberships, membership_freezes and membership_history. All four use default-deny RLS with no runtime table grants. Only contract_command runs as a definer for the runtime role. It verifies actor, host, contract.write, directory trial and branch. Plan publication also needs settings.write. Composite keys bind purchases to a branch and member. Plan rows are immutable through this interface. Member row locks and revision checks serialize changes against archival. Deferred GiST exclusion permits a queue shift in one transaction while rejecting final overlaps. The V1 family covers all gym access plans together. A second concurrent access family requires a schema change.
+
+Status is evaluated at read time in the captured zone. No expiry job is required. The private qualify_contract function has no runtime grant. Only local test fixtures supply evidence. Phase 07 adds a private ledger reconciliation path and an archive debt check. Preserve all tables during recovery, revoke command execution and apply a corrective migration.
+
+## Phase 07 policy inventory
+
+Migration 20261221000800 adds ten private, default-deny RLS tables. invoices and invoice_items hold a single immutable plan line and member snapshot per contract. payments and payment_allocations bind branch, member, payment and invoice by composite keys. refunds reverse a specific allocation. financial_adjustments records signed changes. invoice_credit stores one owner authorization per invoice. expense_categories and expenses hold branch costs. finance_commands binds the actor, operation and key to a canonical command digest, branch and original result. Each write records its target in audit_logs in the same transaction.
+
+Only finance_command is executable by gymos_runtime. The fixed-path definer checks live scope, directory eligibility, contract.write and payment.collect. Owner operations also check finance.write and applicable override or refund permissions. No browser or runtime grants on ledger tables. Corrections are additive. Revoke command access and forward-fix in place on rollback. Preserve posted entries and archive protection.
+
+The command locks the retry key, then member, invoices in UUID order and target allocation for a refund. Dues and revision are derived from immutable rows. A new posting changes the invoice revision. Reading sums avoids a second mutable balance but needs query and load review as histories grow. Access reconciliation uses actual allocations and credit rows. The Phase 06 fixture helper has no runtime grant and is never called from finance.
+
+## Phase 08 policy inventory
+
+Migration 20261221000900 adds a QR catalog entitlement and three default-deny RLS tables. The only new runtime grant is execution of the fixed-path attendance_command definer. attendance_devices holds the session digest and current generation. checkin_tokens binds unique nonce digests to a tenant, branch, device and generation. attendance_logs pins the member through a mandatory composite membership reference, records the entering profile and binds any token to the same branch. Staff lists expose no profile, digest or exception text.
+
+The member row lock serializes entry with eligibility changes. A shared device lock checks the current generation against rotation and revocation before checking wall time. Unique constraints protect open visits, manual keys and per-member scans even after checkout. The exit condition updates only an open visit. Audit events and mutations commit together. Disable command execution and forward-fix without removing visits. Retention for unused token rows needs operational review.
+
+## Phase 09 policy inventory
+
+20261221001000_reports adds no tables. branch_report(uuid,date,date) is a stable fixed-path definer callable only by the restricted application role and database administrators. Require directory_access and either reports.read or reports.branch for the selected branch. Scope every source to the host tenant and branch. Refunds inherit the branch through the tenant-bound invoice. Use invoice_balance and contract_status for current snapshots. Added date indexes for refunds, invoices and confirmed membership starts. Disable execution and forward-fix if a projection is incorrect. No backfill or business data rewrite is required.
+
+## Phase 10 policy inventory
+
+Migration 20261221001100 implements the logical publishing model above with three default-deny RLS tables. gym_websites uses the tenant key, branch FK, mutable JSON draft, revision and nullable composite FK to website_versions. Versions use (tenant_id, revision) and published_at. No runtime update or delete operation exists for snapshots. The typed JSON contains sections, SEO, template choice and inline media. website_enquiries stores UUID, tenant and version FK, phone, message, consent version and UTC submission time. Branch or tenant deletion cascades through the site. Review retention before enabling deletions. Subscriptions gate reads, expiry checks apply at request time and subscription revocation clears publication. Keep history during recovery by disabling function grants and applying a forward fix.
+
+## Phase 11 policy inventory
+
+Migration 20261221001200 adds a pwa feature for Growth and Professional, invitations.member_id and member_revision and tenant/branch/member indexes for invitations, recent payments and visits. The composite FK pins the existing directory record. No new tables. Scoped security-definer functions preserve existing default-deny RLS. The acceptance trigger updates the unique tenant/profile link and increments the directory revision in the same transaction as the grant and token consumption. Legacy unbound member invitations need reissue. Preserve accepted links on recovery and disable portal and invite functions pending a forward fix.
+
+## Phase 12 policy inventory
+
+Migration 20261221001300 adds seven default-deny RLS tables. leads references the scoped enquiry and branch and keeps one unique tenant/enquiry pair. lead_activities retains notes, actor and stage. lead_followups uses tenant-scoped staff grants and a partial unique index for one open action. Existing eligible enquiries are backfilled. notification_preferences and communication_consents track the current email choice and decision history. The original website consent remains attached to its enquiry. notification_jobs pins the tenant, branch, member, contract, end date, offset and address digest. notification_logs stores one result per attempt. V1 uses a single email purpose and a code template. The private renewal_candidates view resolves the verified recipient only for dispatch. The worker receives function execution only. No browser or runtime table grants.
+
+## Phase 13 local schema
+
+20261221001400 extends saas_subscriptions with paid_until and adds six default-deny RLS tables. billing_intents freezes version, price, provider mapping and renewal instructions. saas_invoices and saas_payments have independent provider keys. The invoice period is unique per tenant and locked overlap checks run before posting. saas_reversals references the original tenant payment. billing_outbox records deduplicated facts alongside audit_logs in the posting transaction. webhook_events stores the account and event key, digest, minimal identifiers, attempts and retry deadline. This inbox is dedicated to Razorpay test mode. Active directory rows supply usage directly. The proposed usage_records table is unnecessary for this quota. Preserve rows on recovery and forward-fix. Never roll back financial data by deleting a tenant.

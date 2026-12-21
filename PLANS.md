@@ -42,3 +42,57 @@ Local gates passed. See docs/PROGRESS.md. Stop before Phase 06.
 ## After every authorized push
 
 Verify the remote branch SHA and follow both GitHub check runs and Vercel commit statuses for that exact SHA to a terminal result. Check the project and target environment before reporting deployment success. Report missing, pending or inaccessible checks separately. For a failure inspect build logs and record the failed step, URL and any unverified cause. A working standalone static preview does not verify the Git-connected deployment. Keep the production guard in place until the release is explicitly authorized and configured.
+
+## 06 · Membership engine
+
+Baseline f6a34d8 matches origin. Six local migrations, 44 tests and directory race suite verified. Add branch-scoped versioned plans and member-locked periods, then private evidence checks, desk commands and history. Exercise clock boundaries, stale requests, competing renewals, archive and credit denial with disposable fixtures. Verify compiled app and regressions. Disable command grants and forward-fix on migration issues, preserving snapshots. Stop before finance.
+
+Local gates passed as recorded in docs/PROGRESS.md. One access family and latest-first cancellation keep schedule changes explicit. No hosted changes. Stop before Phase 07.
+
+## 07 · Finance
+
+Starting from f6a34d8 plus the local Phase 06 work. Verified seven migrations and the contract suite. Add a private INR ledger, scoped invoice and manual collection commands, owner credit, adjustments, evidenced refunds and expenses. Lock the member before invoices and allocations. Verify replay, conflicting payloads, rollback, partial payments, refund races, reconciliation and archive denial. Exercise /desk/finance under authenticated Chromium and check public demo isolation. On failure disable finance writes and forward-fix without deleting ledger entries. Stop before attendance.
+
+Phase 07 local gates passed. See docs/PROGRESS.md and docs/PAYMENTS.md. Manual posting only. No hosted changes. Stop before Phase 08.
+
+## 08 · Attendance
+
+Baseline f6a34d8 with local 06 and 07 retained. Verified eight migrations, 37 RLS tables, 75 tests and contract and finance fixtures. Add default-deny device, token and visit tables. Bind display to verified staff session, serialize entries with member changes, test entitlement, expiry, replay and concurrent API calls. Build polling /desk/attendance and check authenticated layout and demo exclusion. Revoke command execution and forward-fix on failure, preserving visits and audit. No member UI, hosting or Phase 09.
+
+Phase 08 local gates passed. See docs/PROGRESS.md and docs/ARCHITECTURE.md for results and trade-offs. Member PWA remains deferred. No push or deployment. Stop before Phase 09.
+
+## 09 · Analytics
+
+Baseline f6a34d8 with local 06–08 retained. Verified nine migrations and restricted attendance suite. Aggregate existing facts under branch report permissions in a bounded stable database function. Add local date controls and accessible Recharts trends on /desk/reports with operational navigation. Test ledger reconciliation, empty days, midnight, scope denial and query plans. Check compiled app, demo isolation and desk regressions. Revoke report function access and forward-fix on failure. No hosted changes or Phase 10.
+
+Local Phase 09 gates passed. Fixture totals, query-plan observations and limits are recorded in docs/PROGRESS.md. No hosted changes. Stop before Phase 10.
+
+## 10 · Website builder
+
+Baseline f6a34d8 with local 06–09 preserved. Verified ten migrations, 40 RLS tables, 100 tests and report fixture. Add automatic trial drafts, tenant-scoped snapshots, same-origin enquiries and audited owner publishing. Build Performance and Luxury with private editor, constrained media and public host routes. Verify isolation, stale edits, revocation, rollback and mobile layouts on disposable gyms. Disable website functions and forward-fix on failure while retaining versions. Stop before 11.
+
+Local Phase 10 checks passed as recorded in docs/PROGRESS.md. Fixed sections and embedded derivatives keep each version self-contained. Review payload cost before scaling. No hosted changes. Stop before Phase 11.
+
+## 11 · Member PWA
+
+Baseline f6a34d8 with local 06–10 retained. Verified 11 migrations and website regression. Bind a member to an owner-issued invitation at verified redemption. Add a self-only pass, visits and ledger projection. Reuse the attendance command for camera scans. Serve a scoped online-only installable shell. Test two accounts, cache and offline behaviour, denied camera, rotating QR, manual fallback and responsive accessibility. Disable member commands and forward-fix on failure while retaining links and ledger history. Stop before Phase 12.
+
+Phase 11 local checks passed. See docs/PROGRESS.md for browser, camera and regression evidence. No hosted changes. Stop before Phase 12.
+
+## 12 · CRM and notifications
+
+Baseline f6a34d8 with local 06–11 intact. Verified twelve migrations and the member portal fixture. Route website enquiries to branch leads once, add audited follow-ups and private member preferences. Deliver renewal jobs through an isolated worker with locked eligibility checks, bounded retries and quarantine. Test local delivery, stale renewals, opt-out, bounces, tenant scope and mobile UI. Disable worker and command grants on failure and forward-fix preserving history. No external mail or hosted changes. Stop before Phase 13.
+
+Phase 12 local gates passed. See docs/PROGRESS.md for controlled delivery and docs/DEPLOYMENT.md for recovery. No external mail or deployment. Stop before Phase 13.
+
+## 13 · SaaS subscriptions
+
+Baseline f6a34d8 with local 06–12 preserved. Confirmed 153 tests, 13 applied migrations and 50 RLS tables. Add a version-bound intent, owner recovery and usage view, isolated Razorpay test adapter, durable event ingestion and atomic reconciliation. Exercise duplicate deliveries, wrong scope, late payment, expiry, downgrade and reversal with local fixtures. Check build and browser suites. Disable billing credentials and revoke execution on failure, retain ledger and forward-fix. No hosted changes or Phase 14.
+
+Local checks passed including 164 unit tests, 20 Playwright tests, signed HTTP receipts, MFA browser automation and billing role fixtures. See docs/PROGRESS.md and docs/PAYMENTS.md. Test authentication and all six approved provider plan checks passed. Merchant binding and one approved Starter monthly sandbox checkout verified. First test payment captured and Starter access activated once through API reconciliation. Provider webhook delivery and remaining lifecycle evidence pending. Stop before Phase 14.
+
+Approved sandbox operations on distinct fixtures. Submitted UPI cycle-end cancellation and processed a full card refund. Added API recovery for missed refund events and verified one reversal after repeated runs. Track final provider cancellation separately from API acknowledgement. No new charge, immediate cancellation or production operation.
+
+## Phase 13 staging preparation
+
+Approved staging branch push, preview and isolated Supabase setup. Keep main, production and local test data intact. Check restricted connection routing, branch workflow and external signature enforcement. Verify the GitHub ref, CI and actual Vercel status after push. Stop before Phase 14.

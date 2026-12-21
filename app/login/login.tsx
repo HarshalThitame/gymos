@@ -24,6 +24,7 @@ type Access = {
     role: string;
     directory?: boolean;
     invite: boolean;
+    portal?: boolean;
   }[];
   factors?: string[];
   factor?: string;
@@ -33,10 +34,15 @@ type Access = {
 export default function Login({
   base,
   register = false,
+  memberSignup = false,
+  memberRegistration,
 }: {
   base?: string;
   register?: boolean;
+  memberSignup?: boolean;
+  memberRegistration?: string;
 }) {
+  const [role, setRole] = useState("reception");
   const [signup, setSignup] = useState(register);
   const [address, setAddress] = useState("");
   const [notice, setNotice] = useState("");
@@ -74,14 +80,27 @@ export default function Login({
         return;
       }
       const next = await result.json();
+      if (action === "logout") setRole("reception");
       if (action === "confirm") {
         setSignup(false);
-        setNotice("Email verified. Sign in to continue.");
+        setNotice(
+          memberSignup
+            ? "Email verified. Return to the gym tab, sign in and accept your invitation."
+            : "Email verified. Sign in to continue.",
+        );
       }
       if (action === "resend") setNotice("Check your inbox for a new code.");
       if (action === "logout") {
         setSignup(false);
         setAddress("");
+      }
+      if (
+        ["logout", "login", "verify", "accept"].includes(action) &&
+        typeof BroadcastChannel !== "undefined"
+      ) {
+        const channel = new BroadcastChannel("gymos-session");
+        channel.postMessage("changed");
+        channel.close();
       }
       setSession(next);
     } catch {
@@ -112,13 +131,29 @@ export default function Login({
                 ? "Verify your email"
                 : session.state === "signedOut"
                   ? signup
-                    ? "Create your owner account"
+                    ? memberSignup
+                      ? "Create your member account"
+                      : "Create your owner account"
                     : "Sign in"
                   : session.state === "mfa"
                     ? "Two-step verification"
                     : "Account access"}
           </h1>
-          {base && session.state === "signedOut" && (
+          {memberRegistration && session.state === "signedOut" && (
+            <p>
+              Invited member?{" "}
+              <a
+                className="underline"
+                href={memberRegistration}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Verify a new account
+              </a>
+              , then sign in here and accept your code.
+            </p>
+          )}
+          {base && !memberSignup && session.state === "signedOut" && (
             <p className="intro">
               {signup
                 ? "Set up your first branch and try GYMOS free for 14 days. No payment details needed."
@@ -187,7 +222,11 @@ export default function Login({
               </>
             ) : (
               <>
-                {session.state === "signedOut" ? (
+                {session.state === "signedOut" && memberSignup && !signup ? (
+                  <p>
+                    Continue on your gym’s login page. You can close this tab.
+                  </p>
+                ) : session.state === "signedOut" ? (
                   <>
                     <form
                       onSubmit={(e) => {
@@ -229,7 +268,7 @@ export default function Login({
                         {signup ? "Send verification code" : "Sign in"}
                       </Button>
                     </form>
-                    {base && (
+                    {base && !memberSignup && (
                       <Button
                         className="link"
                         onClick={() => {
@@ -349,8 +388,20 @@ export default function Login({
                                 an invitation.
                               </p>
                             )}
+                            {branches.length > 0 && (
+                              <Link className="btn" href="/desk/subscription">Manage subscription</Link>
+                            )}
                             {session.workspace && (
                               <Workspace data={session.workspace} />
+                            )}
+                            {session.grants?.some((g) => g.portal) && (
+                              <Link
+                                prefetch={false}
+                                href="/me/pass"
+                                className="btn primary"
+                              >
+                                Open member pass
+                              </Link>
                             )}
                             {session.grants?.some((g) => g.directory) && (
                               <Link
@@ -398,7 +449,11 @@ export default function Login({
                                   </label>
                                   <label>
                                     Role{" "}
-                                    <select name="role">
+                                    <select
+                                      name="role"
+                                      value={role}
+                                      onChange={(e) => setRole(e.target.value)}
+                                    >
                                       <option value="reception">
                                         Reception
                                       </option>
@@ -406,6 +461,23 @@ export default function Login({
                                       <option value="member">Member</option>
                                     </select>
                                   </label>
+                                  {role === "member" && (
+                                    <>
+                                      <Field
+                                        label="Member number"
+                                        name="number"
+                                        id="invite-member"
+                                        required
+                                        maxLength={32}
+                                      />
+                                      <p>
+                                        Verify the number and email in person.
+                                        Accepting gives access to this member’s
+                                        history and receipts. A new code
+                                        replaces any pending code.
+                                      </p>
+                                    </>
+                                  )}
                                   <Button className="primary" type="submit">
                                     Create invitation
                                   </Button>

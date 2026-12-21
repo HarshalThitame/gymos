@@ -6,12 +6,20 @@ import { gymBase } from "@/server/onboarding";
 import Login from "./login";
 
 export default async function LoginPage() {
-  const host = canonicalHost(
-    await headers(),
-    process.env.APP_ENV === "staging",
+  const h = await headers();
+  const host = canonicalHost(h, process.env.APP_ENV === "staging");
+  const ctx = host && (await resolveHost(host));
+  if (!ctx) notFound();
+  const url = new URL(
+    (process.env.APP_ENV === "staging" ? "https://" : "http://") +
+      h.get("host") +
+      "/signup?member=1",
   );
-  if (!host || !(await resolveHost(host))) notFound();
+  url.hostname = "accounts." + gymBase();
   return (
-    <Login base={host === "accounts." + gymBase() ? gymBase() : undefined} />
+    <Login
+      memberRegistration={ctx.host.startsWith("@") ? undefined : url.href}
+      base={host === "accounts." + gymBase() ? gymBase() : undefined}
+    />
   );
 }

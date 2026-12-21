@@ -4,12 +4,22 @@ import { canonicalHost } from "@/lib/host";
 import { gymBase } from "@/server/onboarding";
 import Login from "../login/login";
 
-export default async function Signup() {
+export default async function Signup({
+  searchParams,
+}: {
+  searchParams: Promise<{ member?: string }>;
+}) {
   const base = gymBase();
   if (
     canonicalHost(await headers(), process.env.APP_ENV === "staging") !==
     "accounts." + base
   )
     notFound();
-  return <Login base={base} register />;
+  return (
+    <Login
+      base={base}
+      register
+      memberSignup={(await searchParams).member === "1"}
+    />
+  );
 }

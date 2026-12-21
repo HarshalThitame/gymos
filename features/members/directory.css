@@ -3,6 +3,8 @@
   background: var(--canvas);
 }
 .members-shell header {
+  height: auto;
+  min-height: 68px;
   background: var(--nav);
   color: white;
   padding: 0 max(16px, 5vw);

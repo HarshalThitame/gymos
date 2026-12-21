@@ -1,4 +1,4 @@
-# Delivery runbook · no deployment authorized
+# Delivery runbook · staging branch only
 
 | Environment | Isolation | Integrations |
 |---|---|---|
@@ -19,3 +19,36 @@ Validate environment and allowed origins at startup. Fail on mixed provider mode
 Proposed RPO 1 hour and RTO 4 hours pending cost and rehearsal. Verify actual backup frequency and PITR coverage. Back up object bytes independently of database metadata per [Supabase backup scope](https://supabase.com/docs/guides/platform/backups). Encrypt copies, restrict access, monitor age and rehearse isolated recovery before pilot and quarterly. Disable outbound sends, restore database and objects to matched point, verify counts, object samples, RLS, revocations, tombstones and ledger totals. Reconcile gaps and time the drill before approved cutover.
 
 Route sanitized Sentry errors, uptime, 5xx, latency, failed payments, job backlog, backup age and storage alarms to designated on-call owner. For suspected leak or duplicate money movement isolate affected paths immediately, preserve restricted evidence, rotate affected keys, assess impact, coordinate communications with counsel, verify recovery and document prevention. Track support tickets through triage, acknowledgement, resolution and follow-up. Maintain a manual attendance and receipt log during outages and reconcile once by unique reference.
+
+## Phase 12 renewal operations
+
+No scheduler is provisioned locally. Leave GYMOS_ENABLE_RENEWALS disabled until staging delivery is authorized. In a separate Node 24 worker environment configure APP_ENV=staging, GYMOS_MAIL_URL with a separately provisioned gymos_mail password and verified TLS, GYMOS_MAIL_FROM for an approved sender, RESEND_API_KEY with send and status access and GYMOS_ENABLE_RENEWALS=yes. Never put these credentials in the demo or web runtime. Run pnpm jobs:renewals on a recurring schedule, initially every five minutes without overlapping runs. Each run checks up to 20 pending provider statuses, creates up to 500 jobs and processes up to 20. Monitor backlog and per-tenant delays. Review capacity before expanding.
+
+The worker uses [Resend send](https://resend.com/docs/api-reference/emails/send-email), [idempotency keys](https://resend.com/docs/dashboard/emails/idempotency-keys) and [status lookup](https://resend.com/docs/api-reference/emails/retrieve-email). It keeps the same key across a job's attempts. A 429 retries after 1, 4 and 16 minutes with four attempts maximum. Confirmed permanent rejection fails the job. An uncertain HTTP result, including a timeout or malformed success, enters quarantine. A worker crash leaves a 60-second lease which the next scheduling pass quarantines. Accepted messages await status polling. A failed status lookup stops that run. No automatic retry of a possible send.
+
+### Recovery
+
+1. Pause the scheduler if the backlog grows, delivery outcomes become unclear or sender configuration fails. Keep the ledger and application online. Inspect counts under authorized operator credentials without exporting contact data.
+
+```sql
+select state, count(*), min(run_at), min(lease_until)
+from gymos.notification_jobs group by state order by state;
+```
+
+2. Fix credentials, verified sender, TLS or rate limits. For accepted jobs reconcile provider IDs with Resend. For uncertain jobs compare job IDs, attempt times and provider records before any operator decision. Never delete a job or automatically reset it to queued. Leave it suppressed if proof is unavailable. Investigate repeated bounces and hold affected recipients.
+3. Resume only after checking local role tests and controlled delivery. Existing queued jobs recheck eligibility, dates, opt-in and address before sending. Cancelled offsets stay cancelled. Record reviewed corrections in an audited forward migration. Keep a watch on accepted jobs lacking terminal status and unavailable status reads.
+
+## Phase 13 test-only operations
+
+Apply 20261221001400 locally. Configure a dedicated test account and test endpoint secret on the app server. Map each enabled version 1 tier and cycle to its Razorpay plan ID using the example environment variables. Configure subscription events including subscription.charged, refund.processed and payment.dispute.lost on the platform host. Keep the previous secret only for the authorized retry window.
+
+Provision gymos_billing separately with a generated password. Set GYMOS_BILLING_URL, APP_ENV, RAZORPAY_TEST_ACCOUNT and test API keys only in the isolated worker. Run pnpm jobs:billing as a single recurring process. Use loopback for development and verified TLS for staging. No scheduler is installed. Monitor nonzero exits and query webhook_events for pending and review rows. Failed event batches back off from one minute to one hour and move to review after eight attempts. Review unmatched receipts, stuck creating intents and cancellation requests without confirmation against the provider dashboard. Match daily invoices, payments, reversals and settlement exports manually before approving operation. Disable new checkout by removing plan mappings. Stop the worker and revoke its execution grants during incidents. Retain receipts and ledger history, repair forward and reconcile before resuming.
+
+
+For the isolated local billing worker, use node --env-file=.env.billing.local jobs/billing.ts after setting the same verified merchant account ID in both environments. Next loads .env.local independently. Do not source worker secrets into the app process.
+
+## Staging branch
+
+Only staging is approved for preview. Keep main on the static demo. The push workflow runs the same checks on both branches. Configure the web variables from .env.staging.example for the staging branch only. Do not upload any local env file or give the web process worker credentials. Use a fresh dedicated Supabase project, no local data copy. Validate the ref, apply migrations 00100–01400, provision restricted login passwords separately, and verify all 56 gymos tables have RLS. For the runtime DSN use the project's direct db host with gymos_runtime or the Supabase pooler with gymos_runtime.<project-ref>, database postgres, no URL options. TLS verification is mandatory.
+
+The staging branch alias from VERCEL_BRANCH_URL may receive POST /api/webhooks/razorpay/saas exclusively as a signed webhook host. This does not grant admin or tenant routing. Retain preview protection. Confirm external delivery to the exact webhook path before changing dashboard settings. If blocked by deployment protection, configure a dedicated authenticated ingress for that path. Do not place Vercel bypass tokens in public links. The current local test fixtures remain local. Test checkout on staging requires a separate mapped staging intent.

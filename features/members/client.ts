@@ -1,5 +1,11 @@
 import type { Directory, Report } from "./schema";
-export type Branch = { id: string; code: string; directory: boolean };
+export type Branch = {
+  id: string;
+  code: string;
+  directory: boolean;
+  website: boolean;
+  leads: boolean;
+};
 export async function request(branch?: string, command?: object) {
   const response = await fetch("/api/access", {
     method: "POST",

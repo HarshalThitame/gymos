@@ -1,0 +1,48 @@
+.reports {
+  grid-template-columns: minmax(0, 1fr);
+  font-variant-numeric: tabular-nums;
+}
+.reports .field {
+  margin: 0;
+}
+.reports select {
+  width: auto;
+  max-width: 100%;
+}
+.reports h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.reports h3 {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+}
+.report-grid strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.35rem;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.03em;
+}
+.report-grid .panel:first-child {
+  border-top: 3px solid var(--action);
+}
+.report-grid .panel:first-child strong {
+  color: var(--action);
+}
+.report-table {
+  overflow: auto;
+  max-height: 28rem;
+}
+.report-table td {
+  white-space: nowrap;
+}
+.reports .trend {
+  font-size: 12px;
+  min-width: 0;
+}

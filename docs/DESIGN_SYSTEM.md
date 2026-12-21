@@ -22,3 +22,7 @@ The root is a synthetic workspace for visual review. Use the sidebar toggle to i
 The source of truth for implemented colors and breakpoints is app/globals.css. The shared shell uses a navy rail, teal actions, 14px panel radii, local Inter Variable and system Devanagari fallback. Keyboard access uses a skip link, visible focus and native modal dialogs. Reuse components/ui/primitives.tsx for Button, Field, Modal, Feedback, Reveal and DataTable. Motion handles content entry, CSS handles control transitions. No GSAP bundle until marketing work. Owner-defined palettes still require contrast checks.
 
 Preview navigation and names live in memory. No routes, permissions, financial calculations, persistent records or exports are implied by the examples. Replace fixtures with authorized projections in the respective phases.
+
+## Phase 10 themes
+
+Performance uses dark surfaces, uppercase italic display text and a short entry movement. Luxury uses ivory, serif display text, an arched cover and a soft fade. Both support Classic and Ocean palettes and respect reduced motion. The live hero uses the cover image. The gallery supports one additional photo and optional click-to-load video. The desk preview shares rendering and omits public navigation and enquiry submission.

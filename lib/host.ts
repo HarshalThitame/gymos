@@ -28,3 +28,21 @@ export function authority(headers: Headers, staging: boolean) {
     return;
   return canonicalHost(headers, staging);
 }
+
+// A branch alias may receive signed events without becoming an admin or gym host.
+export function billingHostAllowed(
+  host: string,
+  env: Record<string, string | undefined>,
+) {
+  if (env.APP_ENV !== "staging")
+    return !env.VERCEL_ENV && host === "admin.localhost";
+  if (
+    env.VERCEL_ENV &&
+    (env.VERCEL_ENV !== "preview" || env.VERCEL_GIT_COMMIT_REF !== "staging")
+  )
+    return false;
+  return (
+    host === env.GYMOS_PLATFORM_HOST ||
+    (env.VERCEL_ENV === "preview" && host === env.VERCEL_BRANCH_URL)
+  );
+}

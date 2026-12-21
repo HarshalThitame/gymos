@@ -1,0 +1,19 @@
+.lead-inbox {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lead-inbox .row {
+  justify-content: space-between;
+}
+.lead-inbox h2 {
+  font-weight: 750;
+}
+.lead-inbox form {
+  padding: 12px 0;
+}
+.lead-inbox summary {
+  font-weight: 650;
+}
+.lead-inbox select {
+  text-overflow: ellipsis;
+}

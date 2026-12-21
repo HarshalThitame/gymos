@@ -84,9 +84,11 @@ erDiagram
     branches ||--o{ payments : links
     payments ||--o{ payment_allocations : links
     invoices ||--o{ payment_allocations : links
-    payments ||--o{ refunds : links
+    payment_allocations ||--o{ refunds : reverses
+    invoices ||--o| invoice_credit : authorizes
+    profiles ||--o{ finance_commands : submits
+    branches ||--o{ finance_commands : scopes
     invoices ||--o{ financial_adjustments : links
-    refunds |o--o{ financial_adjustments : links
     tenants ||--o{ expense_categories : links
     branches ||--o{ expenses : links
     expense_categories ||--o{ expenses : links
@@ -102,8 +104,9 @@ erDiagram
     attendance_devices ||--o{ checkin_tokens : links
     members ||--o{ attendance_logs : links
     branches ||--o{ attendance_logs : links
-    memberships |o--o{ attendance_logs : links
+    memberships ||--o{ attendance_logs : links
     checkin_tokens |o--o{ attendance_logs : links
+    profiles ||--o{ attendance_logs : enters
 ```
 
 ## 10 Publishing
@@ -145,11 +148,14 @@ erDiagram
 
 ```mermaid
 erDiagram
-    saas_subscriptions ||--o{ saas_invoices : links
-    saas_invoices ||--o{ saas_payments : links
-    saas_subscriptions ||--o{ usage_records : links
+    saas_subscriptions ||--o{ billing_intents : requests
+    billing_intents ||--o{ saas_invoices : generates
+    billing_intents ||--o{ billing_outbox : emits
+    saas_invoices ||--|| saas_payments : settles
+    saas_payments ||--o{ saas_reversals : reverses
     webhook_events {
-        uuid id PK
+        text account PK
+        text event_id PK
     }
 ```
 
@@ -203,3 +209,15 @@ erDiagram
     branches ||--o{ inventory_items : links
     inventory_items ||--o{ inventory_movements : links
 ```
+
+## Phase 10 physical mapping
+
+The website template, section, asset and SEO nodes above are values embedded in drafts and versions. One gym_websites row belongs to one tenant and one branch. Its published revision references a version in the same tenant. Each enquiry references the exact published version submitted against.
+
+## Phase 11
+
+A member can have multiple historical invitations. A member invitation references exactly one tenant, branch and member tuple. Existing members.profile_id provides the unique per-tenant profile link. Attendance, membership and receipt records keep their existing member keys.
+
+## Phase 12 physical mapping
+
+Each website lead has one enquiry. Each open follow-up references a tenant user. The existing enquiry submission records its consent. Renewal decisions reference a member and actor. Preferences are unique per tenant/member for the single V1 purpose. Jobs reference a membership through the composite tenant/branch/member/contract key. The template is maintained in jobs/renewals.ts. Attempt numbers are unique per job.

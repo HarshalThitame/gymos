@@ -37,8 +37,21 @@ export default function Members() {
   }, [attempt]);
   return (
     <div className="shell members-shell">
-      <header className="row">
+      <header className="row flex-wrap">
         <strong>GYMOS</strong>
+        {locations?.some((r) => r.leads) && (
+          <Link className="btn" href="/desk/leads">
+            Leads
+          </Link>
+        )}
+        {locations?.some((r) => r.website) && (
+          <Link className="btn" href="/desk/website">
+            Website
+          </Link>
+        )}
+        <Link className="btn" href="/desk/memberships">
+          Memberships
+        </Link>
         <Link className="btn" href="/login">
           <ArrowLeft />
           Account

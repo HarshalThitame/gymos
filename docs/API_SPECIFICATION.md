@@ -47,3 +47,61 @@ The existing same-origin POST /api/access uses action members, a branch UUID che
 - create requires member_no, name, phone, adult confirmation and reviewed boolean. edit requires id, revision, name, phone and reviewed. archive and restore take id and revision. A stale revision fails with 409.
 - preview takes format and base64 file. Returns record errors or sample, count, shared-phone record numbers and digest. import requires the same file, digest, adult confirmation and review flag. Validation reports do not imply changes. Only saved indicates a committed count. A repeated number is rejected. No replacement or silent merge.
 - export takes query, status and format. Rechecks current authorization and returns a no-store attachment synchronously. No reusable public link or stored file. Exports above 1,000 matches require narrower filters. Import and preview requests are limited to 1,401,000 bytes of JSON, with 1 MiB maximum source file, 4 MiB total inflated XML archive budget and 64 entries.
+
+## Phase 06 desk transport
+
+Same-origin POST /api/access takes action contracts, branch UUID and a strict command. No payment, credit, tenant, actor or clock input. A list command optionally takes an exact active member number and returns current plans, local today and the member schedule. The desk shows up to 100 current plan codes and 50 periods with open periods prioritized. A plan command publishes code, expected revision (zero for new), unit, duration and integer price in paise. Start takes member UUID, member revision, plan version UUID and optional ISO start. Freeze, resume and cancel take member, revision, contract id and reason. Freeze also requires days. Refresh after writes. A stale or conflicting schedule returns 409. A missing member returns 404.
+
+## Phase 07 desk transport
+
+POST /api/access with action finance, branch and a strict command. All writes require a UUID Idempotency-Key header. Replay checks authorization before returning the original result. A changed body or branch with the same actor, operation and key conflicts. Keys are durable in PostgreSQL. The desk retains an uncertain request for retry while the page remains open. Check history after navigation or reload.
+
+- list accepts optional member number and before invoice number. Returns 25 newest invoices per page and overall outstanding. Owners see 25 recent expenses. Managers and owners see branch totals.
+- issue takes member, pending contract and contract revision. Server chooses amount and number.
+- receive takes member, amount in paise, method, reference, confirmed true and 1–10 distinct allocations containing invoice, revision and amount. The desk posts to one invoice at a time.
+- credit, adjust and refund take member, invoice, invoice revision and reason. Credit requires due date, adjustment requires signed amount and refund requires allocation, positive amount and evidence reference.
+- expense takes category, local date, positive amount, reason and evidence reference.
+
+## Phase 08 actual transport
+
+POST /api/access with the existing host-bound session and strict JSON {action: "attendance", branch, command}. Use the following command fields. No client actor, time, plan, proof or override flag is accepted.
+
+| op | Additional fields | Success |
+|---|---|---|
+| list | optional number | visits (50, open first), override, qr, device |
+| provision | none | device UUID for this branch and session |
+| rotate | device | 64 lowercase hex token and server expires timestamp |
+| revoke | device | revoked device UUID |
+| manual | number, optional reason, mandatory UUID Idempotency-Key header | visit UUID, including authorized same-key retries |
+| scan | token | own visit UUID |
+| checkout | visit | closed visit UUID |
+
+A scan carries only the raw QR value inside command.token. The authenticated app supplies the branch. A display control or exit acts on the exact ID. Recheck state on ambiguous completion. Invalid input returns 400, inaccessible display or scan 403, missing active member 404, duplicate entry, spent token or closed visit 409, ineligible contract 422 and rate limit 429. Always use the HTTP status. The shared 409 body retains its legacy revision label.
+
+## Phase 09 actual transport
+
+POST /api/access on a verified gym host with action "reports", branch UUID and optional range object containing from and to as YYYY-MM-DD. Omit range for the last seven branch dates including today. Both endpoints are inclusive. Accept 1–92 dates in 2000–2099. Reject partial ranges and caller-supplied zones, roles or tenant identifiers. Invalid input returns 400, denied access 403 and throttling 429.
+
+The private response contains zone, today, eligible, ending, dues and chronological days including zeros. Each day has day, gross, refunds, net, sales, expenses, visits and renewals. Use integer INR paise for monetary fields. No customer rows or payment references are returned. Session grants include a reports flag for navigation.
+
+## Phase 10 website
+
+The implemented transport for the proposed draft and publish endpoints is same-origin POST /api/access. Send action website, branch and command. Operations are read, save with fields, media with slot and base64 JPEG or PNG (empty removes), publish, unpublish and restore with version. Every write requires the current revision. Conflicts return 409 and incomplete publication or invalid image returns 422. The response includes draft, revision, published revision and owner flag. Only owners receive history and enquiries, latest 50 each.
+
+Public action enquiry accepts published revision, ten-digit Indian mobile, plain message and consent true. Returns received true on insert. Derive tenant from verified host. A stale publication fails with 409. No payment or CRM actions.
+
+## Phase 11 member access
+
+Same-origin JSON POST /api/access. For action invite, role member requires branch, email and number. Staff roles reject number. Action accept keeps its single-use token contract. Action portal takes no selectors and returns name, member number, gym and branch, dated pass, dues in paise, recent visits, receipts including refunded amounts, scan permission, session marker and expiration. Unknown fields return 400. Missing link, inactive membership record or missing entitlement denies access. The existing attendance scan action checks the submitted branch against the session-derived branch. The scanner sends X-Member-Session to reject a switch between reading the pass and scanning. The marker alone grants no access.
+
+## Phase 12 engagement
+
+Use same-origin POST /api/access. Action leads requires branch and command. List accepts op list, optional filter (new, contacted, visit, converted, lost or due) and skip. The desk displays 25 leads plus a next-page indicator and up to ten recent notes per lead. Update requires op update, lead id, revision, stage, note and for open stages an assignee grant ID and UTC ISO due time within 366 days. Conflicts return 409. Invalid transitions and assignments return 422.
+
+Action preferences accepts no subject identifiers. Read returns enabled, blocked and a session marker. Write sends enabled as a boolean and X-Member-Session from the read. Recheck the authenticated session, active directory record and verified account email. Members can withdraw even after losing the reminder plan entitlement. Both actions apply host-bound authentication, MFA where enrolled and shared actor and IP limits. The Phase 10 enquiry now creates an eligible gym lead in the same transaction.
+
+## Phase 13 local routes
+
+POST /api/access with action subscription, branch UUID and strict command. Operations are read, checkout with plan and cycle (monthly or annual), cancel with intent id and reason, and export. The owner view includes usage, current expiry, plan choices in paise and pending instructions. Disabled checkout returns 503 and concurrent mandates return 409. Export returns ordered number, name, phone and status arrays for the selected branch.
+
+POST /api/webhooks/razorpay/saas on the platform host takes a raw signed event with X-Razorpay-Signature and X-Razorpay-Event-Id. A 204 acknowledges durable receipt or identical replay. A changed digest returns 409. Invalid proof returns 400. No synchronous entitlement grant.

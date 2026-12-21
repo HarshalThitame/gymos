@@ -15,10 +15,10 @@ export function gymBase() {
   return base;
 }
 
-export async function normalizeLogo(value: string) {
+export async function normalizeLogo(value: string, photo = false) {
   const bytes = Buffer.from(value, "base64");
   if (
-    bytes.length > 262144 ||
+    bytes.length > (photo ? 1012500 : 262144) ||
     !(
       bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a" ||
       bytes.subarray(0, 3).toString("hex") === "ffd8ff"
@@ -30,10 +30,14 @@ export async function normalizeLogo(value: string) {
     failOn: "warning",
   })
     .rotate()
-    .resize(192, 192, { fit: "inside", withoutEnlargement: true })
+    .resize(photo ? 1440 : 192, photo ? 960 : 192, {
+      fit: "inside",
+      withoutEnlargement: true,
+    })
     .webp({ quality: 82 })
     .toBuffer();
-  if (image.length > 65536) throw new Error("Image too large");
+  if (image.length > (photo ? 300000 : 65536))
+    throw new Error("Image too large");
   return image.toString("base64");
 }
 

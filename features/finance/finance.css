@@ -1,0 +1,39 @@
+.finance .totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.finance .totals strong {
+  display: block;
+  font-size: 22px;
+  margin-top: 6px;
+}
+.finance :is(h3, h4) {
+  font-weight: 680;
+  font-size: 16px;
+}
+.finance :is(strong, h4, details, article) {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.finance form {
+  margin-bottom: 10px;
+}
+.finance .confirmation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.finance input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: var(--action);
+}
+.finance details {
+  margin-block: 4px;
+}
+.finance summary {
+  font-weight: 650;
+}

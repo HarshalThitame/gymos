@@ -64,6 +64,8 @@ Local gates passed. See PROGRESS.md for evidence.
 
 ## Phase 06 — Membership engine
 
+Local transition and desk checks passed. See PROGRESS.md.
+
 - Dependencies — 05
 - Scope and implementation tasks — Version plans, implement eligibility, renewals, freezes, cancellations and history.
 - Acceptance criteria — Deterministic local dates and no unpaid activation without credit.
@@ -71,6 +73,8 @@ Local gates passed. See PROGRESS.md for evidence.
 - Definition of done — Transition table passes before real billing.
 
 ## Phase 07 — Finance
+
+Local ledger and authenticated desk checks passed. See PROGRESS.md.
 
 - Dependencies — 06
 - Scope and implementation tasks — Issue invoices, allocate manual receipts, authorize credit, post refunds, adjustments and expenses.
@@ -80,6 +84,8 @@ Local gates passed. See PROGRESS.md for evidence.
 
 ## Phase 08 — Attendance
 
+Local API, restricted SQL and authenticated desk checks passed. See PROGRESS.md.
+
 - Dependencies — 07
 - Scope and implementation tasks — Provision display, token rotation, scan service, manual entry, exit and desk refresh.
 - Acceptance criteria — Only valid entries or audited overrides, no duplicate visits.
@@ -87,6 +93,8 @@ Local gates passed. See PROGRESS.md for evidence.
 - Definition of done — Desk and API verified before PWA.
 
 ## Phase 09 — Analytics
+
+Local ledger, attendance and report checks passed. See PROGRESS.md.
 
 - Dependencies — 08
 - Scope and implementation tasks — Aggregate collections, expenses, renewals and attendance with filters and charts.
@@ -96,6 +104,8 @@ Local gates passed. See PROGRESS.md for evidence.
 
 ## Phase 10 — Website builder
 
+Local publishing and rollback checks passed. See PROGRESS.md.
+
 - Dependencies — 09
 - Scope and implementation tasks — Create automatic draft, Performance and Luxury templates, editor, media, publish, enquiries and rollback.
 - Acceptance criteria — Only published revision visible on correct host.
@@ -103,6 +113,7 @@ Local gates passed. See PROGRESS.md for evidence.
 - Definition of done — Both templates reviewed and recoverable.
 
 ## Phase 11 — Member PWA
+Local member linking, browser QR and scoped shell checks passed. See PROGRESS.md and TESTING.md. Phase 12 requires approval.
 
 - Dependencies — 10
 - Scope and implementation tasks — Link member login, manifest, scoped shell, pass, scan, attendance and receipts.
@@ -112,6 +123,8 @@ Local gates passed. See PROGRESS.md for evidence.
 
 ## Phase 12 — CRM and notifications
 
+Local CRM, consent and controlled renewal delivery checks passed. See PROGRESS.md and DEPLOYMENT.md. Phase 13 authorized.
+
 - Dependencies — 11
 - Scope and implementation tasks — Convert enquiries, track follow-ups, preferences, consent, Resend renewal jobs and retries.
 - Acceptance criteria — One eligible reminder per offset, no stale sends.
@@ -119,6 +132,8 @@ Local gates passed. See PROGRESS.md for evidence.
 - Definition of done — Delivery evidence and queue recovery documented.
 
 ## Phase 13 — SaaS subscriptions
+
+Authorized and open. Local implementation and synthetic checks passed. Dedicated Razorpay sandbox lifecycle, account configuration and settlement evidence remain outstanding. Stop before Phase 14.
 
 - Dependencies — 12
 - Scope and implementation tasks — Extend trial model with monthly and annual Razorpay billing, webhook inbox, reversals, quotas and cancellation.

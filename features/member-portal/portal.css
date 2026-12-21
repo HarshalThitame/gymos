@@ -1,0 +1,106 @@
+.shell.member-app {
+  background: var(--canvas);
+  display: block;
+}
+.member-app main {
+  max-width: 560px;
+  gap: 16px;
+  overflow-wrap: anywhere;
+  padding: 22px 16px;
+}
+.member-app .row {
+  justify-content: space-between;
+}
+.member-app h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.member-app h2 {
+  margin: 8px 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.member-app .panel {
+  padding: 18px;
+  min-width: 0;
+}
+.member-app p {
+  margin: 12px 0;
+}
+.member-app .digital-pass {
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 105% 10%, #127268, transparent 64%), #102735;
+  padding: 24px;
+  color: white;
+  font-size: 1rem;
+}
+.digital-pass h2 {
+  font-size: 1.8rem;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+.digital-pass hr {
+  border-color: #ffffff66;
+  margin: 22px 0;
+}
+.digital-pass span {
+  padding: 4px 12px;
+  background: #b7f7e4;
+  color: #102735;
+  border-radius: 18px;
+  text-transform: capitalize;
+}
+.member-app li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.member-app small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+.member-app nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  position: sticky;
+  bottom: 0;
+  padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  background: var(--canvas);
+}
+.member-app nav a {
+  text-align: center;
+  line-height: 46px;
+  background: var(--card);
+  border-radius: 10px;
+}
+.member-app nav [aria-current] {
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: bold;
+}
+.member-app video {
+  aspect-ratio: 1;
+  object-fit: cover;
+  width: 100%;
+  background: #10151d;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+@media (min-width: 480px) {
+  .member-app nav {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+@media (max-width: 479px) {
+  .member-app nav a:last-child {
+    grid-column: span 2;
+  }
+}

@@ -69,4 +69,5 @@ export type Setup = {
   accent: string | null;
   logo: string | null;
   expires: string;
+  paid?: boolean;
 };

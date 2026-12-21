@@ -53,20 +53,20 @@ export function Workspace({
         </div>
       </div>
       {data.step === "expired" ? (
-        <p>Trial access ended on {expiry} IST. Your setup has been retained.</p>
+        <p>Access is restricted. Your setup has been retained.</p>
       ) : (
         <>
           <p>
             <strong className="capitalize">{data.plan}</strong> · {data.cap}{" "}
             members · 1 branch
             <br />
-            Trial until {expiry} IST
+            {data.paid ? "Paid until" : "Trial until"} {expiry} IST
           </p>
           <h2>Setup checklist</h2>
           <ul>
             {[
               "Gym and first branch",
-              "Free trial",
+              data.paid ? "Paid plan" : "Free trial",
               "Branding",
               "Member import",
               "Membership plans",
