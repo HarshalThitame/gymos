@@ -101,7 +101,9 @@ export function runtimePool() {
     max: staging ? 2 : 5,
     connect_timeout: 5,
     idle_timeout: 15,
-    ssl: staging ? "verify-full" : false,
+    ssl: !staging ? false : process.env.GYMOS_SUPABASE_CA
+      ? { ca: process.env.GYMOS_SUPABASE_CA, rejectUnauthorized: true }
+      : "verify-full",
     onnotice: () => {},
   }));
 }

@@ -56,6 +56,17 @@ export function deploymentMode(env: Input) {
   if (env.VERCEL_ENV === "production" && (!env.APP_ENV || env.APP_ENV === "demo")) {
     return "demo";
   }
+  if (env.GYMOS_PREVIEW_SCOPE === "webhook") {
+    if (env.VERCEL_ENV !== "preview" || env.APP_ENV !== "staging" ||
+        env.VERCEL_GIT_COMMIT_REF !== "staging" ||
+        !env.VERCEL_BRANCH_URL?.endsWith(".vercel.app") ||
+        !/^[a-z0-9]{20}$/.test(env.STAGING_SUPABASE_REF ?? "") ||
+        !env.GYMOS_RUNTIME_URL || !env.GYMOS_SUPABASE_CA ||
+        !env.RAZORPAY_TEST_ACCOUNT || !env.RAZORPAY_WEBHOOK_SECRET) {
+      throw new Error("Incomplete isolated webhook preview");
+    }
+    return "webhook";
+  }
   validateEnvironment(env);
   return "app";
 }

@@ -47,3 +47,28 @@ it("accepts the exact staging webhook alias only on the staging preview", () => 
   );
   expect(billingHostAllowed("admin.localhost", {})).toBe(true);
 });
+
+it("keeps the isolated webhook build separate from full app auth", async () => {
+  const { deploymentMode, validateEnvironment } = await import("../lib/env");
+  const env = {
+    APP_ENV: "staging",
+    VERCEL_ENV: "preview",
+    VERCEL_GIT_COMMIT_REF: "staging",
+    VERCEL_BRANCH_URL: "gymos-staging.vercel.app",
+    GYMOS_PREVIEW_SCOPE: "webhook",
+    STAGING_SUPABASE_REF: ref,
+    GYMOS_RUNTIME_URL: "fixture",
+    GYMOS_SUPABASE_CA: "fixture",
+    RAZORPAY_TEST_ACCOUNT: "fixture",
+    RAZORPAY_WEBHOOK_SECRET: "fixture",
+  };
+  expect(deploymentMode(env)).toBe("webhook");
+  expect(() => validateEnvironment(env)).toThrow();
+  for (const key of Object.keys(env)) {
+    expect(() => deploymentMode({ ...env, [key]: undefined })).toThrow();
+  }
+  expect(() => deploymentMode({ ...env, VERCEL_ENV: "production" })).toThrow();
+  expect(() =>
+    deploymentMode({ ...env, VERCEL_GIT_COMMIT_REF: "main" }),
+  ).toThrow();
+});
