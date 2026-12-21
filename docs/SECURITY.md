@@ -26,3 +26,7 @@ Highest release risks are cross-tenant exposure, account takeover, incorrect set
 ## Phase 04 account and domain boundaries
 
 Only the reserved accounts host accepts registration, email confirmation and setup. Sign-in on a new gym host requires a separate session. Automatic verification applies exclusively to managed subdomains under GYMOS_BASE_HOST. Staging requires a controlled wildcard DNS record, TLS, admin and accounts host routing, an approved email sender and the confirmation template before use. No custom domain proof is inferred. Apply signup and OTP throttling at ingress and provider too. Use reviewed limits and retention for uncompleted registrations before launch.
+
+## Phase 05 file and directory controls
+
+Use the private tenant session for every list, mutation, preview and download. Restrict export and import to the owner in that branch. No signed public link or reusable file store is created. Preview confirmation checks a short-lived digest scoped to the exact actor and branch. The server parses and validates again. No arbitrary formulas are evaluated. Refuse macro payloads, formula cells and XML DTDs. XLSX exports contain literal text. CSV uses quoted cells, neutralized identifier and phone fields and a restricted name alphabet. Treat downloaded files as private personal data. Age is staff-attested, with no identity documents collected by this phase. A full consent and retention review remains a prerequisite for real data.

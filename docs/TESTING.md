@@ -50,3 +50,7 @@ The SQL harness uses the local container administrator solely for fixture setup 
 ## Phase 04 local fixtures
 
 Use the isolated local setup, including the Mailpit template, and run the compiled app on port 3430. Run python3 scripts/test_onboarding.py for independent connection races and node scripts/check_onboarding.mjs 3430 for a mobile browser signup, OTP, TOTP, resume, activation replay, logo and workspace. The latter reads its own synthetic email in Mailpit. The fixtures remove their own gym and account rows. Test messages remain in the local mail sink. Run python3 scripts/test_auth.py 3430 and the Phase 03 SQL checks as regressions. Run only on the isolated local Docker project.
+
+## Phase 05 local checks
+
+After local migrations run python3 scripts/test_members.py for concurrent last-slot requests, stale revision, scope isolation, shared phone warnings, import atomicity, preview fingerprint/replay checks, restore cap, transfer denial and expiry. It uses two local tenants with the same member number, then removes its own fixtures. The existing python3 scripts/test_auth.py PORT harness now also calls check_members.mjs with an ephemeral local owner cookie over stdin after MFA. This checks the live directory on mobile and desktop, file preview, import, export and duplicate re-preview. Set GYMOS_FIXTURE_SHOTS to a private scratch directory for synthetic screenshots. No real member data is required.

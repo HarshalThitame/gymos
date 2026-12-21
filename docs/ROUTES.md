@@ -16,3 +16,7 @@ Hosts are symbolic. No domain reservation assumed. Resolve host before routing a
 | Verified gym | /trainer/{members,workouts,nutrition,sessions} | V2 assigned trainer |
 
 Custom host support starts V2. V1 trainer cards are owner-supplied public content. Keep draft preview under /desk/website. Scope service worker to /me/ and purge account state on logout or tenant switch.
+
+### Phase 05
+
+Open /desk/members from the gym login session. An unverified, accounts or platform host receives a 404. The gym shell loads no directory rows until the session, live branch grant and trial are authorized. The synthetic public demo remains separate. Account selection, sign-in and sign-out are under /login.

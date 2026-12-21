@@ -33,3 +33,8 @@ Local gates passed as recorded in docs/PROGRESS.md. No hosted migrations. Next s
 
 Baseline ba50885. Extend verified host login with an accounts-only registration and OTP flow. Require owner MFA. Save gym details before atomic reservation, trial and branding. Verify slug collisions, retry, expiry, cross-tenant denial, interrupted setup and the protected workspace. Local migrations only. Stop before member management.
 Local verification passed. See docs/PROGRESS.md. No hosted changes or Phase 05 implementation.
+
+## 05 · Member directory
+
+Baseline bfd14b8. Use verified gym sessions, RLS and serialized tenant quotas. Implement branch-scoped member CRUD with archival and explicit owner-only file exchange. Verify concurrent writes, cross-tenant and role denial, spreadsheet safety, round trips and mobile browser flows on local synthetic data. Stop before contracts.
+Local gates passed. See docs/PROGRESS.md. Stop before Phase 06.

@@ -1,0 +1,133 @@
+.shell.members-shell {
+  display: block;
+  background: var(--canvas);
+}
+.members-shell header {
+  background: var(--nav);
+  color: white;
+  padding: 0 max(16px, 5vw);
+}
+.members-shell header strong {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+.members-shell main {
+  max-width: 1280px;
+  gap: 24px;
+}
+.members-shell h1 {
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+}
+.members-shell .directory-head,
+.members-shell .toolbar,
+.members-shell .toolbar form,
+.members-shell .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.directory-head {
+  justify-content: space-between;
+}
+.directory-head progress {
+  display: block;
+  accent-color: var(--action);
+  width: 100%;
+  margin-top: 4px;
+}
+.members-shell .toolbar {
+  margin: 6px 0 20px;
+}
+.members-shell .toolbar form {
+  flex: 1 1 310px;
+}
+.members-shell input[type="search"] {
+  flex: 1;
+  min-width: 100px;
+}
+.members-shell .transfer {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin: 8px 0;
+}
+.members-shell .check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+.members-shell :is(p, td, code) {
+  overflow-wrap: anywhere;
+  margin-block: 10px;
+}
+.members-shell :is(.issues, .sample) {
+  max-height: 155px;
+  overflow: auto;
+  font-size: 13px;
+}
+.members-shell [role="alert"] {
+  color: var(--danger);
+}
+.members-shell .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.members-shell fieldset {
+  min-width: 0;
+}
+.members-shell input[type="file"] {
+  max-width: 100%;
+  padding: 10px;
+  font-size: 13px;
+}
+.members-shell input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  font-weight: 650;
+  color: var(--action);
+}
+@media (max-width: 760px) {
+  .members-shell .panel {
+    padding: 12px;
+  }
+  .members-shell .toolbar {
+    gap: 6px;
+  }
+  .members-shell .toolbar .btn {
+    padding-inline: 10px;
+  }
+  .members-shell .actions {
+    gap: 4px;
+  }
+  .members-shell .toolbar .primary {
+    flex: 1;
+  }
+  .members-shell .toolbar form {
+    min-width: 0;
+  }
+  .members-shell .toolbar input {
+    width: 110px;
+  }
+}
+.directory-head progress {
+  appearance: none;
+  height: 7px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--line);
+}
+.directory-head progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.directory-head progress::-webkit-progress-value {
+  background: var(--action);
+}
+.directory-head progress::-moz-progress-bar {
+  background: var(--action);
+}

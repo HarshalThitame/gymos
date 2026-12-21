@@ -29,3 +29,7 @@ Lead → contacted → demo/visit → converted or lost. Keep contact history, n
 ## Phase 04 defaults
 
 One verified account can self-provision one gym with one branch. An identity can still hold invited roles at other gyms. The selected catalog version determines a 336-hour trial. Starter, Growth and Professional use 100, 300 and 750 member limits. The only trial operations now exposed are setup, owner access and authorized invitations. Enterprise and payments remain unavailable. Choosing a plan does not create a debt, paid subscription or auto-renewal. Approval of commercial terms remains open.
+
+## Phase 05 implementation
+
+Register adults only, with staff confirmation, name, identifier and phone. A bare ten-digit Indian mobile number becomes +91 followed by the number. Accept international numbers in +country format. Normalize identifiers to uppercase, retaining leading zeroes. Flag shared phone numbers within the visible branch or batch for explicit review. Active and archived are directory states only. Reuse of an archived number is blocked. Restore counts toward the live gym-wide cap. Future membership and finance migrations must block archive while access or debt is open before exposing those workflows.

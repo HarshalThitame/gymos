@@ -54,6 +54,8 @@ Local gates passed. See PROGRESS.md for evidence.
 
 ## Phase 05 — Members
 
+Local gates passed. See PROGRESS.md for evidence.
+
 - Dependencies — 04
 - Scope and implementation tasks — Add directory CRUD, archive, search, CSV/XLSX preview, import and export.
 - Acceptance criteria — Scoped results, cap enforced and invalid batch leaves no rows.

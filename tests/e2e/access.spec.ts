@@ -25,3 +25,11 @@ test("signup is scoped to the accounts host", async ({ page, baseURL }) => {
   await page.getByText("Already registered? Sign in").click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
+
+test("directory rejects non-gym hosts", async ({ page, baseURL }) => {
+  for (const host of ["127.0.0.1", "accounts.localhost", "admin.localhost"]) {
+    const url = new URL("/desk/members", baseURL);
+    url.hostname = host;
+    expect((await page.goto(url.href))?.status()).toBe(404);
+  }
+});

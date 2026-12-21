@@ -53,6 +53,8 @@ erDiagram
 ```mermaid
 erDiagram
     branches ||--o{ members : links
+    branches ||--o{ member_previews : scopes
+    profiles ||--o{ member_previews : reviews
     profiles |o--o{ members : links
     members ||--o{ emergency_contacts : links
     members ||--o{ member_documents : links

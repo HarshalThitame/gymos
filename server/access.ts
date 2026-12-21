@@ -1,4 +1,6 @@
 import "server-only";
+import { memberAction } from "@/features/members/schema";
+import { directory } from "./members";
 import postgres from "postgres";
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
@@ -12,6 +14,7 @@ import { gymBase, normalizeLogo, setup } from "./onboarding";
 const email = z.email().max(254).toLowerCase();
 const action = z.discriminatedUnion("action", [
   ...setupActions,
+  memberAction,
   z.strictObject({
     action: z.literal("signup"),
     email,
@@ -108,12 +111,16 @@ export async function access(req: NextRequest) {
   )
     return deny();
   const length = Number(req.headers.get("content-length"));
-  if (!Number.isInteger(length) || length < 1 || length > 351000)
+  if (!Number.isInteger(length) || length < 1 || length > 1401000)
     return deny(400);
   const parsed = action.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return deny(400);
   const input = parsed.data;
-  if (length > 4096 && input.action !== "brand") return deny(400);
+  if (
+    input.action !== "members" &&
+    length > (input.action === "brand" ? 351000 : 4096)
+  )
+    return deny(400);
   const env = validateEnvironment(process.env);
   const key = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!key) return deny(503);
@@ -302,6 +309,19 @@ export async function access(req: NextRequest) {
       return deny(422);
     }
   }
+  if (input.action === "members") {
+    if (
+      host.startsWith("@") ||
+      (factors.length && verified.claims.aal !== "aal2")
+    )
+      return deny();
+    if (
+      ["export", "preview", "import"].includes(input.command.op) &&
+      !(await limits("transfer:" + verified.user.id, 30))
+    )
+      return deny(429);
+    return scoped(async (tx) => directory(tx, input));
+  }
   const result = await scoped(async (tx) => {
     if (accounts) {
       if (verified.claims.aal !== "aal2") {
@@ -332,7 +352,7 @@ export async function access(req: NextRequest) {
     if (state === "denied") throw new Error("Denied");
     if (state !== "gym") return { state, factors };
     const grants =
-      await tx`select distinct b.id,b.code,g.role_code as role,gymos.allowed(b.id,'staff.invite') as invite
+      await tx`select distinct b.id,b.code,g.role_code as role,gymos.allowed(b.id,'staff.invite') as invite,gymos.directory_access(b.id) as directory
       from gymos.branches b join gymos.grants_for_actor() g on g.branch=b.id order by b.code`;
     if (input.action === "invite") {
       const secret = randomBytes(32).toString("hex");

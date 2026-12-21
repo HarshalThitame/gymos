@@ -69,3 +69,15 @@ Open http://admin.localhost:3000/login for the platform gate. For gyms use http:
 After the setup above, open http://accounts.localhost:3000/signup. Use a fictional address and a unique development password. Open http://127.0.0.1:55324 for the local confirmation email. Enter the six-digit code, sign in and enroll a TOTP authenticator. Save the gym details, select a trial plan, then choose a colour and optional logo. Resume via the accounts host if interrupted. A registered gym has an independent sign-in cookie. Use the generated subdomain for branch access.
 
 Existing Phase 03 installations need the new migrations and a restart of the local Supabase stack to load the confirmation template. Preserve the existing .env.local. No remote service is configured by this setup.
+
+### Member directory
+
+On the registered gym subdomain sign in through /login, then select **Open members**. The private directory is at /desk/members. The synthetic root demo still uses temporary records. Directory users need a live trial and a staff grant in the selected branch.
+
+Owners can export the current results as CSV or XLSX. Search for a non-existent member and export the empty result for a header-only template. Use one sheet and these columns in order.
+
+| member_no | name | phone | status |
+|---|---|---|---|
+| M-1001 | Sample Member | 9876543210 | active |
+
+Member numbers are permanent and unique within a gym. Use text cells for identifiers and international phones. CSV exports prefix these fields with an apostrophe to protect spreadsheet users. Use the preview to resolve duplicate numbers and review shared phones. Upload at most 1,000 new rows or 1 MiB. Confirm within 15 minutes. No batch updates or partial imports. Archive and restore from the status filter. An active directory record does not confer attendance or a purchased membership.

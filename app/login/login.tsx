@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Button, Field } from "@/components/ui/primitives";
 import "./login.css";
@@ -17,7 +18,13 @@ type Access = {
     | "platform"
     | "mfa"
     | "unassigned";
-  grants?: { id: string; code: string; role: string; invite: boolean }[];
+  grants?: {
+    id: string;
+    code: string;
+    role: string;
+    directory?: boolean;
+    invite: boolean;
+  }[];
   factors?: string[];
   factor?: string;
   secret?: string;
@@ -344,6 +351,14 @@ export default function Login({
                             )}
                             {session.workspace && (
                               <Workspace data={session.workspace} />
+                            )}
+                            {session.grants?.some((g) => g.directory) && (
+                              <Link
+                                className="btn primary"
+                                href="/desk/members"
+                              >
+                                Open members
+                              </Link>
                             )}
                             {session.grants?.map((g) => (
                               <p key={g.id + g.role}>

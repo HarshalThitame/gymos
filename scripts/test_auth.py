@@ -80,11 +80,13 @@ try:
     time.sleep(31-time.time()%30)
     assert confirm(a,backup)["state"]=="gym"
     print("Backup authenticator recovery passed",flush=True)
+    subprocess.run(["node","scripts/check_members.mjs"],input=json.dumps([port,host,a.cookies.get("gymos")]),text=True,check=True)
     invite=call(a,"invite",branch=branch,email=emails[1],role="reception")
     assert login(b,1)["state"]=="unassigned"
     call(a,"accept",403,token=invite["secret"])
     assert call(b,"accept",token=invite["secret"])["grants"][0]["role"]=="reception"
     call(b,"accept",403,token=invite["secret"])
+    call(b,"members",403,branch=branch,command={"op":"export","format":"csv","status":"all","query":""})
     call(b,"invite",403,email=emails[0],role="manager",branch=branch)
     sql(f"update gymos.tenant_users set active=false where profile_id='{guest}';")
     assert call(b,"session")["state"]=="unassigned"
@@ -98,6 +100,8 @@ finally:
     # Only UUIDs created for this run, never truncate shared tables.
     for uid in ids:
         sql(f"""begin; set local search_path=gymos,pg_catalog;
+         delete from member_previews where tenant_id='{tenant}';
+         delete from members where tenant_id='{tenant}';
          delete from audit_logs where tenant_id='{tenant}';
          delete from invitations where tenant_id='{tenant}';
          delete from branch_grants where tenant_id='{tenant}';

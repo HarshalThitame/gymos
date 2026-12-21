@@ -1,6 +1,6 @@
 # Delivery status
 
-Phases 00–04 complete locally. 5 of 19 phases. Phase 05 awaits authorization. Production checklist 0/19.
+Phases 00–05 complete locally. 6 of 19 phases. Phase 06 awaits authorization. Production checklist 0/19.
 
 ## Phase 00 review record
 
@@ -42,3 +42,9 @@ Lint, typecheck, production build, 20 Vitest cases and 10 desktop/mobile Playwri
 Baseline ba50885. Applied two local migrations. All 21 gymos tables have RLS. Verified parallel slug collisions, concurrent repeated activation, an unauthorized owner, AAL1 denial, single-branch capacity and expired trial writes with scripts/test_onboarding.py. The SQL role isolation regression also passed. Verified compiled mobile signup through local Mailpit, confirmation, TOTP, saved draft after reload, Growth plan, activation replay, resized logo, owner workspace and tenant sign-in page. Phase 03 live local authentication regression passed. Final disposable users and tenants count was zero.
 
 Lint, strict typecheck, 31 Vitest checks, production build and 12 Playwright checks passed. Vite warns about future native config loading of vitest.config.ts. Hosted mail, DNS, real devices, staging, production and payment providers were not exercised. Member quota values are available, with consumption deferred to member creation in 05. No public preview update.
+
+## Phase 05 verification
+
+Baseline bfd14b8. Applied members and member_previews migrations locally. All 23 gymos tables have RLS. Concurrent registrations at 99 of 100 active slots produced one success. SQL fixtures verified isolation, stale revisions, inactive trial denial, archive, restore cap, duplicate phone review, atomic rejection, preview mismatch and replay, and receptionist transfer denial. Local authenticated Chromium covered member creation, edits, archive and restore, search, invalid and valid CSV import, export and duplicate re-preview in both formats. Mobile and desktop screenshots reviewed. XLSX also passed an independent openpyxl 3.1.5 load, save and re-import check.
+
+Lint, strict typecheck, 42 Vitest tests, optimized build and 14 Playwright tests passed. Repeated the local Auth, SQL and onboarding regressions. Zero synthetic accounts, tenants and members remained. No hosted migrations, real customer data, physical phones or desktop Excel tested. File exchange uses bounded new-record imports and synchronous downloads. Emergency contacts, notes and documents remain deferred. Contract and balance checks become applicable with those modules. No Phase 06 implementation.

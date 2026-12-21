@@ -75,10 +75,22 @@ export function Workspace({
               const ready = i < 2 || (i === 2 && data.step === "workspace");
               return (
                 <li key={title}>
-                  {ready ? <CheckCircle2 /> : <LockKeyhole />}
+                  {ready ? (
+                    <CheckCircle2 />
+                  ) : i === 3 ? (
+                    <ArrowRight />
+                  ) : (
+                    <LockKeyhole />
+                  )}
                   {title}
                   <small>
-                    {ready ? "Complete" : i === 2 ? "Pending" : "Coming later"}
+                    {ready
+                      ? "Complete"
+                      : i === 2
+                        ? "Pending"
+                        : i === 3
+                          ? "Available at gym login"
+                          : "Coming later"}
                   </small>
                 </li>
               );

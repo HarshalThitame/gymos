@@ -38,3 +38,12 @@ On the accounts host, POST /api/access accepts signup (email and 12–128 charac
 - activate accepts the returned plan UUID and revision. A duplicate activation returns the previously provisioned workspace. Prices, expiry, tenant, owner and scope are never client inputs.
 - brand accepts revision, hex accent and optional base64 PNG/JPEG. Maximum original size 256 KiB. The endpoint decodes bounded input and stores only a resized WebP derivative.
 - Conflict status 409 distinguishes a stale revision from a taken slug. Invalid uploads return 422. The request ceiling is 4096 bytes except for branding, which allows 351000 bytes. Tenant login reads the workspace for its original active owner. The public dashboard preview does not consume this projection.
+
+## Phase 05 directory transport
+
+The existing same-origin POST /api/access uses action members, a branch UUID checked against the authenticated grants and a strict command. No tenant input. A session grant contains directory availability. The public v1 API remains proposed.
+
+- list accepts query, status (active, archived or all) and optional after member number. Returns up to 25 ordered rows, next cursor, gym usage, cap and transfer permissions. The cursor is a position only. Every page recomputes scope and filters.
+- create requires member_no, name, phone, adult confirmation and reviewed boolean. edit requires id, revision, name, phone and reviewed. archive and restore take id and revision. A stale revision fails with 409.
+- preview takes format and base64 file. Returns record errors or sample, count, shared-phone record numbers and digest. import requires the same file, digest, adult confirmation and review flag. Validation reports do not imply changes. Only saved indicates a committed count. A repeated number is rejected. No replacement or silent merge.
+- export takes query, status and format. Rechecks current authorization and returns a no-store attachment synchronously. No reusable public link or stored file. Exports above 1,000 matches require narrower filters. Import and preview requests are limited to 1,401,000 bytes of JSON, with 1 MiB maximum source file, 4 MiB total inflated XML archive budget and 64 entries.
