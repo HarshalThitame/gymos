@@ -219,9 +219,10 @@ export async function reconcile(
       (!e.payment || !settled.has(e.payment))
     )
       throw Error("Awaiting invoice");
-    await post({ ...sync, event: e.event });
+    if (!(await post({ ...sync, event: e.event })))
+      throw Error("Event update rejected");
   }
-  await post(sync);
+  if (!(await post(sync))) throw Error("Subscription update rejected");
 }
 export async function reverse(
   e: Omit<Event, "event"> & { event?: string },

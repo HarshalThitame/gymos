@@ -133,7 +133,7 @@ Local CRM, consent and controlled renewal delivery checks passed. See PROGRESS.m
 
 ## Phase 13 — SaaS subscriptions
 
-Authorized and open. Local implementation and synthetic checks passed. Dedicated Razorpay sandbox lifecycle, account configuration and settlement evidence remain outstanding. Stop before Phase 14.
+Initial hosted payment and signed webhook retries verified. Successful subsequent renewal evidence remains pending due to the provider billing-cycle debit restriction. Phase 14 was separately authorized.
 
 - Dependencies — 12
 - Scope and implementation tasks — Extend trial model with monthly and annual Razorpay billing, webhook inbox, reversals, quotas and cancellation.
@@ -143,6 +143,8 @@ Authorized and open. Local implementation and synthetic checks passed. Dedicated
 
 ## Phase 14 — Super Admin
 
+Local implementation and regression checks passed. See PROGRESS.md and SECURITY.md for evidence and recovery. Phase 15 was separately authorized.
+
 - Dependencies — 13
 - Scope and implementation tasks — Build tenant controls, subscription metrics, sales funnel, support and platform audit.
 - Acceptance criteria — MFA admin sees only authorized platform records.
@@ -150,6 +152,7 @@ Authorized and open. Local implementation and synthetic checks passed. Dedicated
 - Definition of done — Admin audit and recovery reviewed.
 
 ## Phase 15 — Marketing
+Local implementation, content and catalog checks passed. See PROGRESS.md. Public legal and commercial approval remains outstanding. Stop before Phase 16.
 
 - Dependencies — 14
 - Scope and implementation tasks — Build hero, tour, templates, ROI, pricing, proof, demo, trial and legal routes.
@@ -158,6 +161,7 @@ Authorized and open. Local implementation and synthetic checks passed. Dedicated
 - Definition of done — Content and pricing reviewed.
 
 ## Phase 16 — Security and regression
+Local review recorded. **Pilot NO-GO.** See [evidence and outstanding gates](evidence/phase-16/review.md). Do not begin Phase 17.
 
 - Dependencies — 15
 - Scope and implementation tasks — Run TESTING.md matrix, load, restore, incident drills and fix findings.
@@ -166,6 +170,7 @@ Authorized and open. Local implementation and synthetic checks passed. Dedicated
 - Definition of done — Evidence and explicit pilot go/no-go recorded.
 
 ## Phase 17 — Pilot
+Test-data rehearsal passed. [Field pilot remains on hold](evidence/phase-17/report.md). No Phase 18 approval.
 
 - Dependencies — 16
 - Scope and implementation tasks — With approval onboard 3–5 consenting gyms, train staff, monitor and triage.
@@ -180,3 +185,11 @@ Authorized and open. Local implementation and synthetic checks passed. Dedicated
 - Acceptance criteria — All 19 checks evidenced, paid journey and recovery operational.
 - Tests — Authorized production smoke, first settlement reconciliation and alert checks.
 - Definition of done — Release record, owner rota and post-launch review scheduled.
+
+Local Phase 17 [demo review](LOCAL_DEMO.md) completed with synthetic records only. Real-data readiness and live pilot remain open.
+
+Local V1 follow-up added overview, staff roles and basic gym profile settings. Migration 01900 and signed-in workflows require isolated verification before lifting any Phase 16 hold.
+The local follow-up includes migrations 01900 and 02000. Do not mark Phases 13 or 16 complete on build success. Recheck isolated CI, hosted recovery, payment, delivery and privacy controls before field onboarding.
+Hosted follow-up verified migration history 00100 through 02000 and the grants suite. Runtime integration, provider and pilot gates remain open. Do not rerun the 01500 baseline SQL bundles.
+
+Local regression, isolated recovery and hosted restricted access rechecked through migration 02100. See [follow-up](evidence/v1-followup/report.md). A successful recurring debit, controlled external mail, hosted operational checks and real gym validation remain open.

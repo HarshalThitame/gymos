@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Building2, CheckCircle2, LockKeyhole, ArrowRight } from "lucide-react";
+import { Building2, CheckCircle2, ArrowRight } from "lucide-react";
 import { Button, Field } from "@/components/ui/primitives";
 import { slugSchema, type Setup } from "@/lib/onboarding";
 import "./setup.css";
@@ -62,40 +62,28 @@ export function Workspace({
             <br />
             {data.paid ? "Paid until" : "Trial until"} {expiry} IST
           </p>
-          <h2>Setup checklist</h2>
-          <ul>
-            {[
-              "Gym and first branch",
-              data.paid ? "Paid plan" : "Free trial",
-              "Branding",
-              "Member import",
-              "Membership plans",
-              "Website publishing",
-            ].map((title, i) => {
-              const ready = i < 2 || (i === 2 && data.step === "workspace");
-              return (
-                <li key={title}>
-                  {ready ? (
+          {accounts && (
+            <>
+              <h2>Setup checklist</h2>
+              <ul>
+                {[
+                  "Gym and first branch",
+                  data.paid ? "Paid plan" : "Free trial",
+                  "Branding",
+                ].map((title) => (
+                  <li key={title}>
                     <CheckCircle2 />
-                  ) : i === 3 ? (
-                    <ArrowRight />
-                  ) : (
-                    <LockKeyhole />
-                  )}
-                  {title}
-                  <small>
-                    {ready
-                      ? "Complete"
-                      : i === 2
-                        ? "Pending"
-                        : i === 3
-                          ? "Available at gym login"
-                          : "Coming later"}
-                  </small>
-                </li>
-              );
-            })}
-          </ul>
+                    {title}
+                    <small>Complete</small>
+                  </li>
+                ))}
+              </ul>
+              <p>
+                Sign in at your gym to import members and create membership
+                plans.
+              </p>
+            </>
+          )}
           {accounts && (
             <Button
               className="primary"

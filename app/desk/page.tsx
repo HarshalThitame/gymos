@@ -1,0 +1,21 @@
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { canonicalHost } from "@/lib/host";
+import { resolveHost } from "@/server/access";
+import { Overview } from "@/features/analytics/desk";
+import Administration from "@/features/administration";
+
+export default async function Desk({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string | string[] }>;
+}) {
+  const host = canonicalHost(await headers(), process.env.APP_ENV === "staging");
+  const context = host && (await resolveHost(host));
+  if (!context || context.host.startsWith("@")) notFound();
+  const { view } = await searchParams;
+  if (view === "staff" || view === "settings")
+    return <Administration key={view} view={view} />;
+  if (view && view !== "overview") notFound();
+  return <Overview />;
+}

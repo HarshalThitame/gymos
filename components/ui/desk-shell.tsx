@@ -17,6 +17,9 @@ export function DeskShell({
   Workspace,
 }: {
   title:
+    | "Overview"
+    | "Staff"
+    | "Settings"
     | "Memberships"
     | "Finance"
     | "Attendance"
@@ -46,7 +49,9 @@ export function DeskShell({
             : r.directory &&
               (title !== "Leads" || r.leads) &&
               (title !== "Website" || r.website) &&
-              (title !== "Reports" || r.reports),
+              (!["Overview", "Reports"].includes(title) || r.reports) &&
+              (title !== "Settings" || r.role === "owner") &&
+              (title !== "Staff" || ["owner", "manager"].includes(r.role)),
         );
         setBranches([...new Map(rows.map((r) => [r.id, r])).values()]);
         setBranch(rows[0]?.id ?? "");
@@ -90,11 +95,23 @@ export function DeskShell({
             Website
           </Link>
         )}
+        {title !== "Overview" && branches?.some((r) => r.reports) && (
+          <Link className="btn" href="/desk/overview">Overview</Link>
+        )}
+        {title !== "Staff" && branches?.some((r) => ["owner", "manager"].includes(r.role)) && (
+          <Link className="btn" href="/desk/staff">Staff</Link>
+        )}
+        {title !== "Settings" && branches?.some((r) => r.role === "owner") && (
+          <Link className="btn" href="/desk/settings">Settings</Link>
+        )}
         {title !== "Reports" && branches?.some((r) => r.reports) && (
           <Link className="btn" href="/desk/reports">
             Reports
           </Link>
         )}
+        <Link className="btn" href="/login">
+          Account
+        </Link>
         <Button onClick={() => setDark(!dark)}>
           {dark ? "Light" : "Dark"}
         </Button>

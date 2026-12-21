@@ -10,6 +10,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check migrations, permissions and synthetic gym flows
+        run: bash scripts/assurance/run.sh pilot
+      - name: Recover the synthetic database and rerun isolation checks
+        run: bash scripts/assurance/run.sh restore
+      - name: Reconcile a short database workload
+        run: bash scripts/assurance/run.sh 60
+
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -30,6 +44,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: python3 scripts/assurance/scan.py .next/static
       - run: pnpm exec playwright install --with-deps chromium --only-shell
       - run: pnpm test:e2e
       - name: Verify public demo route isolation
@@ -43,3 +58,4 @@ jobs:
           assert.deepEqual(Object.keys(routes).filter(path => !internal.includes(path)), ["/page"]);
           assert.match(require("node:fs").readFileSync("out/index.html", "utf8"), /GYMOS/);
           JS
+      - run: python3 scripts/assurance/scan.py out

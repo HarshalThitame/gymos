@@ -1,0 +1,10 @@
+Local Pixel 7 emulation, five fresh contexts [
+  { paint: 1020, shift: 0, interaction: 32 },
+  { paint: 140, shift: 0, interaction: 40 },
+  { paint: 176, shift: 0, interaction: 32 },
+  { paint: 164, shift: 0, interaction: 40 },
+  { paint: 184, shift: 0, interaction: 48 }
+]
+paint p75 184
+shift p75 0
+interaction p75 40

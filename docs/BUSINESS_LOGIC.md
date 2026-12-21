@@ -59,3 +59,11 @@ Eligible trials receive a draft with gym name and branch address. Owners review 
 Growth and Professional trials route website enquiries into CRM once. Keep the existing phone and message on the enquiry. New → contacted → visit → converted. A lead can stay in the same open stage for another follow-up or close as lost. Converted and lost are terminal. A stage records the sales outcome only. Membership creation and billing still use the desk workflows. Saving a note closes any former follow-up and requires a future IST time and active branch staff assignment for an open stage.
 
 Renewal email defaults off. Consent covers the current verified address only. Schedule 7 and 1 calendar days before the local end-exclusive boundary. The email shows the inclusive last valid date. Require an active linked member, active paid or credit period, current grant, branch and entitlement. Skip future confirmed renewals, frozen and cancelled access, blocked addresses and stale dates. Each contract, expiry and offset gets at most one email job. Turning off cancels queued work. Re-enabling does not revive a cancelled offset. Website contact consent never opts a person into email or marketing.
+
+## Phase 14 · Platform reporting
+
+MRR in INR paise sums running mandates matching the current paid plan while active and before paid_until. Divide annual amounts by 12 and round once at the aggregate. Exclude cancellation requests, ended mandates, trials, past due, review and expired access. Suspended gyms still count if recurring charges continue. Count unexpired trials and past-due statuses separately. These are run-rate estimates, distinct from settlements. Funnel counts show current stages across all platform prospects. Qualified → conversation → demo → trial → paid, with repeat contact or loss from any open stage. Paid and lost are terminal manual outcomes and confer no entitlement.
+
+## Phase 15 · Monthly ROI
+
+Estimate time value as hours saved multiplied by the hourly rate. Add the extra renewal count multiplied by the fee, then subtract the selected monthly price. Calculate in integer paise and round net value divided by monthly price to a whole percentage. A zero benefit yields −100%. This illustrative estimate excludes tax and incremental expenses. Avoid presenting time value as cash or assuming future renewal success.

@@ -1,5 +1,13 @@
 # Execution plans
 
+## V1 verification and integrations
+
+Retain local desk work. Add disposable PostgreSQL CI and restore coverage, protect staging mail recipients, check recurring billing evidence, clarify ledger tax treatment and privacy requests. Keep hosted changes, live data and commercial activation on hold.
+
+## Local V1 follow-up
+
+Preserve existing work. Review desk routes, invitations and settings, verify local checks and record pilot holds.
+
 ## 00 · Documentation only
 
 Inspect repository → inventory requirements → reconcile release and phase dependencies → model data and trust boundaries → define testable contracts → check references, diagrams, pricing and staged files → local checkpoint. See docs/PROGRESS.md for evidence.
@@ -102,3 +110,37 @@ The prior GYMOS credentials enabled dedicated database setup and branch-scoped V
 ## Phase 13 protected app preview
 
 Keep the staging webhook deployment separate. On staging-app map the account origin to the protected branch and allocate only operator-verified gym aliases. Use the hosted project publishable key with server-scoped runtime permissions. Verify isolated owner setup, MFA, sign-in and inaccessible arbitrary hosts. No production deployment or Phase 14.
+
+## 14 · Super Admin
+
+Authorized on staging-app 9d3899c with Phase 13 renewal verification explicitly deferred. Verify local baseline, reuse host-bound MFA sessions, add scoped operations and audit in migration 01600, expose tenant controls, normalized subscription metrics, sales and support. Test restricted roles, recovery, fixtures, browser accessibility and regression locally. No provider changes, hosted writes, push, deployment or Phase 15.
+
+Phase 14 local gates passed. See docs/PROGRESS.md for results. Keep Phase 13 renewal verification open and stop before Phase 15.
+
+## 15 · Marketing
+
+Authorized on staging-app 9d3899c with local Phase 14 retained. Verified 16 local migrations. Reserve www for the public site, preserve gym and account routing, connect a validated demo form to platform sales, test pricing against the catalog and verify responsive flows. Keep Phase 13 renewal pending. Stop before Phase 16 without push or deployment.
+
+Phase 15 local implementation and regression checks passed. See docs/PROGRESS.md. No hosted changes. Stop before Phase 16.
+
+## 16 · Security and regression
+
+Authorized on staging-app 9d3899c with local 14 and 15 preserved. Confirmed 17 migrations. Run the TESTING matrix locally, repeat fresh and upgrade migrations with synthetic data, exercise load, recovery and incident controls, fix confirmed defects, rerun regressions and record pilot decision with limitations. No hosted writes, push, deployment, provider action or Phase 17.
+
+Local checks and incident rehearsal recorded in docs/evidence/phase-16/review.md. Real-data acceptance remains blocked. Keep Phase 13 renewal verification pending and stop before Phase 17.
+
+## 17 · Pilot preparation
+
+Authorized to start on staging-app 9d3899c with local Phases 14–16 retained. The Phase 16 real-data NO-GO remains in effect. Prepare staff exercises, consent and readiness tracking, daily reconciliation and feedback triage. Run a rollback-only three-gym simulation and local regressions. No participant contact, real data, hosted changes, push, deployment, Phase 13 provider actions or Phase 18.
+
+Phase 17 test-data rehearsal passed. Staff materials and evidence are under docs/pilot and docs/evidence/phase-17. Real-data onboarding remains on hold. Stop before Phase 18.
+
+## Local demo and UI review
+
+After Phase 17 rehearsal, create persistent synthetic gyms in the loopback stack, with dedicated local accounts, real MFA and isolated historical fixtures. Inspect signed-in responsive surfaces, fix verified presentation issues and record evidence. Preserve previous local work. No real outreach, billing, hosted change or Phase 18.
+
+Local demo review completed. See docs/LOCAL_DEMO.md and docs/evidence/local-demo for the 42 viewport checks. Live pilot remains on hold.
+
+## 21 December · Verification results
+
+Rechecked local and hosted schema, isolated tests, restricted pooler access and provider evidence. See docs/evidence/v1-followup/report.md. No push, deployment or field pilot.

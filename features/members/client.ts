@@ -3,6 +3,7 @@ export type Branch = {
   id: string;
   code: string;
   directory: boolean;
+  reports: boolean;
   website: boolean;
   leads: boolean;
 };

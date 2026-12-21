@@ -164,6 +164,8 @@ try:
     print("Invitation binding, replay, escalation and live revocation passed",flush=True)
     assert login(c,2,"admin.localhost")["state"]=="mfa"
     assert confirm(c,call(c,"enroll",domain="admin.localhost"),"admin.localhost")["state"]=="platform"
+    call(a,"operations",403,command={"op":"list","tab":"tenants","page":0})
+    subprocess.run(["node","scripts/check_operations.mjs"],input=json.dumps([port,host,a.cookies.get("gymos"),c.cookies.get("gymos")]),text=True,check=True)
     assert login(requests.Session(),2)["state"]=="mfa"
     assert sql(f"select count(*) from gymos.audit_logs where tenant_id='{tenant}' and action like 'invite.%';")=="6"
     print("Platform MFA and audit passed")
@@ -193,6 +195,8 @@ finally:
          delete from invitations where tenant_id='{tenant}';
          delete from members where tenant_id='{tenant}';
          delete from leads where tenant_id='{tenant}';
+         delete from support_messages where tenant_id='{tenant}';
+         delete from support_tickets where tenant_id='{tenant}';
          delete from audit_logs where tenant_id='{tenant}';
          delete from branch_grants where tenant_id='{tenant}';
          delete from tenant_users where tenant_id='{tenant}';

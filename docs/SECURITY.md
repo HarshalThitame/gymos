@@ -64,3 +64,22 @@ Lead notes are private to authorized branch staff. Do not record health data or 
 ## Phase 13
 
 Owner MFA, verified gym host, subscription.manage and branch grant are mandatory even during restricted recovery. Export requires data.export. Shared five-minute limits apply per IP (120), host (120) and actor per operation (60 reads or six changes or exports). Platform webhook requests are capped at 300 per trusted IP and 256 KiB each. Verify exact UTF-8 bytes with the official SDK, current or previous endpoint secret and expected account before storing references. Deny conflicting deliveries. Treat short links as sensitive. Runtime can enqueue receipts but cannot post payments. Only gymos_billing can read worker tasks and apply verified facts. Keep API keys, worker DSN and webhook secrets in separate environments. No live keys.
+
+## Phase 14 · Suspension and recovery
+
+Require a verified Auth session at AAL2 on the platform origin and a current platform_admins grant. Revoke that grant to remove operations access on subsequent calls. Gym owners at AAL2 may share ticket content only for the current verified gym, including during billing recovery. Staff and members have no support grant. Platform users have no impersonation, member, private file or gym finance access through operations.
+
+Before suspending, confirm the slug, review any active mandate and record a short operational reason without personal information. Confirm the suspension and check the actor, target and reason in Audit. The active host lookup now fails, including for owners seeking support. Use an independently verified support channel during suspension. Suspension does not cancel charges or reset subscriptions. To recover, recheck the target and authorization, refresh the record, restore with reason, check the audit entry and verify owner sign-in and current entitlement. On a revision conflict refresh before acting. On an uncertain write inspect current state before retrying creation.
+
+## Phase 15 · Public forms
+
+Require canonical www Host and matching Origin. Enforce JSON size up to 4096 bytes, strict fields, callback consent and an empty honeypot. Shared database counters cap each five-minute window at 15 requests per ingress IP and three per normalized phone. Trust only the configured ingress header on staging. Expose neither prior lead existence nor sales identifiers in responses. The form grants permission to respond to one request only. No automated outreach. Policy text is a preview. Confirm operator identity, retention, contact procedures, terms and refund handling before accepting real data.
+
+## Phase 16 · Session and browser controls
+
+Migration 01800 checks the live Auth session deadline, verified user, deletion and ban state in bind_session on every scoped call. A host binding stores only the digest of its current cookie. A verified AAL2 transition replaces the prior digest atomically. The old cookie no longer authorizes requests through that binding. Legacy bindings require sign-in again after rollout. A rolling mix of app versions may prompt additional sign-ins. Apply the migration before enabling the new application. Drain old app instances before accepting operator traffic.
+
+Logout attempts local host-bound revocation and provider sign-out independently. If both operations fail the user sees an unconfirmed sign-out and must retry. A local revocation does not invalidate credentials held by other services. No provider outages were induced on the hosted project.
+
+The regular app proxy supplies a per-response script nonce, disallows embedding, base overrides and objects, and restricts camera access to the same origin. Runtime styles still need inline styles. The website video frame permits the privacy-enhanced YouTube origin. Static demo and webhook builds have separate route selection. Exercise their response headers at the intended ingress before launch. See the [Next.js CSP guide](https://nextjs.org/docs/app/guides/content-security-policy).
+Owner support accepts export, correction and closure requests without modifying the account. Verify requester authority and scope separately. Keep records, credentials and identity documents out of ticket text. Check retention and outstanding billing obligations before any deletion. Record the reviewer and outcome, ensure any approved delivery is private and reapply approved removals after recovery. No automatic purge or document upload has been enabled.

@@ -1,3 +1,4 @@
+import { operationsAction } from "@/features/operations/schema";
 import "server-only";
 import { testCheckoutConfigured } from "@/lib/env";
 import { runtimeDatabaseAllowed } from "@/lib/runtime-db";
@@ -26,6 +27,20 @@ import { accountsHost, appPreview, normalizeLogo, setup } from "./onboarding";
 
 const email = z.email().max(254).toLowerCase();
 const action = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("deskAdmin"),
+    branch: z.uuid(),
+    command: z.union([
+      z.strictObject({ op: z.enum(["staff", "settings"]) }),
+      z.strictObject({ op: z.enum(["cancel", "remove"]), id: z.uuid() }),
+      z.strictObject({
+        op: z.literal("save"),
+        revision: z.int().nonnegative(),
+        name: setupActions[0].shape.name,
+        address: setupActions[0].shape.address,
+      }),
+    ]),
+  }),
   ...setupActions,
   memberAction,
   contractAction,
@@ -57,6 +72,7 @@ const action = z.discriminatedUnion("action", [
   }),
   invitation,
   portalAction,
+  operationsAction,
   subscriptionAction,
   leadsAction,
   preferencesAction,
@@ -234,7 +250,19 @@ export async function access(req: NextRequest) {
     return reply({ state: "confirmation" });
   }
   if (input.action === "logout") {
-    if (token) await provider("logout?scope=local", {}).catch(() => null);
+    if (token) {
+      const digest = sha(token);
+      // Either system can invalidate the session when the other is unavailable.
+      const [local, remote] = await Promise.allSettled([
+        sql.begin(async (tx) => {
+          await tx`select set_config('gymos.host',${host},true)`;
+          await tx`select gymos.end_session(${digest})`;
+        }),
+        provider("logout?scope=local", {}),
+      ]);
+      if (local.status === "rejected" && remote.status === "rejected")
+        return deny(503);
+    }
     const out = reply({ state: "signedOut" });
     out.cookies.set(cookie, "", {
       path: "/",
@@ -273,6 +301,7 @@ export async function access(req: NextRequest) {
       throw new Error("Invalid session");
     return { user, claims };
   }
+  const originalDigest = sha(token);
   let verified = await identity(token);
   if (
     [
@@ -291,6 +320,10 @@ export async function access(req: NextRequest) {
     const { claims } = verified;
     return sql.begin(async (tx) => {
       await tx`select set_config('gymos.actor',${claims.sub},true),set_config('gymos.host',${host},true),set_config('gymos.aal',${claims.aal},true)`;
+      const digest = sha(token!);
+      const prior = input.action === "verify" && digest !== originalDigest
+        ? originalDigest : "";
+      await tx`select set_config('gymos.cookie_digest',${digest},true),set_config('gymos.prior_digest',${prior},true)`;
       const [session] =
         await tx`select gymos.bind_session(${claims.session_id},${input.action === "login"}) as ok`;
       if (!session?.ok) throw new Error("Session denied");
@@ -343,6 +376,20 @@ export async function access(req: NextRequest) {
     } catch {
       return deny(422);
     }
+  }
+  if (input.action === "operations") {
+    if (
+      accounts ||
+      verified.claims.aal !== "aal2" ||
+      (host !== "@platform" && input.command.tab !== "support")
+    )
+      return deny();
+    if (!(await limits("operations:" + verified.user.id, 80))) return deny(429);
+    return scoped(async (tx) => {
+      const [row] =
+        await tx`select gymos.operations(${tx.json(input.command)}) as result`;
+      return reply(row!.result);
+    });
   }
   if (input.action === "subscription") {
     if (host.startsWith("@") || verified.claims.aal !== "aal2") return deny();
@@ -408,6 +455,15 @@ export async function access(req: NextRequest) {
       }
       const [row] =
         await tx`select gymos.website_command(${input.branch},${tx.json(c)}) as result`;
+      return reply(row!.result);
+    });
+  }
+  if (input.action === "deskAdmin") {
+    if (host.startsWith("@") || verified.claims.aal !== "aal2") return deny();
+    if (!(await limits("desk:" + verified.user.id, 40))) return deny(429);
+    return scoped(async (tx) => {
+      const [row] =
+        await tx`select gymos.desk_admin(${input.branch},${tx.json(input.command)}) as result`;
       return reply(row!.result);
     });
   }

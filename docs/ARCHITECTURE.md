@@ -67,3 +67,13 @@ Use one plain text English renewal template in code. Review any template or cons
 ## Phase 13
 
 Reuse the host-bound access command and keep provider API keys outside Next. A separate Node worker performs network calls between short database transactions. A durable claim prevents duplicate creates across crashes at the cost of manual recovery if no provider record can be found. Polling all open mandates avoids dependence on webhook order but costs provider reads. Measure rate limits before scaling. The existing trial_limit function now evaluates both trial and paid deadlines. Attendance rechecks the exact scan time. Website renewal uses the old paid deadline to avoid clearing a continuously entitled site.
+
+## Phase 14 · Operations
+
+A single platform workspace switches between subscription, sales, support and audit projections. This keeps host validation and navigation in one place. Each tab fetches only its own records. The owner surface mounts only support. Both use the existing verified session transaction and one private database function so state changes and audit events commit together. The dashboard aggregates directly from subscription and mandate rows to avoid a second billing ledger. At higher tenant counts measure aggregate and offset costs before adding snapshots or cursor pagination.
+
+## Phase 15 · Marketing
+
+The reserved www origin serves public product pages with server-rendered HTML, a small interactive desk and a browser-only calculator. Canonical gym hosts still use their own published pages, including /contact. Keep the synthetic preview, protected account alias and webhook deployment separate. Public pricing uses a versioned snapshot so reading a page needs no privileged query. Check it against the active catalog before each price change. The local browser fixture compares every displayed price and member cap against PostgreSQL.
+
+CSS animates only the heading and bar reveal, with reduced motion showing final values. These short transitions require no scroll timeline, remote media or new animation dependency. The dashboard and template cards use synthetic examples. A guided demo and trial are the verification paths until customer stories have evidence and permission.

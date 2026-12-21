@@ -52,6 +52,20 @@ export default function Members() {
         <Link className="btn" href="/desk/memberships">
           Memberships
         </Link>
+        <Link className="btn" href="/desk/finance">
+          Finance
+        </Link>
+        <Link className="btn" href="/desk/attendance">
+          Attendance
+        </Link>
+        {locations?.some((r) => r.reports) && (
+          <>
+            <Link className="btn" href="/desk/overview">Overview</Link>
+            <Link className="btn" href="/desk/reports">
+              Reports
+            </Link>
+          </>
+        )}
         <Link className="btn" href="/login">
           <ArrowLeft />
           Account

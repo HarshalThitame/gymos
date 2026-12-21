@@ -44,8 +44,14 @@ const label = (date: string) =>
 export default function Reports() {
   return <DeskShell title="Reports" Workspace={Workspace} />;
 }
+export function Overview() {
+  return <DeskShell title="Overview" Workspace={Summary} />;
+}
+function Summary({ branch }: { branch: string }) {
+  return <Workspace branch={branch} overview />;
+}
 type Filter = { from: string; to: string };
-function Workspace({ branch }: { branch: string }) {
+function Workspace({ branch, overview }: { branch: string; overview?: boolean }) {
   const [query, setQuery] = useState<{ range?: Filter }>({});
   const [result, setResult] = useState<{ report?: Report; error?: string }>({});
   const [invalid, setInvalid] = useState(false);
@@ -102,6 +108,39 @@ function Workspace({ branch }: { branch: string }) {
   const first = days[0]!.day;
   const last = days.at(-1)!.day;
   const aggregate = totals(days);
+  if (overview) {
+    const today = days.find((day) => day.day === report.today);
+    return (
+      <div className="reports grid min-w-0 gap-4">
+        <section className="panel">
+          <h2>Today · {report.today}</h2>
+          <p>{report.zone} · Current branch</p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ["Net collections", today ? display("net", today.net) : "Unavailable"],
+              ["Check-ins", today?.visits ?? "Unavailable"],
+              ["Renewal starts", today?.renewals ?? "Unavailable"],
+              ["Eligible members", report.eligible],
+              ["Ending within 7 days", report.ending],
+              ["Outstanding dues", money.format(report.dues / 100)],
+            ].map(([name, value]) => (
+              <article key={name}>
+                <h3>{name}</h3>
+                <strong className="text-2xl break-words">{value}</strong>
+              </article>
+            ))}
+          </div>
+          <p>Memberships and dues reflect the latest balances.</p>
+          <Button onClick={() => change({})}>Refresh</Button>
+        </section>
+        <section className="panel">
+          <h2>Last 7 days</h2>
+          <p>{display("net", aggregate.net)} net · {aggregate.visits} check-ins</p>
+          <Link className="btn primary" href="/desk/reports">View full reports</Link>
+        </section>
+      </div>
+    );
+  }
   const empty = keys.every((k) => aggregate[k] === 0);
   return (
     <div className="reports grid min-w-0 gap-4">

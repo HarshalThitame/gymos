@@ -92,6 +92,7 @@ export function paise(value: string) {
   );
 }
 export type Invoice = {
+  tax: number;
   id: string;
   number: number;
   total: number;
@@ -133,7 +134,7 @@ export type Ledger = {
   pending: {
     id: string;
     revision: number;
-    terms: { code: string; price: number };
+    terms: { code: string; price: number; inclusiveTax?: { bps: number; paise: number } };
     start: string;
   } | null;
   invoices: Invoice[] | null;

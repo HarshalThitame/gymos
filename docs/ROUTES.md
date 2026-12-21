@@ -48,3 +48,13 @@ From the verified gym /login screen an invited member can open accounts /signup?
 ### Phase 12
 
 Open /desk/leads from Members on a verified eligible host. Filter by stage or due follow-ups and record activity, assignment and next contact in IST. Linked members use /me/preferences to allow or stop renewal email. No public worker endpoint.
+
+## Phase 14 · Implemented routes
+
+After MFA on the platform host open /admin from /login. Subscriptions combines tenant status, plans and recurring revenue. Sales, Support and Audit are tabs on the same route. The proposed nested platform paths remain reserved. Owners use /desk/support on a verified active gym host. The route shells contain no records before authorization.
+
+## Phase 15 · Marketing
+
+With the local app on port 3000 open http://www.localhost:3000/. Use /tour, /templates, /roi, /pricing, /demo, /trial, /faq, /contact and /legal/{privacy,terms,refunds} on the same host. Trial links use the reserved accounts host and keep the local port. Registration, email verification and activation remain in the existing owner flow. www is unavailable in protected app preview mode. No new public deployment or indexing enabled.
+
+Verified gym hosts route /desk/overview, /desk/staff and /desk/settings through /desk. The overview reuses the branch report. Owners and managers can read branch roles. Only owners can manage staff and edit settings.

@@ -11,7 +11,16 @@ const letter = z.strictObject({
   last: z.iso.date(),
   days: z.union([z.literal(1), z.literal(7)]),
 });
-type Provider = { key: string; from: string; request: typeof fetch };
+export function mailDatabaseAllowed(db: URL, ref: string) {
+  if (!/^[a-z0-9]{20}$/.test(ref) || !["postgres:", "postgresql:"].includes(db.protocol) ||
+      db.pathname !== "/postgres" || !db.password || db.search || db.hash) return false;
+  if (db.hostname === "db." + ref + ".supabase.co")
+    return db.username === "gymos_mail" && ["", "5432"].includes(db.port);
+  return /^[a-z0-9-]+[.]pooler[.]supabase[.]com$/.test(db.hostname) &&
+    ["5432", "6543"].includes(db.port) && db.username === "gymos_mail." + ref;
+}
+
+type Provider = { key: string; from: string; request: typeof fetch; recipients?: ReadonlySet<string> };
 const endpoint = "https://api.resend.com/emails";
 const uncertain = { state: "uncertain", id: null };
 export async function deliver(
@@ -22,6 +31,8 @@ export async function deliver(
   const parsed = letter.safeParse(payload);
   if (!parsed.success) return { state: "failed", id: null };
   const { email, gym, last, days } = parsed.data;
+  if (provider.recipients && !provider.recipients.has(email.toLowerCase()))
+    return { state: "failed", id: null };
   try {
     const response = await provider.request(endpoint, {
       method: "POST",
@@ -109,18 +120,15 @@ async function run() {
     .object({
       APP_ENV: z.literal("staging"),
       GYMOS_MAIL_URL: z.url(),
+      STAGING_SUPABASE_REF: z.string().regex(/^[a-z0-9]{20}$/),
+      GYMOS_MAIL_RECIPIENTS: z.string().transform((value) => value.split(",").map((s) => s.trim().toLowerCase())).pipe(z.array(z.email()).min(1).max(20)),
       RESEND_API_KEY: z.string().min(12),
       GYMOS_MAIL_FROM: z.email(),
       GYMOS_ENABLE_RENEWALS: z.literal("yes"),
     })
     .parse(process.env);
   const db = new URL(env.GYMOS_MAIL_URL);
-  if (
-    db.username !== "gymos_mail" ||
-    !["postgresql:", "postgres:"].includes(db.protocol) ||
-    db.search
-  )
-    throw Error();
+  if (!mailDatabaseAllowed(db, env.STAGING_SUPABASE_REF)) throw Error();
   const sql = postgres(db.href, {
     max: 1,
     prepare: false,
@@ -130,6 +138,7 @@ async function run() {
   });
   const provider = {
     key: env.RESEND_API_KEY,
+    recipients: new Set(env.GYMOS_MAIL_RECIPIENTS),
     from: env.GYMOS_MAIL_FROM,
     request: fetch,
   };

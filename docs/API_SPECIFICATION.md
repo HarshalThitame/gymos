@@ -105,3 +105,13 @@ Action preferences accepts no subject identifiers. Read returns enabled, blocked
 POST /api/access with action subscription, branch UUID and strict command. Operations are read, checkout with plan and cycle (monthly or annual), cancel with intent id and reason, and export. The owner view includes usage, current expiry, plan choices in paise and pending instructions. Disabled checkout returns 503 and concurrent mandates return 409. Export returns ordered number, name, phone and status arrays for the selected branch.
 
 POST /api/webhooks/razorpay/saas on the platform host takes a raw signed event with X-Razorpay-Signature and X-Razorpay-Event-Id. A 204 acknowledges durable receipt or identical replay. A changed digest returns 409. Invalid proof returns 400. No synchronous entitlement grant.
+
+## Phase 14 · Private operations
+
+POST /api/access with action operations and a strict command. The list operation accepts tab tenants, sales, support or audit and a zero-based page. Display 20 rows and use the extra row for next-page availability. Tenant status changes take id, revision, active and reason. Lead creation takes gym, city, source, international phone contact, website, requirements and future due time. Advance takes id, revision, stage, outcome and due (null on paid or lost). Owners open support with subject and body. Reply and close require ticket id and revision. Reply also requires body. No caller-selected support tenant or sender. See features/operations/schema.ts. Writes return the refreshed first page. Stale or closed records return 409. Access failures return no private data.
+
+## Phase 15 · Callback requests
+
+POST /api/demos accepts same-origin JSON on www only. Send channel (demo or contact), gym, city, phone (Indian mobile, optional +91), needs, consent true and empty companyUrl. Responses carry no data. 202 covers accepted requests and repeats within 24 hours. 400 indicates invalid fields or size, 403 wrong origin, 429 throttling and 503 unavailable storage. This does not schedule an appointment or send a notification.
+
+POST /api/access accepts deskAdmin with a branch UUID and a strict command. Operations include staff, settings, save (name, address, revision), cancel (invitation id) and remove (branch grant id). Existing invite issues private codes. MFA, active directory access and operation permissions are required.

@@ -1,6 +1,6 @@
 # Delivery status
 
-Phases 00–12 complete locally. 13 of 19 phases. Phase 13 in progress pending Razorpay sandbox evidence. Production checklist 0/19.
+Phases 00–12 and 14–15 complete locally. 15 of 19 phases. Phase 13 remains open for successful Razorpay renewal evidence. Phase 16 local review recorded. Real-data pilot NO-GO. Production checklist 0/19.
 
 ## Phase 00 review record
 
@@ -140,3 +140,51 @@ Protected preview 1f218dc passed GitHub Actions and reached Ready after branch c
 Hosted billing follow-up. Verified one hosted Auth confirmation after the email send timestamp. External SMTP and Resend delivery are separate and unverified. Verified six test mappings by provider reads. Restricted staging worker connected through the Seoul pooler. Private worker commit 0acd614 passed manual GitHub Actions run 50786725937 against an empty queue. Fifteen-minute schedule configured. Separate approved Starter probe was cancelled before authorization with zero payments. No cancellation receipt observed on initial checks. Both older mandates still pending. Do not retry them or infer successful renewal from this probe.
 
 21 December 2026, 17:10:56 IST. Razorpay Test Mode retried the first hosted Starter payment events after staging f4bf95a added signed acc_ merchant matching. All three genuine subscription.authenticated, subscription.activated and subscription.charged events were persisted and processed. The worker had already reconciled the initial INR 499 payment. After processing the retry batch the tenant still had exactly one payment and active access until 21 January 2027 00:00 IST exclusive. The webhook branch remains separate from staging-app. A successful subsequent renewal still needs provider evidence. Keep Phase 13 open.
+
+## Phase 14 · Super Admin
+
+Started on clean staging-app 9d3899c with 15 local migrations and 173 passing baseline tests. Applied 01600 locally. Verified 16 recorded migrations and RLS on all 61 gymos tables. Added platform subscription and tenant controls, sales stages, support threads, owner support and platform audit. Reviewed recovery and billing boundaries in SECURITY.md.
+
+Passed ESLint, strict typecheck, 177 unit tests, optimized build and 22 desktop/mobile Playwright cases. Three transactional SQL suites and ten feature scripts passed. The operations fixture verified private member denial, AAL1 denial, live admin revocation, cross-gym ticket isolation, closure, stale revisions, suspension, restoration, audit evidence, sales progression and MRR of 91,558 paise, then zero after cancellation request and past due. Local signed webhook replay, owner and member registration and compiled Auth regressions passed. The authenticated owner opened a ticket, the platform operator answered and the owner saw the reply. Chromium checked 320px light and 1280px dark with axe on owner support and the four platform views.
+
+Local synthetic data only. No hosted migration, physical device test, hosted CI, push, deployment or provider action. The separate Phase 13 renewal remains pending due to the Razorpay billing-cycle debit restriction. No Phase 15 work.
+
+## Phase 15 · Marketing
+
+Started on staging-app 9d3899c with the uncommitted Phase 14 work preserved. Confirmed 177 baseline unit cases and 16 migrations. Added local migration 01700. All 61 gymos tables still have RLS. The www site includes a sample desk, product tour, Performance and Luxury style previews, monthly ROI, monthly and annual plans, FAQ, callback forms, owner trial links and preview policies. No testimonials, client logos or performance claims. See [desktop](evidence/phase-15/home-1280.png) and [mobile](evidence/phase-15/home-320.png).
+
+Verified the three displayed monthly and annual prices and active member caps directly against the local PostgreSQL catalog. The compiled mobile demo form produced one qualified lead with consent and follow-up. Bot input, missing consent, concurrent repeats and throttling were checked. Chromium reported 394,992 subresource transfer bytes on a cold local 360px homepage visit. No physical device or field performance measurement.
+
+Passed lint, typecheck, 180 Vitest cases, optimized build and 26 Playwright cases including both themes, reduced motion, 320px width, axe and owner signup navigation. Fixed a heading-order finding before the final run. Four SQL suites, ten feature scripts, synthetic webhook replay, compiled Auth, Super Admin, owner onboarding and member signup checks passed locally. No provider requests, hosted migrations, hosted CI, push or deployment. Retain draft policy labels pending qualified review. Phase 13 renewal remains open. Phase 16 requires separate approval.
+
+## Phase 16 · Local assurance performed, pilot blocked
+
+Retained all Phase 14 and 15 changes on staging-app 9d3899c. Applied migration 01800 locally. The [review and pilot decision](evidence/phase-16/review.md) records the test matrix, initial CI failure, load wrapper error, successful retests, incident exercise and remaining gates. Lint, typecheck, 180 unit tests, build, 28 Playwright tests, seven SQL suites and ten feature scripts passed locally. No push, hosted migration, deployment, Phase 17 or change to Razorpay integration. Successful provider renewal remains pending.
+
+## Phase 17 · Synthetic rehearsal complete, field pilot on hold
+
+Authorized test data only on staging-app 9d3899c with earlier local work retained. Three disposable trials reconciled nine imports, six synthetic receipts totalling INR 3,000, six visits and three closed support threads. Zero gyms retained. Added three import files, staff exercises, readiness, daily close and feedback templates. See [pilot report](evidence/phase-17/report.md).
+
+Passed lint, strict typecheck, 183 Vitest cases, 28 Playwright cases, compiled local onboarding and Auth flows and the isolated restore regression. Reused the Phase 16 app build because only tests, scripts and documentation changed. No real onboarding, live money movement, hosted migration, provider action, push, deployment or Phase 18. The real-data gate and Phase 13 renewal hold remain open.
+
+### 2026-12-21 · Local UI review
+
+[Three synthetic gyms](LOCAL_DEMO.md) with 150 members, 150 payments, 12 expenses and 1,449 attendance records. Corrected misleading onboarding labels and added owner and desk navigation. [Mobile workspace](evidence/local-demo/forge-login-320.png) and [desktop reports](evidence/local-demo/forge-reports-1280.png).
+
+42 signed-in viewport checks passed across 21 views. Lint, typecheck, production build, 183 unit tests, 28 Playwright tests and local authentication integration passed. Phase 13 renewal remains pending. Phase 16 real-data hold remains. No live pilot or Phase 18.
+
+## V1 desk follow-up · local only
+
+Added overview from branch reports, manager roster and owner staff controls, gym display name and branch address with conflict checks. Lint and production build including TypeScript passed. Migration 01900 has not been applied. Sandbox loopback initialization blocked unit, Playwright and isolated SQL runs. Real-data pilot and launch remain on hold. No hosted changes.
+## V1 follow-up · 21 December 2026
+
+Local edits include an optional inclusive tax snapshot (02000), internal ledger disclosure, support requests for export and closure, stricter mail worker staging boundaries and checked billing sync acknowledgements. Added aggregate diagnostics, CI database rehearsals, synthetic second-cycle and tax tests, and more browser checks.
+
+Lint and production build with TypeScript passed. Unit, Playwright, isolated pilot and restore commands stopped before starting because bwrap could not initialize loopback. No migration applied here. No provider call, message, commit, push or deployment. Real data and release remain on hold. Prior counts predate this work.
+## Hosted migration verification · 21 December 2026
+
+Project rvgwcajtzkzjhgdzggum, main. The 01600 through 02000 rehearsal passed its guards and deliberately aborted. Verified rollback to 15 versions and 57 tables. Applied the batch through Supabase MCP and aligned the generated final history entry to 20261221002000. All 20 version and name pairs match the repository. All 61 gymos tables have RLS. Direct anonymous and authenticated table reads were absent. The grants suite passed. Missing MFA was rejected for staff and settings. The MCP user could not switch to gymos_runtime, so runtime integration remains separate. Counts unchanged for tenants, members, session bindings, invoice items, SaaS invoices and SaaS payments. No tax policy activated. No app deploy. Prior session bindings may need sign-in again. Keep the real-data hold.
+
+## 21 December · V1 verification follow-up
+
+Migration 02100 applied locally and on hosted Supabase. Restricted pooler checks passed. The previous local sandbox blocker is resolved. [Test evidence and remaining external dependencies](evidence/v1-followup/report.md) include 187 unit tests, 28 browser cases, ten feature suites, Auth, 48 viewport checks, isolated pilot and recovery. No app or worker release. Keep Phase 13 and the Phase 16 field hold open.

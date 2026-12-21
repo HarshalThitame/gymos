@@ -1,0 +1,84 @@
+\set ON_ERROR_STOP on
+begin;
+set local search_path=gymos,pg_catalog;
+set local plpgsql.check_asserts=on;
+insert into auth.users(id,email,email_confirmed_at) values
+ ('11111111-1111-4111-8111-111111111111','owner14@example.invalid',now()),
+ ('22222222-2222-4222-8222-222222222222','operator14@example.invalid',now());
+insert into profiles(id) select id from auth.users where email in ('owner14@example.invalid','operator14@example.invalid');
+insert into platform_admins(profile_id) values('22222222-2222-4222-8222-222222222222');
+insert into tenants(slug) values('ops-a'),('ops-b');
+insert into tenant_domains(tenant_id,normalized_host,verified) select id,slug||'.localhost',true from tenants where slug in ('ops-a','ops-b');
+insert into branches(tenant_id,code) select id,'HQ' from tenants where slug in ('ops-a','ops-b');
+insert into tenant_users(tenant_id,profile_id,role_id)
+ select a.id,'11111111-1111-4111-8111-111111111111',r.id from tenants a,roles r where a.slug in ('ops-a','ops-b') and r.code='owner';
+insert into branch_grants(tenant_id,grant_id,branch_id) select u.tenant_id,u.id,b.id from tenant_users u join branches b using(tenant_id) where u.profile_id='11111111-1111-4111-8111-111111111111';
+insert into saas_subscriptions(tenant_id,plan_id,status,paid_until)
+ select a.id,p.id,'active',now()+interval '1 day' from tenants a,saas_plans p where a.slug in ('ops-a','ops-b') and p.code='starter' and p.available;
+insert into billing_intents(tenant_id,owner_id,plan_id,cycle,amount,state,account,provider_plan)
+ select s.tenant_id,'11111111-1111-4111-8111-111111111111',s.plan_id,
+ case a.slug when 'ops-a' then 'monthly' else 'annual' end,case a.slug when 'ops-a' then 49900 else 499900 end,'running','fixture','fixture'
+ from saas_subscriptions s join tenants a on a.id=s.tenant_id where a.slug in ('ops-a','ops-b');
+insert into members(tenant_id,branch_id,member_no,name,normalized_phone)
+ select a.id,b.id,'P14','Private member','+919000000022' from tenants a join branches b on b.tenant_id=a.id where a.slug='ops-a';
+set local role gymos_runtime;
+set local gymos.actor='11111111-1111-4111-8111-111111111111';
+set local gymos.host='ops-a.localhost';
+set local gymos.aal='aal2';
+do $$
+declare a uuid:=scope(); k uuid; x jsonb; change jsonb; dashboard jsonb:='{"op":"list","tab":"tenants"}';
+begin
+ assert a is not null;
+ assert exists(select from members where name='Private member');
+ begin perform operations(dashboard); assert false; exception when insufficient_privilege then null; end;
+ x:=operations('{"op":"open","tab":"support","subject":"Question","body":"Private issue"}');
+ k:=(x#>>'{rows,0,id}')::uuid;
+ assert k is not null;
+ perform set_config('gymos.host','ops-b.localhost',true);
+ assert operations('{"op":"list","tab":"support"}')->'rows'='[]';
+ change:=jsonb_build_object('op','reply','tab','support','id',k,'revision',1,'body','Answered');
+ begin perform operations(change); assert false; exception when sqlstate 'P0409' then null; end;
+ perform set_config('gymos.host','@platform',true);
+ begin perform operations(dashboard); assert false; exception when insufficient_privilege then null; end;
+ perform set_config('gymos.actor','22222222-2222-4222-8222-222222222222',true);
+ perform set_config('gymos.aal','aal1',true);
+ begin perform operations(dashboard); assert false; exception when insufficient_privilege then null; end;
+ perform set_config('gymos.aal','aal2',true);
+ assert not exists(select from members);
+ begin perform 1 from support_messages; assert false; exception when insufficient_privilege then null; end;
+ x:=operations(dashboard);
+ assert x#>>'{summary,mrr}'='91558',x;
+ assert x::text not like '%Private issue%' and x::text not like '%Private member%';
+ perform operations(change);
+ perform operations(jsonb_build_object('op','close','tab','support','id',k,'revision',2));
+ begin perform operations(change||'{"revision":3}'); assert false; exception when sqlstate 'P0409' then null; end;
+ change:=jsonb_build_object('op','status','tab','tenants','id',a,'revision',1,'active',false,'reason','Manual review');
+ perform operations(change);
+ assert resolve_host('ops-a.localhost') is null;
+ begin perform operations(change); assert false; exception when sqlstate 'P0409' then null; end;
+ perform operations(change||'{"revision":2,"active":true}');
+ assert resolve_host('ops-a.localhost')=a;
+ x:=operations('{"op":"list","tab":"audit"}');
+ assert x::text like '%tenants.restore%' and x::text like '%Manual review%';
+ x:=operations(jsonb_build_object('op','lead','tab','sales','gym','Fixture','source','call','city','Pune','contact','+919000000000','due',now()+interval '1 day'));
+ change:=jsonb_build_object('op','advance','tab','sales','id',x#>>'{rows,0,id}','revision',1,'stage','paid','outcome','Call');
+ begin perform operations(change); assert false; exception when sqlstate 'P0409' then null; end;
+ x:=operations(change||jsonb_build_object('stage','conversation','due',now()+interval '2 days'));
+ assert x#>>'{rows,0,history,0,outcome}'='Call';
+end $$;
+reset role;
+update billing_intents set cancel_reason='Owner request' where tenant_id=(select id from tenants where slug='ops-a');
+update saas_subscriptions set status='past_due' where tenant_id=(select id from tenants where slug='ops-b');
+set local role gymos_runtime;
+do $$ begin
+ assert operations('{"op":"list","tab":"tenants"}')#>>'{summary,mrr}'='0';
+end $$;
+reset role;
+delete from platform_admins where profile_id='22222222-2222-4222-8222-222222222222';
+set local role gymos_runtime;
+do $$ begin
+ perform operations('{"op":"list","tab":"support"}');
+ assert false;
+exception when insufficient_privilege then null;
+end $$;
+rollback;

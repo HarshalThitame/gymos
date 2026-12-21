@@ -1,0 +1,6 @@
+waiting for server to start.... done
+server started
+psql:scripts/assurance/pilot.sql:92: NOTICE:  starter | imported 2 | net paise 50000 | visits 1 | support closed
+psql:scripts/assurance/pilot.sql:92: NOTICE:  growth | imported 3 | net paise 100000 | visits 2 | support closed
+psql:scripts/assurance/pilot.sql:92: NOTICE:  professional | imported 4 | net paise 150000 | visits 3 | support closed
+Pilot simulation passed. Zero tenants retained.

@@ -1,0 +1,81 @@
+.ops {
+  overflow-wrap: anywhere;
+}
+.ops :is(article, .metric, fieldset > form, fieldset > details) {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1rem;
+  background: var(--card);
+  min-width: 0;
+}
+.ops :is(h2, summary) {
+  font-weight: 700;
+}
+.ops summary {
+  cursor: pointer;
+  padding-block: 0.65rem;
+  color: var(--action);
+}
+.ops form {
+  display: grid;
+  gap: 0.8rem;
+  margin-block: 0.75rem;
+  min-width: 0;
+}
+.ops label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.ops label:first-letter {
+  text-transform: uppercase;
+}
+.ops :is(input, textarea, select) {
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid var(--muted);
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+}
+.ops blockquote {
+  border-left: 3px solid var(--action);
+  padding: 0.65rem;
+  margin-block: 0.6rem;
+  background: var(--canvas);
+  white-space: pre-wrap;
+}
+.ops button {
+  white-space: normal;
+  height: auto;
+  min-height: 44px;
+}
+.ops button:disabled {
+  opacity: 0.6;
+}
+.shell.operations-shell {
+  display: block;
+  background: var(--canvas);
+}
+.ops header {
+  height: auto;
+  padding: 1rem;
+  border-radius: 1rem;
+}
+.ops nav .btn {
+  width: auto;
+  color: var(--ink);
+}
+.ops nav .btn[aria-pressed="true"] {
+  background: var(--action);
+  color: var(--on-action);
+}
+.ops .metric strong {
+  font-size: 1.2rem;
+}
+.ops :is(form, fieldset, article, details) {
+  min-inline-size: 0;
+}

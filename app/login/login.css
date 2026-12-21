@@ -47,3 +47,24 @@
 .auth-shell fieldset:disabled {
   opacity: 0.7;
 }
+.auth-shell .desk-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+.auth-shell .desk-shortcuts .btn {
+  padding: 8px 4px;
+  border: 1px solid var(--line);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.auth-shell .desk-shortcuts .primary {
+  grid-column: 1 / -1;
+}
+.auth-shell .owner-tools .btn {
+  background: var(--canvas);
+  color: var(--action);
+}

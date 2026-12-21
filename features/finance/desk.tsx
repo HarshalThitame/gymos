@@ -202,6 +202,9 @@ function Workspace({ branch }: { branch: string }) {
                 <h3>
                   {data.pending.terms.code} · {money(data.pending.terms.price)}
                 </h3>
+                <p>Internal ledger · {data.pending.terms.inclusiveTax
+                  ? "Included tax " + money(data.pending.terms.inclusiveTax.paise) + " (" + data.pending.terms.inclusiveTax.bps / 100 + "%)"
+                  : "No tax policy recorded for this membership."}</p>
                 <p>Pending membership · Starts {data.pending.start}</p>
                 {data.pending.start < data.today ? (
                   <p>Cancel and reissue the past start date in Memberships.</p>
@@ -407,6 +410,7 @@ function InvoiceCard({
         Issued {money(i.total)} · Net paid {money(i.net)} ·{" "}
         {i.credited ? "Credit due" : "Due"} {i.due_date}
       </p>
+      <p>Recorded tax {money(i.tax)} · Internal ledger record. GST invoicing is unavailable.</p>
       <h3>Balance {money(i.due)}</h3>
       {i.payments.map((p) => (
         <article key={p.id}>

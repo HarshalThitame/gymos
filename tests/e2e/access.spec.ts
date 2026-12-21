@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 test("untrusted host and forged origin fail closed", async ({
@@ -37,6 +38,10 @@ test("directory rejects non-gym hosts", async ({ page, baseURL }) => {
     expect((await page.goto(url.href))?.status()).toBe(404);
     url.pathname = "/desk/attendance";
     expect((await page.goto(url.href))?.status()).toBe(404);
+    for (const view of ["overview", "staff", "settings"]) {
+      url.pathname = "/desk/" + view;
+      expect((await page.goto(url.href))?.status()).toBe(404);
+    }
     url.pathname = "/desk/reports";
     expect((await page.goto(url.href))?.status()).toBe(404);
   }
@@ -84,4 +89,28 @@ test("leads and preferences reject platform hosts", async ({
     url.hostname = "admin.localhost";
     expect((await request.get(url.href)).status()).toBe(404);
   }
+});
+
+test("operations routes isolate platform and gym origins", async ({
+  page,
+  baseURL,
+}) => {
+  const url = new URL("/admin", baseURL);
+  for (const domain of ["accounts.localhost", "unverified.localhost"]) {
+    url.hostname = domain;
+    expect((await page.goto(url.href))?.status()).toBe(404);
+  }
+  url.hostname = "admin.localhost";
+  const response = await page.goto(url.href);
+  const configured = !!process.env.GYMOS_RUNTIME_URL || existsSync(".env.local");
+  if (configured) {
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("status")).toContainText("Access unavailable");
+  } else {
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", {name:"Super Admin"})).toHaveCount(0);
+  }
+  await expect(page.getByText("Monthly recurring")).toHaveCount(0);
+  url.pathname = "/desk/support";
+  expect((await page.goto(url.href))?.status()).toBe(404);
 });

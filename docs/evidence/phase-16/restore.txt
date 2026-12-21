@@ -1,0 +1,13 @@
+waiting for server to start.... done
+server started
+Seeded 2000 tenants
+/work/assurance.dump: OK
+0
+Recovered database: tests/db/grants.sql
+Recovered database: tests/db/identity.sql
+Recovered database: tests/db/marketing.sql
+Recovered database: tests/db/operations.sql
+Recovered database: tests/db/preview_hosts.sql
+Recovered database: tests/db/revocation.sql
+Recovered database: tests/db/session_guards.sql
+Restore and verification elapsed seconds: 2

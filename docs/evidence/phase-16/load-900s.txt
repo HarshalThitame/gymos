@@ -1,0 +1,55 @@
+waiting for server to start.... done
+server started
+Seeded 2000 tenants
+starting vacuum...pgbench (17.6)
+pgbench: error: ERROR:  relation "pgbench_branches" does not exist
+pgbench: detail: (ignoring this error and continuing anyway)
+pgbench: error: ERROR:  relation "pgbench_tellers" does not exist
+pgbench: detail: (ignoring this error and continuing anyway)
+pgbench: error: ERROR:  relation "pgbench_history" does not exist
+pgbench: detail: (ignoring this error and continuing anyway)
+end.
+progress: 60.0 s, 48.8 tps, lat 5.322 ms stddev 2.944, 0 failed, lag 0.139 ms
+progress: 120.0 s, 51.2 tps, lat 4.880 ms stddev 2.211, 0 failed, lag 0.145 ms
+progress: 180.0 s, 49.7 tps, lat 8.488 ms stddev 5.760, 0 failed, lag 0.142 ms
+progress: 240.0 s, 50.7 tps, lat 9.858 ms stddev 7.888, 0 failed, lag 0.224 ms
+progress: 300.0 s, 50.5 tps, lat 12.680 ms stddev 12.374, 0 failed, lag 0.370 ms
+progress: 360.0 s, 50.0 tps, lat 8.841 ms stddev 7.460, 0 failed, lag 0.164 ms
+progress: 420.0 s, 51.4 tps, lat 4.903 ms stddev 2.332, 0 failed, lag 0.142 ms
+progress: 480.0 s, 50.9 tps, lat 4.901 ms stddev 2.271, 0 failed, lag 0.146 ms
+progress: 540.0 s, 52.5 tps, lat 4.775 ms stddev 2.033, 0 failed, lag 0.139 ms
+progress: 600.0 s, 50.8 tps, lat 4.806 ms stddev 2.050, 0 failed, lag 0.144 ms
+progress: 660.0 s, 50.4 tps, lat 4.779 ms stddev 2.012, 0 failed, lag 0.142 ms
+progress: 720.0 s, 47.5 tps, lat 4.823 ms stddev 2.156, 0 failed, lag 0.148 ms
+progress: 780.0 s, 50.5 tps, lat 4.932 ms stddev 2.389, 0 failed, lag 0.145 ms
+progress: 840.0 s, 49.9 tps, lat 4.987 ms stddev 2.494, 0 failed, lag 0.143 ms
+transaction type: multiple scripts
+scaling factor: 1
+query mode: simple
+number of clients: 100
+number of threads: 4
+maximum number of tries: 1
+duration: 900 s
+number of transactions actually processed: 45297
+number of failed transactions: 0 (0.000%)
+latency average = 6.259 ms
+latency stddev = 5.472 ms
+rate limit schedule lag: avg 0.165 (max 74.946) ms
+initial connection time = 57.129 ms
+tps = 50.333375 (without initial connection time)
+SQL script 1: read.sql
+ - weight: 4 (targets 80.0% of total)
+ - 36260 transactions (80.0% of total, tps = 40.291590)
+ - number of failed transactions: 0 (0.000%)
+ - latency average = 4.931 ms
+ - latency stddev = 3.766 ms
+SQL script 2: visit.sql
+ - weight: 1 (targets 20.0% of total)
+ - 8980 transactions (19.8% of total, tps = 9.978447)
+ - number of failed transactions: 0 (0.000%)
+ - latency average = 11.644 ms
+ - latency stddev = 7.590 ms
+script 0 count 36312 p95 below 11 ms
+script 1 count 8985 p95 below 27 ms
+8985
+scripts/assurance/run.sh: line 25: gres: command not found

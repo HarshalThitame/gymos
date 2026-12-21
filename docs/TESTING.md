@@ -94,3 +94,32 @@ After migration 01400 run python3 scripts/test_billing.py against the disposable
 Pending sandbox gate. On dedicated test plans run a monthly and annual hosted checkout, reject a wrong merchant, replay and reorder signed deliveries, recover after a worker outage, verify one invoice per period, simulate collection failure and expiry, cancel and downgrade, refund and dispute. Compare provider records and settlement reports against the ledger. Require evidence before phase closure.
 
 For a sandbox cancellation distinguish a successful API submission from final provider closure. For a processed refund with no webhook, run the worker twice and verify the original invoice and payment, one reversal and one refund outbox entry. The worker tests cover pending cancellation submission and API-only recovery. Do not repeat the provider refund to test local deduplication.
+
+## Phase 14
+
+On an isolated local Supabase stack with no other paid mandates, apply migration 01600. Run tests/db/operations.sql with psql as supabase_admin against the local postgres database. The transaction rolls back. The two synthetic running plans contribute 49,900 monthly and 499,900 annual paise. Expect 91,558 paise MRR after rounding once. Excluding a cancellation request and a past-due subscription brings it to zero. Exercise grant removal, suspension, recovery, ticket isolation and sales transitions under gymos_runtime.
+
+Run pnpm lint, pnpm typecheck, pnpm test, pnpm build and pnpm test:e2e. With the compiled app on loopback port 3430, python3 scripts/test_auth.py 3430 includes scripts/check_operations.mjs using ephemeral cookies over stdin. The browser checks the ticket round trip and responsive axe scans. Tests use synthetic records and local Auth only.
+
+## Phase 15
+
+Run tests/db/marketing.sql after local migration 01700. Verify the three available catalog plans, restricted execution, denied direct reads, callback consent and deduplication. Run the normal lint, typecheck, Vitest, production build and Playwright suites. The marketing specs exercise 320px and desktop layouts, light and dark axe, reduced motion, CTA routing, annual pricing, sample interactions and origin denial.
+
+On the isolated local stack run the compiled app on 127.0.0.1 port 3430 and node scripts/check_marketing.mjs. The script checks visible prices and limits against the database, records Chromium resource timing, submits a synthetic demo, checks missing consent and bot input, races retries, verifies throttling and removes only its own lead. The five-minute counters stay active. A local transfer measurement is not a real-device performance benchmark.
+
+## Phase 16 · Repeatable checks
+
+Run all tests/db/*.sql separately with psql -v ON_ERROR_STOP=1 on the isolated local project. Run the ten Python feature suites, the compiled Auth, onboarding, member, marketing and webhook harnesses described above, lint, typecheck, Vitest, build, Playwright and the clean demo manifest check. The admin route spec checks fail-closed rendering without a runtime and anonymous denial with the local configuration. CI also runs python3 scripts/assurance/scan.py .next/static and repeats with out. This pattern scan reports paths only and excludes ignored secrets, Git history and remote systems.
+
+- bash scripts/assurance/run.sh restore runs the synthetic restore and revocation exercise in DEPLOYMENT.md.
+- bash scripts/assurance/run.sh 60 runs a short database smoke test. Omit the argument for 900 seconds. Use 100 restricted-role connections over a local socket with 50 target transactions per second, half targeting one gym, 80% scoped reads, 20% manual entry plus checkout. The script checks latency buckets, tenant markers, closed visits, visit counts and ledger totals. The workload excludes Auth and provider calls. Run it on a host with Docker and the local supabase_db_gymos image. Avoid editing the running script.
+- node scripts/assurance/mobile.mjs uses the compiled site on port 3000 with five new Chromium contexts. It measures local paint, layout shifts and two taps using PerformanceObserver. These figures cannot establish field Core Web Vitals or assistive technology usability.
+
+See [Phase 16 gate review](evidence/phase-16/review.md). Keep the production checklist open until each control has appropriate deployment evidence.
+
+## Phase 17 · Test data only
+
+Run bash scripts/assurance/run.sh pilot from the repository root with the local Supabase database image available. The script creates an isolated PostgreSQL cluster and runs scripts/assurance/pilot.sql after all migrations. It does not use local or hosted application records. Run pnpm test to check the three CSV files against the actual importer. For browser exercises use the existing compiled local onboarding and Auth harnesses. See [staff exercise](pilot/README.md) and [simulation results](evidence/phase-17/report.md).
+
+The isolated pilot script now checks the grants inventory and tests/db/desk.sql before rehearsal. Exercise owner edits, stale updates, MFA denial, manager permissions, invitation cancellation, role removal and cross-tenant denial. Check all three routes with a real signed-in browser at mobile and desktop widths.
+The database CI job runs three isolated PostgreSQL 17 containers without customer credentials. The pilot checks restricted grants, the dashboard and a synthetic inclusive tax policy change before rollback. Restore compares logo bytes in tenant order and rechecks SQL suites. The final 60-second workload is a smoke test only. Use scripts/demo/audit.mjs through the local demo harness for the added views. Run the Auth integration for the support request flow. Hosted mail and real recurring payment proof remain separate.

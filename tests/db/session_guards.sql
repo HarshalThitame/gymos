@@ -1,0 +1,48 @@
+\set ON_ERROR_STOP on
+begin;
+set local search_path=gymos,pg_catalog;
+set local plpgsql.check_asserts=on;
+set local gymos.actor='ffc96c73-b998-4ea6-b435-90625ec0ec18';
+set local gymos.host='assurance.localhost';
+set local gymos.aal='aal1';
+insert into auth.users(id,email,email_confirmed_at) values(actor(),'session-assurance@example.invalid',now());
+insert into auth.sessions(id,user_id) values(actor(),actor());
+insert into auth.sessions(id,user_id) values('4b2095c8-5605-4591-9c8a-75ce633d3a02',actor());
+insert into session_hosts(id,host) values('4b2095c8-5605-4591-9c8a-75ce633d3a02','assurance.localhost');
+set local role gymos_runtime;
+do $$ begin
+ perform set_config('gymos.cookie_digest',repeat('a',64),true);
+ assert not bind_session('4b2095c8-5605-4591-9c8a-75ce633d3a02',false);
+ assert bind_session(actor(),true);
+ perform set_config('gymos.host','other.localhost',true);
+ perform end_session(repeat('a',64));
+ assert not bind_session(actor(),false);
+ perform set_config('gymos.host','assurance.localhost',true);
+ assert bind_session(actor(),false);
+ perform set_config('gymos.cookie_digest',repeat('b',64),true);
+ perform set_config('gymos.prior_digest',repeat('a',64),true);
+ assert not bind_session(actor(),false);
+ perform set_config('gymos.aal','aal2',true);
+ assert bind_session(actor(),false);
+ perform set_config('gymos.prior_digest','',true);
+ perform end_session(repeat('a',64));
+ assert bind_session(actor(),false);
+end $$;
+reset role;
+update auth.sessions set not_after=now()-interval '1 second' where id=actor();
+set local role gymos_runtime;
+do $$ begin assert not bind_session(actor(),false); end $$;
+reset role;
+update auth.sessions set not_after=null where id=actor();
+update auth.users set banned_until=now()+interval '1 day' where id=actor();
+set local role gymos_runtime;
+do $$ begin assert not bind_session(actor(),false); end $$;
+reset role;
+update auth.users set banned_until=null where id=actor();
+set local role gymos_runtime;
+do $$ begin
+ assert bind_session(actor(),false);
+ perform end_session(repeat('b',64));
+ assert not bind_session(actor(),false);
+end $$;
+rollback;

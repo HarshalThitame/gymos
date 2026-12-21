@@ -87,6 +87,31 @@ it.each([
     charge(i, f, async () => ({ ...p, ...patch })),
   ).rejects.toThrow();
 });
+it("validates two paid periods independently even when newest arrives first", async () => {
+  const renewal = {
+    ...f, id: "inv_2", payment_id: "pay_2", billing_start: f.billing_end,
+    billing_end: f.billing_end + 31 * 86400,
+  };
+  const paid: unknown[] = [];
+  await reconcile(i, [], async (path) => {
+    if (path.startsWith("invoices?")) return { items: [renewal, f] };
+    if (path === "payments/pay_2") return { ...p, id: "pay_2", invoice_id: "inv_2" };
+    if (path === "payments/pay_1") return p;
+    return s;
+  }, async (record) => {
+    if (record.op === "paid") paid.push(record.payment);
+    return true;
+  });
+  expect(paid).toEqual(["pay_2", "pay_1"]);
+});
+
+it("fails the run if the database refuses the final subscription update", async () => {
+  await expect(reconcile(i, [], async (path) =>
+    path.startsWith("invoices?") ? { items: [] } : s,
+    async () => false,
+  )).rejects.toThrow("Subscription update rejected");
+});
+
 it("rejects browser-selected amount and provider facts", () => {
   const command = { op: "checkout", plan: "growth", cycle: "annual" };
   const action = { action: "subscription", branch: i.id, command };

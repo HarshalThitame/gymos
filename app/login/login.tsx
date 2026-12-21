@@ -23,6 +23,9 @@ type Access = {
     code: string;
     role: string;
     directory?: boolean;
+    reports?: boolean;
+    website?: boolean;
+    leads?: boolean;
     invite: boolean;
     portal?: boolean;
   }[];
@@ -76,7 +79,9 @@ export default function Login({
                 : result.status === 429
                   ? "Too many attempts. Try again in five minutes."
                   : result.status === 503
-                    ? "Authentication is not configured."
+                    ? action === "logout"
+                      ? "Sign-out unconfirmed. Please retry before leaving this device."
+                      : "Authentication is not configured."
                     : result.status === 404
                       ? "Unknown gym address."
                       : "Access denied. Check your details and try again.",
@@ -141,7 +146,9 @@ export default function Login({
                     : "Sign in"
                   : session.state === "mfa"
                     ? "Two-step verification"
-                    : "Account access"}
+                    : session.workspace
+                      ? "Owner workspace"
+                      : "Account access"}
           </h1>
           {memberRegistration && session.state === "signedOut" && (
             <p>
@@ -388,7 +395,9 @@ export default function Login({
                     ) : (
                       <>
                         {session.state === "platform" ? (
-                          <p>Platform administrator verified.</p>
+                          <Link className="btn" href="/admin">
+                            Open Super Admin
+                          </Link>
                         ) : (
                           <>
                             {session.state === "unassigned" && (
@@ -397,13 +406,61 @@ export default function Login({
                                 an invitation.
                               </p>
                             )}
-                            {branches.length > 0 && (
-                              <Link className="btn" href="/desk/subscription">
-                                Manage subscription
-                              </Link>
-                            )}
                             {session.workspace && (
                               <Workspace data={session.workspace} />
+                            )}
+                            {session.grants?.some((g) => g.directory) && (
+                              <div className="desk-shortcuts">
+                                <Link
+                                  className="btn primary"
+                                  href="/desk/members"
+                                >
+                                  Open members
+                                </Link>
+                                {session.grants.some(
+                                  (g) => g.directory && g.reports,
+                                ) && (
+                                  <>
+                                    <Link className="btn" href="/desk/overview">Overview</Link>
+                                    <Link className="btn" href="/desk/reports">
+                                      Reports
+                                    </Link>
+                                  </>
+                                )}
+                                <Link className="btn" href="/desk/attendance">
+                                  Attendance
+                                </Link>
+                                <Link className="btn" href="/desk/finance">
+                                  Finance
+                                </Link>
+                                <Link className="btn" href="/desk/memberships">
+                                  Memberships
+                                </Link>
+                                {session.grants.some(
+                                  (g) => g.directory && g.leads,
+                                ) && (
+                                  <Link className="btn" href="/desk/leads">
+                                    Leads
+                                  </Link>
+                                )}
+                                {session.grants.some(
+                                  (g) => g.directory && g.website,
+                                ) && (
+                                  <Link className="btn" href="/desk/website">
+                                    Website
+                                  </Link>
+                                )}
+                              </div>
+                            )}
+                            {branches.length > 0 && (
+                              <div className="desk-shortcuts owner-tools">
+                                <Link className="btn" href="/desk/subscription">
+                                  Manage subscription
+                                </Link>
+                                <Link className="btn" href="/desk/support">
+                                  Support tickets
+                                </Link>
+                              </div>
                             )}
                             {session.grants?.some((g) => g.portal) && (
                               <Link
@@ -412,14 +469,6 @@ export default function Login({
                                 className="btn primary"
                               >
                                 Open member pass
-                              </Link>
-                            )}
-                            {session.grants?.some((g) => g.directory) && (
-                              <Link
-                                className="btn primary"
-                                href="/desk/members"
-                              >
-                                Open members
                               </Link>
                             )}
                             {session.grants?.map((g) => (
