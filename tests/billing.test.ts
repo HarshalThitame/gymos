@@ -29,6 +29,18 @@ it("validates the raw envelope before parsing and supports secret rotation", () 
   expect(() => verifyEvent(raw, signature, "other", "old")).toThrow();
   expect(() => verifyEvent(raw, signature, "merchant", "new")).toThrow();
 });
+it("binds signed subscription events to the same bare merchant ID", () => {
+  const merchant = "AB123456789012";
+  const verify = (id: string, key = "test") => {
+    const body = Buffer.from(raw.toString().replace("merchant", id));
+    const proof = createHmac("sha256", key).update(body).digest("hex");
+    return verifyEvent(body, proof, merchant, "test");
+  };
+  expect(verify("acc_" + merchant)).toEqual(verify(merchant));
+  expect(() => verify("acc_" + merchant, "wrong")).toThrow("Invalid proof");
+  for (const id of ["acc_AB123456789013", "acc_acc_" + merchant, "x_" + merchant])
+    expect(() => verify(id)).toThrow("Account mismatch");
+});
 const i = {
   id: "18d445b3-d530-4217-af67-423b9bc82908",
   plan: "plan_a",
