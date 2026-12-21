@@ -60,11 +60,15 @@ export default function Login({
         body: JSON.stringify({ action, ...fields }),
       });
       if (!result.ok) {
+        const conflict =
+          result.status === 409 ? (await result.json()).error : "";
         setError(
           result.status === 409
-            ? (await result.json()).error === "slug"
-              ? "This gym address is taken. Edit your details and choose another."
-              : "Your setup changed. Resume to reload the latest step."
+            ? conflict === "Preview capacity"
+              ? "All preview gym addresses are in use. Contact the preview operator."
+              : conflict === "slug"
+                ? "This gym address is taken. Edit your details and choose another."
+                : "Your setup changed. Resume to reload the latest step."
             : result.status === 422
               ? "Choose a valid PNG or JPEG under the size limits."
               : result.status === 400
@@ -169,7 +173,11 @@ export default function Login({
           <fieldset disabled={busy}>
             {session.state === "confirmation" ? (
               <>
-                <p>Enter the six-digit code sent to {address}.</p>
+                <p>
+                  Check {address}. If you receive a verification link, open it,
+                  then return here to sign in. If you receive a code, enter it
+                  below.
+                </p>
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -185,7 +193,7 @@ export default function Login({
                     name="code"
                     autoComplete="one-time-code"
                     inputMode="numeric"
-                    pattern="[0-9]{6}"
+                    pattern="[0-9]{6,10}"
                     required
                   />
                   <Button type="submit" className="primary">
@@ -196,15 +204,16 @@ export default function Login({
                   className="link"
                   onClick={() => send("resend", { email: address })}
                 >
-                  Resend code
+                  Resend email
                 </Button>
                 <Button
                   onClick={() => {
                     setError("");
+                    setSignup(false);
                     setSession({ state: "signedOut" });
                   }}
                 >
-                  Go back
+                  Back to sign in
                 </Button>
               </>
             ) : session.setup && base ? (
@@ -265,7 +274,7 @@ export default function Login({
                         required
                       />
                       <Button className="primary" type="submit">
-                        {signup ? "Send verification code" : "Sign in"}
+                        {signup ? "Send verification email" : "Sign in"}
                       </Button>
                     </form>
                     {base && !memberSignup && (
@@ -389,7 +398,9 @@ export default function Login({
                               </p>
                             )}
                             {branches.length > 0 && (
-                              <Link className="btn" href="/desk/subscription">Manage subscription</Link>
+                              <Link className="btn" href="/desk/subscription">
+                                Manage subscription
+                              </Link>
                             )}
                             {session.workspace && (
                               <Workspace data={session.workspace} />

@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { canonicalHost } from "@/lib/host";
 import { resolveHost } from "@/server/access";
-import { gymBase } from "@/server/onboarding";
+import { accountsHost, gymBase } from "@/server/onboarding";
 import Login from "./login";
 
 export default async function LoginPage() {
@@ -15,11 +15,11 @@ export default async function LoginPage() {
       h.get("host") +
       "/signup?member=1",
   );
-  url.hostname = "accounts." + gymBase();
+  url.hostname = accountsHost();
   return (
     <Login
       memberRegistration={ctx.host.startsWith("@") ? undefined : url.href}
-      base={host === "accounts." + gymBase() ? gymBase() : undefined}
+      base={host === accountsHost() ? gymBase() : undefined}
     />
   );
 }

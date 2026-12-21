@@ -72,3 +72,36 @@ it("keeps the isolated webhook build separate from full app auth", async () => {
     deploymentMode({ ...env, VERCEL_GIT_COMMIT_REF: "main" }),
   ).toThrow();
 });
+
+it("confines the authenticated app preview to its own branch and origin", async () => {
+  const { deploymentMode } = await import("../lib/env");
+  const env = {
+    APP_ENV: "staging",
+    VERCEL_ENV: "preview",
+    VERCEL_GIT_COMMIT_REF: "staging-app",
+    VERCEL_BRANCH_URL: "accounts-gymos.vercel.app",
+    GYMOS_PREVIEW_SCOPE: "app",
+    APP_ORIGIN: "https://accounts-gymos.vercel.app",
+    STAGING_SUPABASE_REF: ref,
+    NEXT_PUBLIC_SUPABASE_URL: "https://" + ref + ".supabase.co",
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_fixture",
+    GYMOS_RUNTIME_URL: "fixture",
+    GYMOS_SUPABASE_CA: "fixture",
+    GYMOS_BASE_HOST: "preview.gymos.invalid",
+    GYMOS_PLATFORM_HOST: "admin.preview.gymos.invalid",
+  };
+  expect(deploymentMode(env)).toBe("app");
+  expect(billingHostAllowed(env.VERCEL_BRANCH_URL, env)).toBe(false);
+  expect(() =>
+    deploymentMode({ ...env, VERCEL_GIT_COMMIT_REF: "staging" }),
+  ).toThrow();
+  expect(() =>
+    deploymentMode({ ...env, APP_ORIGIN: "https://other.vercel.app" }),
+  ).toThrow();
+  expect(() =>
+    deploymentMode({
+      ...env,
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_secret_fake",
+    }),
+  ).toThrow();
+});

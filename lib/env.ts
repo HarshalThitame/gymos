@@ -56,6 +56,14 @@ export function deploymentMode(env: Input) {
   if (env.VERCEL_ENV === "production" && (!env.APP_ENV || env.APP_ENV === "demo")) {
     return "demo";
   }
+  if (env.GYMOS_PREVIEW_SCOPE === "app" && (
+    env.VERCEL_ENV !== "preview" || env.VERCEL_GIT_COMMIT_REF !== "staging-app" ||
+    !env.VERCEL_BRANCH_URL?.endsWith(".vercel.app") ||
+    env.APP_ORIGIN !== "https://" + env.VERCEL_BRANCH_URL ||
+    env.GYMOS_BASE_HOST !== "preview.gymos.invalid" ||
+    env.GYMOS_PLATFORM_HOST !== "admin.preview.gymos.invalid" ||
+    !env.GYMOS_RUNTIME_URL || !env.GYMOS_SUPABASE_CA
+  )) throw new Error("Invalid protected app preview");
   if (env.GYMOS_PREVIEW_SCOPE === "webhook") {
     if (env.VERCEL_ENV !== "preview" || env.APP_ENV !== "staging" ||
         env.VERCEL_GIT_COMMIT_REF !== "staging" ||

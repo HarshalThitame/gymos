@@ -46,7 +46,7 @@ try {
   await page.goto(root + (memberMode ? "/signup?member=1" : "/signup"));
   await input("Email address", email);
   await input("Password", password);
-  await click("Send verification code");
+  await click("Send verification email");
   await page.getByLabel("Email code").waitFor();
   let message;
   for (let i = 0; i < 20 && !message; i++) {

@@ -98,3 +98,7 @@ Approved sandbox operations on distinct fixtures. Submitted UPI cycle-end cancel
 Approved staging branch push, preview and isolated Supabase setup. Keep main, production and local test data intact. Check restricted connection routing, branch workflow and external signature enforcement. Verify the GitHub ref, CI and actual Vercel status after push. Stop before Phase 14.
 
 The prior GYMOS credentials enabled dedicated database setup and branch-scoped Vercel settings. Build the signed webhook only until tenant domains and the hosted Auth publishable key are configured. Keep deployment protection and the default app validation intact.
+
+## Phase 13 protected app preview
+
+Keep the staging webhook deployment separate. On staging-app map the account origin to the protected branch and allocate only operator-verified gym aliases. Use the hosted project publishable key with server-scoped runtime permissions. Verify isolated owner setup, MFA, sign-in and inaccessible arbitrary hosts. No production deployment or Phase 14.

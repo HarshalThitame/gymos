@@ -5,6 +5,14 @@ export async function POST(request: NextRequest) {
   try {
     return await access(request);
   } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "P0411")
+      return Response.json(
+        { error: "Preview capacity" },
+        {
+          status: 409,
+          headers: { "Cache-Control": "no-store" },
+        },
+      );
     if (error instanceof Error && "code" in error && error.code === "P0422")
       return Response.json(
         { error: "Operation ineligible" },

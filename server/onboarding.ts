@@ -3,6 +3,19 @@ import sharp from "sharp";
 import type postgres from "postgres";
 import type { Setup } from "@/lib/onboarding";
 
+export function appPreview() {
+  return (
+    process.env.APP_ENV === "staging" &&
+    process.env.GYMOS_PREVIEW_SCOPE === "app"
+  );
+}
+
+export function accountsHost() {
+  return appPreview()
+    ? new URL(process.env.APP_ORIGIN!).hostname
+    : "accounts." + gymBase();
+}
+
 export function gymBase() {
   if (process.env.APP_ENV !== "staging") return "localhost";
   const base = process.env.GYMOS_BASE_HOST;
@@ -48,5 +61,10 @@ export async function setup(
 ) {
   const [row] =
     await tx`select gymos.owner_setup(${cmd},${tx.json(payload)},${gymBase()}) as setup`;
-  return row?.setup as Setup | null;
+  const result = row?.setup as Setup | null;
+  if (appPreview() && result?.domain) {
+    const [alias] = await tx`select gymos.preview_gym_host() as hostname`;
+    return { ...result, domain: alias!.hostname };
+  }
+  return result;
 }

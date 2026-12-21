@@ -1,6 +1,14 @@
+import { accountsHost, appPreview } from "@/server/onboarding";
+import { canonicalHost } from "@/lib/host";
+import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { Preview } from "@/components/preview/preview";
 import { PublicPage, metadataForSite } from "@/server/website";
+async function accountPreview() {
+  if (!appPreview()) return false;
+  const host = canonicalHost(await headers(), true);
+  return host === accountsHost() || host === process.env.VERCEL_URL && !!host;
+}
 async function sample() {
   return (
     process.env.APP_ENV !== "staging" &&
@@ -10,8 +18,10 @@ async function sample() {
   );
 }
 export async function generateMetadata() {
+  if (await accountPreview()) return {title: "GYMOS · Owner access"};
   return (await sample()) ? {} : metadataForSite();
 }
 export default async function Home() {
+  if (await accountPreview()) redirect("https://" + accountsHost() + "/login");
   return (await sample()) ? <Preview /> : <PublicPage />;
 }

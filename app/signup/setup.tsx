@@ -158,7 +158,11 @@ export default function SetupFlow({
         />
         <Field
           id="slug"
-          label={"Gym address on ." + base}
+          label={
+            base === "preview.gymos.invalid"
+              ? "Gym identifier"
+              : "Gym address on ." + base
+          }
           name="slug"
           defaultValue={data.slug ?? ""}
           placeholder="iron-fitness"
@@ -167,7 +171,10 @@ export default function SetupFlow({
           required
         />
         <small>
-          3–40 letters, numbers or hyphens. This becomes your sign-in address.
+          3–40 letters, numbers or hyphens.{" "}
+          {base === "preview.gymos.invalid"
+            ? "Your gym gets a separate sign-in link after activation."
+            : "This becomes your sign-in address."}
         </small>
         <Field
           id="branch"
@@ -207,7 +214,8 @@ export default function SetupFlow({
         <div className="setup-review">
           <strong>{data.name}</strong>
           <br />
-          {data.slug}.{base} · {data.branch}
+          {data.slug}
+          {base === "preview.gymos.invalid" ? "" : "." + base} · {data.branch}
           <Button className="link" onClick={() => setEdit(true)}>
             Edit details
           </Button>

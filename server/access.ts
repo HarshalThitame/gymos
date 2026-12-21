@@ -21,7 +21,7 @@ import { authority } from "@/lib/host";
 import { NextRequest, NextResponse } from "next/server";
 
 import { setupActions } from "@/lib/onboarding";
-import { gymBase, normalizeLogo, setup } from "./onboarding";
+import { accountsHost, appPreview, normalizeLogo, setup } from "./onboarding";
 
 const email = z.email().max(254).toLowerCase();
 const action = z.discriminatedUnion("action", [
@@ -41,7 +41,7 @@ const action = z.discriminatedUnion("action", [
   z.strictObject({
     action: z.literal("confirm"),
     email,
-    code: z.string().regex(/^\d{6}$/),
+    code: z.string().regex(/^\d{6,10}$/),
   }),
   z.strictObject({ action: z.literal("resend"), email }),
   z.strictObject({
@@ -115,7 +115,8 @@ export async function resolveHost(hostname: string) {
   const platform =
     hostname ===
     (staging ? process.env.GYMOS_PLATFORM_HOST : "admin.localhost");
-  const accounts = hostname === "accounts." + gymBase();
+  const accounts = hostname === accountsHost();
+  if (appPreview() && !accounts && !hostname.endsWith(".vercel.app")) return null;
   const host = platform ? "@platform" : accounts ? "@accounts" : hostname;
   if (!platform && !accounts) {
     const [domain] = await sql`select gymos.resolve_host(${host}) as id`;
