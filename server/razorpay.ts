@@ -39,7 +39,13 @@ export function verifyEvent(
   )
     throw Error("Invalid proof");
   const { account_id, event, payload } = envelope.parse(JSON.parse(body));
-  if (account_id !== account) throw Error("Account mismatch");
+  // Subscription webhooks prefix the merchant ID returned by the Webhooks API.
+  // Keep the bare configured ID as the inbox and worker partition key.
+  if (
+    account_id !== account &&
+    !(/^[A-Za-z0-9]{14}$/.test(account) && account_id === "acc_" + account)
+  )
+    throw Error("Account mismatch");
   const reversal =
     event === "refund.processed"
       ? payload.refund
