@@ -13,7 +13,6 @@ export async function POST(req: Request) {
   const respond = (status: number) =>
     new Response(null, { status, headers: { "Cache-Control": "no-store" } });
   if (!account || !secret || !host || !ip) return respond(503);
-  if (!/^[\w-]{1,128}$/.test(id) || !req.body) return respond(400);
   try {
     if (!billingHostAllowed(host, process.env)) return respond(404);
     const sql = runtimePool();
@@ -23,6 +22,14 @@ export async function POST(req: Request) {
     const [limit] =
       await sql`select gymos.throttle(${digest("razorpay:" + ip)},300) as ok`;
     if (!limit?.ok) return respond(429);
+    // Staging-only aggregate counters. Never persist rejected bodies or headers.
+    const reject = async (reason: string) => {
+      if (staging)
+        await sql`select gymos.throttle(${digest("hook-rejected:" + reason)},300)`;
+      return respond(400);
+    };
+    if (!req.body) return reject("empty");
+    if (!/^[\w-]{1,128}$/.test(id)) return reject(id ? "id" : "missing-id");
     const reader = req.body.getReader();
     const chunks: Uint8Array[] = [];
     let size = 0;
@@ -46,8 +53,12 @@ export async function POST(req: Request) {
         secret,
         process.env.RAZORPAY_PREVIOUS_SECRET,
       );
-    } catch {
-      return respond(400);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "";
+      if (message === "Account mismatch") return reject("account");
+      if (message === "Invalid proof")
+        return reject(req.headers.has("x-razorpay-signature") ? "proof" : "missing-proof");
+      return reject("payload");
     }
     const [receipt] =
       await sql`select gymos.billing_receive(${account},${id},${digest(raw)},${sql.json(data)}) as ok`;
