@@ -105,3 +105,19 @@ it("confines the authenticated app preview to its own branch and origin", async 
     }),
   ).toThrow();
 });
+
+it("enables split checkout only on the protected staging application", async () => {
+  const { testCheckoutConfigured } = await import("../lib/env");
+  const env = {
+    APP_ENV: "staging",
+    VERCEL_ENV: "preview",
+    VERCEL_GIT_COMMIT_REF: "staging-app",
+    GYMOS_PREVIEW_SCOPE: "app",
+    GYMOS_TEST_WORKER: "enabled",
+  };
+  expect(testCheckoutConfigured(env)).toBe(true);
+  for (const key of Object.keys(env))
+    expect(testCheckoutConfigured({ ...env, [key]: undefined })).toBe(false);
+  expect(testCheckoutConfigured({ ...env, VERCEL_ENV: "production" })).toBe(false);
+  expect(testCheckoutConfigured({ RAZORPAY_WEBHOOK_SECRET: "local" })).toBe(true);
+});

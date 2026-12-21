@@ -1,4 +1,5 @@
 import "server-only";
+import { testCheckoutConfigured } from "@/lib/env";
 import { runtimeDatabaseAllowed } from "@/lib/runtime-db";
 import { subscriptionAction } from "@/features/subscriptions/schema";
 import { leadsAction, preferencesAction } from "@/features/crm/schema";
@@ -366,7 +367,7 @@ export async function access(req: NextRequest) {
     const enabled =
       account &&
       /^[A-Za-z0-9_]{4,64}$/.test(account) &&
-      process.env.RAZORPAY_WEBHOOK_SECRET
+      testCheckoutConfigured(process.env)
         ? plans
         : [];
     if (c.op === "checkout" && !enabled.includes(c.plan + "_" + c.cycle))

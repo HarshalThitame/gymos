@@ -78,3 +78,13 @@ export function deploymentMode(env: Input) {
   validateEnvironment(env);
   return "app";
 }
+
+export function testCheckoutConfigured(env: Input) {
+  if (env.APP_ENV === "staging")
+    return env.VERCEL_ENV === "preview" &&
+      env.VERCEL_GIT_COMMIT_REF === "staging-app" &&
+      env.GYMOS_PREVIEW_SCOPE === "app" &&
+      env.GYMOS_TEST_WORKER === "enabled";
+  return !env.VERCEL_ENV && (env.APP_ENV ?? "development") === "development" &&
+    Boolean(env.RAZORPAY_WEBHOOK_SECRET);
+}

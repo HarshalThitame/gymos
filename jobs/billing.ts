@@ -256,6 +256,22 @@ export async function reverse(
   )
     throw Error("Missing charge");
 }
+export function billingDatabaseAllowed(db: URL, local: boolean, ref?: string) {
+  if (
+    !["postgres:", "postgresql:"].includes(db.protocol) ||
+    db.search || db.hash || !db.password || db.pathname !== "/postgres"
+  ) return false;
+  if (local)
+    return db.username === "gymos_billing" &&
+      ["localhost", "127.0.0.1"].includes(db.hostname);
+  if (!ref || !/^[a-z0-9]{20}$/.test(ref)) return false;
+  if (db.hostname === "db." + ref + ".supabase.co")
+    return db.username === "gymos_billing" && ["", "5432"].includes(db.port);
+  return /^[a-z0-9-]+\.pooler\.supabase\.com$/.test(db.hostname) &&
+    ["5432", "6543"].includes(db.port) &&
+    db.username === "gymos_billing." + ref;
+}
+
 async function run() {
   const env = z
     .object({
@@ -268,12 +284,7 @@ async function run() {
     .parse(process.env);
   const db = new URL(env.GYMOS_BILLING_URL),
     local = env.APP_ENV === "development";
-  if (
-    db.username !== "gymos_billing" ||
-    db.search ||
-    !["postgres:", "postgresql:"].includes(db.protocol) ||
-    (local && !["localhost", "127.0.0.1"].includes(db.hostname))
-  )
+  if (!billingDatabaseAllowed(db, local, process.env.STAGING_SUPABASE_REF))
     throw Error();
   const sql = postgres(db.href, {
     max: 1,

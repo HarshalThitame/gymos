@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { expect, it } from "vitest";
 import { verifyEvent } from "../server/razorpay";
-import { charge, reconcile, reverse } from "../jobs/billing";
+import { billingDatabaseAllowed, charge, reconcile, reverse } from "../jobs/billing";
 import { subscriptionAction } from "../features/subscriptions/schema";
 const raw = Buffer.from(
   JSON.stringify({
@@ -220,4 +220,22 @@ it("independently verifies a missed refund and does not invent a webhook", async
     reversal: refund.id,
     amount: p.amount,
   });
+});
+
+it("isolates the staging billing pooler from other projects and roles", () => {
+  const ref = "a".repeat(20);
+  const db = new URL("postgres://gymos_billing." + ref +
+    ":dummy@aws-0-ap-northeast-2.pooler.supabase.com:6543/postgres");
+  expect(billingDatabaseAllowed(db, false, ref)).toBe(true);
+  expect(billingDatabaseAllowed(db, true)).toBe(false);
+  expect(billingDatabaseAllowed(db, false, "b".repeat(20))).toBe(false);
+  expect(billingDatabaseAllowed(db, false)).toBe(false);
+  db.username = "gymos_runtime." + ref;
+  expect(billingDatabaseAllowed(db, false, ref)).toBe(false);
+  db.username = "gymos_billing";
+  db.hostname = "db." + ref + ".supabase.co";
+  db.port = "5432";
+  expect(billingDatabaseAllowed(db, false, ref)).toBe(true);
+  db.search = "?sslmode=disable";
+  expect(billingDatabaseAllowed(db, false, ref)).toBe(false);
 });

@@ -132,7 +132,7 @@ function Workspace({ branch }: { branch: string }) {
           <section className="card">
             <h2>Razorpay test billing</h2>
             <p>
-              Test mode only. No live payments. Refresh to check provider
+              Test mode only. No live payments. Staging checks run every 15 minutes and may be delayed. Refresh to check provider
               confirmation.
             </p>
             {view.status === "review" ? (
