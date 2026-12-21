@@ -51,3 +51,11 @@ export function validateEnvironment(env: Input) {
   }
   return result.data;
 }
+
+export function deploymentMode(env: Input) {
+  if (env.VERCEL_ENV === "production" && (!env.APP_ENV || env.APP_ENV === "demo")) {
+    return "demo";
+  }
+  validateEnvironment(env);
+  return "app";
+}

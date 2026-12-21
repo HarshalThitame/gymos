@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
-import { validateEnvironment } from "./lib/env";
+import { deploymentMode } from "./lib/env";
 
-validateEnvironment(process.env);
-const config: NextConfig = { poweredByHeader: false };
+const config: NextConfig = {
+  poweredByHeader: false,
+  // Only opt-in sample pages can ship on the public demo target.
+  pageExtensions: deploymentMode(process.env) === "demo" ? ["demo.tsx"] : ["tsx", "ts"],
+};
 export default config;

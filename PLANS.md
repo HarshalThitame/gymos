@@ -38,3 +38,7 @@ Local verification passed. See docs/PROGRESS.md. No hosted changes or Phase 05 i
 
 Baseline bfd14b8. Use verified gym sessions, RLS and serialized tenant quotas. Implement branch-scoped member CRUD with archival and explicit owner-only file exchange. Verify concurrent writes, cross-tenant and role denial, spreadsheet safety, round trips and mobile browser flows on local synthetic data. Stop before contracts.
 Local gates passed. See docs/PROGRESS.md. Stop before Phase 06.
+
+## After every authorized push
+
+Verify the remote branch SHA and follow both GitHub check runs and Vercel commit statuses for that exact SHA to a terminal result. Check the project and target environment before reporting deployment success. Report missing, pending or inaccessible checks separately. For a failure inspect build logs and record the failed step, URL and any unverified cause. A working standalone static preview does not verify the Git-connected deployment. Keep the production guard in place until the release is explicitly authorized and configured.

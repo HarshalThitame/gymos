@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateEnvironment } from "../lib/env";
+import { deploymentMode, validateEnvironment } from "../lib/env";
 import { cn } from "../lib/utils";
 
 describe("environment boundaries", () => {
@@ -38,4 +38,19 @@ describe("environment boundaries", () => {
 
 it("merges conflicting Tailwind utilities", () => {
   expect(cn("p-2", false, "p-4")).toBe("p-4");
+});
+
+describe("deployment route selection", () => {
+  it("selects the isolated demo on the default Vercel production target", () => {
+    expect(deploymentMode({ VERCEL_ENV: "production" })).toBe("demo");
+    expect(deploymentMode({ VERCEL_ENV: "production", APP_ENV: "demo" })).toBe("demo");
+    expect(deploymentMode({})).toBe("app");
+  });
+
+  it("never silently converts an explicitly configured app into a demo", () => {
+    for (const APP_ENV of ["development", "staging", "production", "unknown"]) {
+      expect(() => deploymentMode({ VERCEL_ENV: "production", APP_ENV })).toThrow();
+    }
+    expect(() => deploymentMode({ VERCEL_ENV: "preview" })).toThrow();
+  });
 });
