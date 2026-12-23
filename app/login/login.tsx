@@ -73,7 +73,9 @@ export default function Login({
                 ? "This gym address is taken. Edit your details and choose another."
                 : "Your setup changed. Resume to reload the latest step."
             : result.status === 422
-              ? "Choose a valid PNG or JPEG under the size limits."
+              ? action === "signup"
+                ? "This password appeared in a data breach. Choose a different password."
+                : "Choose a valid PNG or JPEG under the size limits."
               : result.status === 400
                 ? "Check your input and try again."
                 : result.status === 429
@@ -81,7 +83,7 @@ export default function Login({
                   : result.status === 503
                     ? action === "logout"
                       ? "Sign-out unconfirmed. Please retry before leaving this device."
-                      : "Authentication is not configured."
+                      : "Authentication is temporarily unavailable. Try again later."
                     : result.status === 404
                       ? "Unknown gym address."
                       : "Access denied. Check your details and try again.",

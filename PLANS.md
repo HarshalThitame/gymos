@@ -284,3 +284,6 @@ Inventory candidate and contracts, rerun isolated regression, compare dashboard 
 
 ### Phase I · Follow-through
 Reproduce counter drift with a fixed transaction control, independently exercise member and follow-up metrics, replay historical payloads and audit hosted prerequisites. Keep provider operations and UI changes out of scope. Record decisions and any remaining release holds.
+
+### Phase I · Hosted member and recovery follow-through
+Use a disposable isolated staging member, check session confinement, dashboard output, latency and revocation, remove only the new fixtures. Exercise a private logical restore against staging data in an isolated scratch cluster. Keep Free plan, provider and production settings unchanged. Separate UI planning from release clearance.

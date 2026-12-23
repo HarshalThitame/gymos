@@ -2,6 +2,7 @@ import { dashboardAction, dashboardResponse } from "@/features/dashboard/schema"
 import { fitnessAction } from "@/features/fitness/schema";
 import { operationsAction } from "@/features/operations/schema";
 import "server-only";
+import { passwordScreen } from "./password-screen";
 import { testCheckoutConfigured } from "@/lib/env";
 import { runtimeDatabaseAllowed } from "@/lib/runtime-db";
 import { subscriptionAction } from "@/features/subscriptions/schema";
@@ -255,6 +256,11 @@ export async function access(req: NextRequest) {
     input.action === "confirm"
   ) {
     token = undefined;
+    if (input.action === "signup" && staging) {
+      const verdict = await passwordScreen(input.password);
+      if (verdict === "blocked") return deny(422);
+      if (verdict !== "clear") return deny(503);
+    }
     if (input.action === "signup")
       await provider("signup", {
         email: input.email,

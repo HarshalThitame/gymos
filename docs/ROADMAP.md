@@ -290,3 +290,6 @@ Telegram transport and private pairing are available locally. [Monitor setup and
 
 ### Phase I · Owner review on 23 December 2026
 [Approved v1 rules, privacy workflow, recovery objectives and new evidence](PHASE_I_DECISIONS.md). Staging candidate only. Hosted recovery, capacity and security clearance remain open. Release NO-GO.
+
+### Phase I · Hosted member and recovery evidence
+[Hosted session, password screening and encrypted recovery](PHASE_I_HOSTED.md). [UI work queue by role](UI_HANDOFF.md). 331 local unit tests and 28 browser cases passed. Production remains NO-GO.

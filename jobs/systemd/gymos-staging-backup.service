@@ -1,0 +1,13 @@
+[Unit]
+Description=Verify encrypted GYMOS staging application backup
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/gymos-recovery/drill
+Environment=PATH=%h/.npm-global/bin:/usr/local/bin:/usr/bin:/bin
+Environment=DO_NOT_TRACK=1
+UMask=0077
+NoNewPrivileges=true
+TimeoutStartSec=8min
+ExecStart=/usr/bin/python3 scripts/assurance/staging_backup.py
+ExecStart=/usr/bin/python3 scripts/assurance/staging_backup.py --verify-latest
