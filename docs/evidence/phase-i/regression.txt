@@ -1,0 +1,24 @@
+fin
+Reports reconcile split payments, refunds, sales, adjustments, dues, roles and midnight
+Finance replay, rollback, partial, split, refund race, credit, debt and reconciliation passed
+new-reports
+payments ->  Index Scan using payments_tenant_id_receipt_no_key on payments  (cost=0.14..6.88 rows=1 width=0) (actual time=0.016..0.016 rows=0 loops=1)
+invoices ->  Index Scan using invoices_tenant_id_due_date_idx on invoices  (cost=0.14..6.88 rows=1 width=0) (actual time=0.010..0.010 rows=0 loops=1)
+expenses ->  Seq Scan on expenses  (cost=0.00..1.39 rows=1 width=0) (actual time=0.016..0.016 rows=0 loops=1)
+attendance_logs ->  Index Only Scan using attendance_logs_tenant_id_branch_id_member_id_in_at_idx on attendance_logs  (cost=0.29..4.31 rows=1 width=0) (actual time=0.065..0.077 rows=2 loops=1)
+refunds ->  Seq Scan on refunds  (cost=0.00..1.00 rows=1 width=0) (actual time=0.017..0.018 rows=0 loops=1)
+memberships ->  Index Scan using memberships_tenant_id_state_end_exclusive_idx on memberships  (cost=0.14..6.88 rows=1 width=0) (actual time=0.053..0.057 rows=1 loops=1)
+Empty windows, scope, limits, eligibility, repeat visits, renewals, expiry and plans passed
+new-fitness
+Fitness invitations, scope, publication race, history, corrections and revocation passed
+lifecycle
+Delivered and renewed journey passed
+Cancelled and refunded journey passed
+core
+Hours, enquiry, booking, registration, receipts, visit, close, settlement and cancellation passed
+core_branches
+Concurrent two-branch membership starts, scoped QR and manual admission passed
+ Test Files  28 passed (28)
+      Tests  328 passed (328)
+  28 passed (21.3s)
+corepack pnpm lint, typecheck, build exited 0

@@ -16,14 +16,14 @@ type View = {
   amount: number;
   requested: boolean;
   scheduled: boolean;
-  plans: ({ code: string } & Record<Cycle, number>)[];
+  plans: ({ code: string; version: number } & Record<Cycle, number>)[];
   enabled: string[];
 };
 const price = (value: number) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    maximumFractionDigits: 0,
+    maximumFractionDigits: 2, minimumFractionDigits: 0,
   }).format(value / 100);
 async function send(branch: string, command: object) {
   const response = await fetch("/api/access", {
@@ -62,6 +62,7 @@ function Workspace({ branch }: { branch: string }) {
   async function act(command: {
     op: string;
     plan?: string;
+    version?: number;
     cycle?: Cycle;
     id?: string | null;
     reason?: string;
@@ -225,7 +226,7 @@ function Workspace({ branch }: { branch: string }) {
                         busy || !view.enabled.includes(p.code + "_" + cycle)
                       }
                       onClick={() =>
-                        act({ op: "checkout", plan: p.code, cycle })
+                        act({ op: "checkout", plan: p.code, version: p.version, cycle })
                       }
                     >
                       Choose {p.code}

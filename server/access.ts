@@ -1,3 +1,5 @@
+import { dashboardAction, dashboardResponse } from "@/features/dashboard/schema";
+import { fitnessAction } from "@/features/fitness/schema";
 import { operationsAction } from "@/features/operations/schema";
 import "server-only";
 import { testCheckoutConfigured } from "@/lib/env";
@@ -31,8 +33,14 @@ const action = z.discriminatedUnion("action", [
     action: z.literal("deskAdmin"),
     branch: z.uuid(),
     command: z.union([
-      z.strictObject({ op: z.enum(["staff", "settings"]) }),
+      z.strictObject({ op: z.enum(["staff", "settings", "hours"]) }),
       z.strictObject({ op: z.enum(["cancel", "remove"]), id: z.uuid() }),
+      z.strictObject({
+        op: z.literal("saveHours"),
+        revision: z.int().nonnegative(),
+        days: z.array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/)
+          .refine((day) => day.slice(0, 5) < day.slice(6)).nullable()).length(7),
+      }),
       z.strictObject({
         op: z.literal("save"),
         revision: z.int().nonnegative(),
@@ -43,6 +51,8 @@ const action = z.discriminatedUnion("action", [
   }),
   ...setupActions,
   memberAction,
+  dashboardAction,
+  fitnessAction,
   contractAction,
   reportAction,
   websiteAction,
@@ -76,6 +86,14 @@ const action = z.discriminatedUnion("action", [
   subscriptionAction,
   leadsAction,
   preferencesAction,
+  z.strictObject({
+    action: z.literal("emailCenter"),
+    audience: z.enum(["member", "owner", "platform"]),
+    command: z.union([
+      z.strictObject({ op: z.literal("read") }),
+      z.strictObject({ op: z.enum(["consent", "reply"]), enabled: z.boolean() }),
+    ]),
+  }),
   z.strictObject({
     action: z.literal("accept"),
     token: z.string().regex(/^[a-f0-9]{64}$/),
@@ -147,7 +165,7 @@ export async function access(req: NextRequest) {
   const hostname = authority(req.headers, staging);
   if (
     !hostname ||
-    !req.headers.get("content-type")?.startsWith("application/json")
+    req.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json"
   )
     return deny();
   const length = Number(req.headers.get("content-length"));
@@ -176,7 +194,8 @@ export async function access(req: NextRequest) {
     )
   )
     return deny(404);
-  if (accounts && ["accept", "invite"].includes(input.action)) return deny();
+  if (host.startsWith("@") && ["accept", "invite"].includes(input.action))
+    return deny();
   const cookie = staging ? "__Host-gymos" : "gymos";
   let token = req.cookies.get(cookie)?.value;
   const limits = async (id: string, cap: number) => {
@@ -208,6 +227,9 @@ export async function access(req: NextRequest) {
     return reply({ received: true });
   }
   async function provider(path: string, body?: object) {
+    const unavailable = () => {
+      throw Object.assign(new Error("Auth unavailable"), { code: "AUTH_UNAVAILABLE" });
+    };
     const response = await fetch(
       env.NEXT_PUBLIC_SUPABASE_URL + "/auth/v1/" + path,
       {
@@ -222,7 +244,8 @@ export async function access(req: NextRequest) {
         },
         body: body ? JSON.stringify(body) : undefined,
       },
-    );
+    ).catch(unavailable);
+    if (response.status >= 500) unavailable();
     if (!response.ok) throw new Error("Auth denied");
     return response.status === 204 ? null : response.json();
   }
@@ -377,6 +400,38 @@ export async function access(req: NextRequest) {
       return deny(422);
     }
   }
+  if (input.action === "emailCenter") {
+    const { audience, command } = input;
+    if (accounts || (audience === "platform") !== (host === "@platform") ||
+      ((audience !== "member" || factors.length) && verified.claims.aal !== "aal2") ||
+      (audience === "platform" && command.op !== "read") ||
+      (command.op === "reply" && audience !== "owner")) return deny();
+    const marker = sha("email:" + host + ":" + audience + ":" + verified.claims.session_id);
+    if (command.op !== "read" && req.headers.get("X-Member-Session") !== marker) return deny();
+    if (!(await limits(command.op + verified.user.id, command.op === "read" ? 30 : 12)))
+      return deny(429);
+    return scoped(async (tx) => {
+      const [row] = await tx`select gymos.email_center(${audience},${command.op},
+        ${command.op === "read" ? null : command.enabled}) as result`;
+      return reply({ ...row!.result, session: marker });
+    });
+  }
+  if (input.action === "dashboard") {
+    const platform = input.view === "platform";
+    if (accounts || platform !== (host === "@platform") ||
+      (!platform && host.startsWith("@")) ||
+      ((platform || factors.length) && verified.claims.aal !== "aal2")) return deny();
+    if (!(await limits("dashboard:" + verified.user.id, 40))) return deny(429);
+    return scoped(async (tx) => {
+      const [row] = await tx`select gymos.dashboard(${input.view},${input.branch ?? null},
+        ${input.range?.from ?? null},${input.range?.to ?? null},
+        ${input.cursor?.at ?? null},${input.cursor?.id ?? null}) as result`;
+      const output = dashboardResponse.safeParse(row?.result);
+      if (!output.success || output.data.view !== input.view ||
+        output.data.branch !== (input.branch ?? null)) return deny(503);
+      return reply(output.data);
+    });
+  }
   if (input.action === "operations") {
     if (
       accounts ||
@@ -400,42 +455,42 @@ export async function access(req: NextRequest) {
     )
       return deny(429);
     const account = process.env.RAZORPAY_TEST_ACCOUNT;
-    const plans = ["starter", "growth", "professional"].flatMap((plan) =>
-      ["monthly", "annual"]
-        .filter((cycle) =>
-          /^plan_[a-zA-Z0-9]+$/.test(
-            process.env[
-              "RAZORPAY_" + plan.toUpperCase() + "_" + cycle.toUpperCase()
-            ] ?? "",
-          ),
-        )
-        .map((cycle) => plan + "_" + cycle),
+    const configured = Boolean(
+      account && /^[A-Za-z0-9_]{4,64}$/.test(account) && testCheckoutConfigured(process.env),
     );
-    const enabled =
-      account &&
-      /^[A-Za-z0-9_]{4,64}$/.test(account) &&
-      testCheckoutConfigured(process.env)
-        ? plans
-        : [];
-    if (c.op === "checkout" && !enabled.includes(c.plan + "_" + c.cycle))
-      return deny(503);
+    function mapping(plan: string, cycle: string, version = 1) {
+      if (!configured || !["starter", "growth", "professional"].includes(plan)) return;
+      const key = "RAZORPAY_" + plan.toUpperCase() + "_" + cycle.toUpperCase();
+      const value = process.env[version === 1 ? key : key + "_V" + version];
+      return value && /^plan_[a-zA-Z0-9]+$/.test(value) ? value : undefined;
+    }
+    if ((c.op === "checkout" || c.op === "change") && !mapping(c.plan, c.cycle, c.version)) {
+      // Resolve the live grant before reporting provider availability.
+      return scoped(async (tx) => {
+        const [grant] =
+          await tx`select gymos.allowed(${input.branch},'subscription.manage') as ok`;
+        return grant?.ok ? deny(503) : deny();
+      });
+    }
     const command =
       c.op === "checkout"
         ? {
             ...c,
             account: account!,
-            providerPlan:
-              process.env[
-                "RAZORPAY_" + c.plan.toUpperCase() + "_" + c.cycle.toUpperCase()
-              ]!,
+            providerPlan: mapping(c.plan, c.cycle, c.version)!,
           }
         : c;
     return scoped(async (tx) => {
       const [row] =
         await tx`select gymos.subscription_command(${input.branch},${tx.json(command)}) as result`;
-      return reply(
-        c.op === "export" ? row!.result : { ...row!.result, enabled },
+      if (c.op === "export") return reply(row!.result);
+      const plans = row!.result.plans as { code: string; version: number }[];
+      const enabled = plans.flatMap(({ code, version }) =>
+        ["monthly", "annual"]
+          .filter((cycle) => mapping(code, cycle, version))
+          .map((cycle) => code + "_" + cycle),
       );
+      return reply({ ...row!.result, enabled });
     });
   }
   if (input.action === "website") {
@@ -455,6 +510,16 @@ export async function access(req: NextRequest) {
       }
       const [row] =
         await tx`select gymos.website_command(${input.branch},${tx.json(c)}) as result`;
+      return reply(row!.result);
+    });
+  }
+  if (input.action === "fitness") {
+    if (host.startsWith("@") || (factors.length && verified.claims.aal !== "aal2"))
+      return deny();
+    if (!(await limits("fitness:" + verified.user.id, 40))) return deny(429);
+    return scoped(async (tx) => {
+      const [row] =
+        await tx`select gymos.fitness_command(${input.branch},${tx.json(input.command)}) as result`;
       return reply(row!.result);
     });
   }
@@ -569,7 +634,7 @@ export async function access(req: NextRequest) {
     )
       return deny();
     const key = z.uuid().safeParse(req.headers.get("Idempotency-Key"));
-    if (input.command.op !== "list" && !key.success) return deny(400);
+    if (!["list", "period"].includes(input.command.op) && !key.success) return deny(400);
     if (!(await limits("finance:" + verified.user.id, 100))) return deny(429);
     return scoped(async (tx) => {
       const [row] =
@@ -631,6 +696,8 @@ export async function access(req: NextRequest) {
     const [access] = await tx`select gymos.access_info() as state`;
     const state = access?.state;
     if (state === "denied") throw new Error("Denied");
+    if (input.action === "invite" && state !== "gym")
+      throw new Error("Grant required");
     if (state !== "gym") return { state, factors };
     const grants =
       await tx`select distinct b.id,b.code,g.role_code as role,gymos.allowed(b.id,'staff.invite') as invite,gymos.directory_access(b.id) as directory,

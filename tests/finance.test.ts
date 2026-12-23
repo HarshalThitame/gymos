@@ -65,3 +65,16 @@ it("requires allocation and evidence for positive refunds", () => {
   expect(valid({ ...refund, allocation: undefined })).toBe(false);
   expect(valid({ ...refund, reference: "" })).toBe(false);
 });
+
+it("separates period reads from branch-wide close and payment dates", () => {
+  const month = "2026-02-01";
+  expect(valid({ op: "period", month, invoice: id })).toBe(true);
+  expect(valid({ op: "close", month })).toBe(true);
+  expect(valid({ op: "close", month, invoice: id })).toBe(false);
+  expect(valid({ op: "close", month: "2026-02-02" })).toBe(false);
+  expect(valid({ op: "payExpense", expense: id, paidOn: "2026-02-29" })).toBe(false);
+});
+
+it.each(["advance", "discount", "reverse", "taxPolicy"])("rejects unsupported %s postings", (op) => {
+  expect(valid({ op, amount: 100 })).toBe(false);
+});

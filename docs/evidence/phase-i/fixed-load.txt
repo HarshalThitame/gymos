@@ -1,0 +1,36 @@
+waiting for server to start.... done
+server started
+Seeded 2000 tenants
+pgbench (17.6)
+progress: 60.0 s, 49.5 tps, lat 6.308 ms stddev 4.038, 0 failed, lag 0.128 ms
+transaction type: multiple scripts
+scaling factor: 1
+query mode: simple
+number of clients: 100
+number of threads: 1
+maximum number of tries: 1
+number of transactions per client: 45
+number of transactions actually processed: 4500/4500
+number of failed transactions: 0 (0.000%)
+latency average = 6.379 ms
+latency stddev = 3.954 ms
+rate limit schedule lag: avg 0.121 (max 2.622) ms
+initial connection time = 240.039 ms
+tps = 50.158434 (without initial connection time)
+SQL script 1: read.sql
+ - weight: 4 (targets 80.0% of total)
+ - 3601 transactions (80.0% of total, tps = 40.137893)
+ - number of failed transactions: 0 (0.000%)
+ - latency average = 4.742 ms
+ - latency stddev = 1.401 ms
+SQL script 2: visit.sql
+ - weight: 1 (targets 20.0% of total)
+ - 899 transactions (20.0% of total, tps = 10.020540)
+ - number of failed transactions: 0 (0.000%)
+ - latency average = 12.934 ms
+ - latency stddev = 4.083 ms
+script 0 count 3601 p95 below 8 ms
+script 1 count 899 p95 below 22 ms
+All 4500 transactions matched per-script counters
+899
+Visit count and ledger verified

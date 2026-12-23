@@ -4,6 +4,7 @@ import json
 
 from secrets import token_hex
 from uuid import uuid4
+import local_auth
 from local_auth import sql
 import subprocess
 
@@ -14,7 +15,7 @@ host = f"members-{suffix}.localhost"
 
 def runtime(command):
     return subprocess.check_output(
-        ["docker","exec","-i","supabase_db_gymos","psql","-U","supabase_admin","-d","postgres","-XqAt","-v","ON_ERROR_STOP=1"],
+        ["docker","exec","-i",local_auth.DATABASE_CONTAINER,"psql","-U","supabase_admin","-d","postgres","-XqAt","-v","ON_ERROR_STOP=1"],
         text=True,input=f"""begin;
         set local role gymos_runtime; set local search_path=gymos,pg_catalog;
         set local gymos.actor='{actor}'; set local gymos.host='{host}';
@@ -66,6 +67,8 @@ def setup():
 
 def cleanup():
     sql(f"""begin; set local search_path=gymos,pg_catalog;
+        delete from email_attempts where job in (select id from email_outbox where tenant_id='{gym}');
+        delete from email_outbox where tenant_id='{gym}';
         delete from leads where tenant_id='{gym}';
         delete from attendance_logs where tenant_id='{gym}';
         delete from checkin_tokens where tenant_id='{gym}';

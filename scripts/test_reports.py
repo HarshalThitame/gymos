@@ -32,6 +32,11 @@ try:
     assert data["eligible"]==1 and data["ending"]==1
     assert data["days"][0]["visits"]==2 and data["days"][0]["renewals"]==0
     assert data["days"][-1]["renewals"]==1
+    home=json.loads(runtime(f"select dashboard('owner','{branch}','{today}','{today}'::date+7,null,null);"))
+    assert home["days"] == data["days"]
+    for metric, expected in dict(members=99, registrations=99, eligible=1, ending=1,
+                                 visits=2, renewals=1, gross=0, refunds=0, expenses=0, net=0).items():
+        assert home["metrics"][metric] == expected, metric
     command("cancel",member=member,id=renewal,revision=view()["revision"],reason="fixture")
     assert report(f"'{today}'",f"'{today}'::date+7")["days"][-1]["renewals"]==0
     # Inspect inner predicates as a definer, not just the opaque function call.

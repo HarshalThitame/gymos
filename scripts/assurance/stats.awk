@@ -4,6 +4,7 @@ $3 !~ /^[0-9]+$/ || $4 !~ /^[01]$/ { bad++; next }
 END {
   if (bad || !count[0] || !count[1]) exit 1
   for (i=0; i<2; i++) {
+    print count[i] > "logged"
     total=0
     for (ms=0; ms<60000; ms++) {
       total+=bucket[i,ms]

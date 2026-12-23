@@ -14,17 +14,22 @@ def mail(expr):
         text=True,input="begin; set local search_path=gymos,pg_catalog; set local role gymos_mail; select "+expr+";commit;").strip()
 
 def schedule():
-    return mail("queue_renewals()")
+    count = mail("queue_renewals()")
+    admin(f"update notification_jobs set run_at=now() where tenant_id='{gym}' and state='queued' and attempt=0;")
+    return count
 
 def state():
     return admin(f"select state from notification_jobs where tenant_id='{gym}';")
 
 def reset():
-    admin(f"delete from notification_jobs where tenant_id='{gym}';")
+    admin(f"delete from email_receipts where provider_id in (select provider_id from notification_jobs where tenant_id='{gym}'); delete from notification_jobs where tenant_id='{gym}';")
 
 try:
     setup()
     assert admin("select count(*) from notification_jobs;")=="0"
+    assert admin("select status from mail_capacity;")=="paused"
+    admin("update mail_budget set daily_cap=100,monthly_cap=100,reviewed_at=now(),expires_at=now()+interval '1 hour';")
+    allocated=True
     rejected(lead(op="list"),"42501")
     rejected("queue_renewals()","42501")
     rejected("(select count(*) from notification_preferences)","42501")
@@ -105,6 +110,14 @@ try:
     admin(f"update memberships set end_exclusive=end_exclusive+2 where tenant_id='{gym}';")
     assert not mail(f"prepare_renewal('{job}')") and state()=="cancelled"
 
+    reset()
+    admin(f"update memberships set end_exclusive=(now() at time zone 'Asia/Kolkata')::date+1 where tenant_id='{gym}';")
+    assert schedule()=="1"
+    job=mail("claim_renewal()")
+    admin(f"update memberships set state='cancelled',cancelled_on=(now() at time zone zone)::date where tenant_id='{gym}';")
+    assert not mail(f"prepare_renewal('{job}')") and state()=="cancelled"
     print("Lead scope, transitions, consent, dedup, renewal, lease, retry, Mailpit and bounce passed")
 finally:
+    if globals().get("allocated"):
+        admin("update mail_budget set daily_cap=0,monthly_cap=0,reviewed_at=null,expires_at=null;")
     cleanup()

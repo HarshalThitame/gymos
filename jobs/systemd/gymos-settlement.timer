@@ -1,0 +1,11 @@
+[Unit]
+Description=GYMOS settlement schedule
+
+[Timer]
+Unit=gymos@settlement.service
+OnCalendar=*-*-* 06:00:00 Asia/Kolkata
+Persistent=true
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

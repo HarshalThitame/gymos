@@ -1,7 +1,8 @@
 "use client";
+import EmailCenter from "@/features/email-center";
 import { useEffect, useState } from "react";
 import { Button, Feedback } from "@/components/ui/primitives";
-type Preference = { enabled: boolean; blocked: boolean; session: string };
+type Preference = { consented: boolean; enabled: boolean; blocked: boolean; session: string };
 async function request(
   pref?: Preference,
   signal?: AbortSignal,
@@ -16,7 +17,7 @@ async function request(
     },
     body: JSON.stringify({
       action: "preferences",
-      enabled: pref ? !pref.enabled : undefined,
+      enabled: pref ? !pref.consented : undefined,
     }),
   });
   if (!r.ok)
@@ -60,6 +61,7 @@ export default function Preferences() {
     }
   }
   return (
+    <>
     <section className="panel">
       <h2>Renewal reminders</h2>
       <p>
@@ -73,16 +75,19 @@ export default function Preferences() {
           <p role="status">
             {saved ? "Saved. " : ""}Reminders are {pref.enabled ? "on" : "off"}.
           </p>
-          {pref.blocked ? (
+          {pref.blocked && (
             <p>Email delivery is suspended. Contact your gym.</p>
-          ) : (
+          )}
+          {(!pref.blocked || pref.consented) && (
             <Button disabled={busy} className="primary" onClick={change}>
-              {pref.enabled ? "Turn off reminders" : "Allow renewal emails"}
+              {pref.consented ? "Turn off reminders" : "Allow renewal emails"}
             </Button>
           )}
         </>
       )}
       {error && <p role="alert">{error}</p>}
     </section>
+    <EmailCenter audience="member" />
+    </>
   );
 }

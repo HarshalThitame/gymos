@@ -140,6 +140,7 @@ function Panel({ branch, view }: { branch: string; view: "staff" | "settings" })
         </>
       ) : (
         <section className="panel">
+          <Link className="btn" href="/desk/email">Email settings and delivery</Link>
           <Link className="btn" href="/desk/support">Support and privacy requests</Link>
           <h2>Gym profile</h2>
           <p>{data.zone} · {data.currency} · Saving does not republish the website.</p>

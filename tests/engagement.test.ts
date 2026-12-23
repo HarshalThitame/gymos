@@ -76,6 +76,7 @@ it("uses the stable key and a single recipient", async () => {
     "renewal/" + id,
   );
   const message = JSON.parse(String(options?.body));
+  expect(message.from).toBe("Studio via GYMOS <gym@example.org>");
   expect(message.to).toEqual([letter.email]);
   expect(message.text).toContain("1 day.");
 });
@@ -90,4 +91,12 @@ it("rejects an unexpected offset before provider access", async () => {
   );
   expect(sent).toBe(false);
   expect(result.state).toBe("failed");
+});
+
+it("requires adult confirmation and takes the phone only from the enquiry", () => {
+  const convert = { op: "convert", id, revision: 3, number: "A01", name: "Ravi Rao", adult: true, reviewed: false };
+  expect(parse(convert)).toBe(true);
+  expect(parse({ ...convert, adult: false })).toBe(false);
+  expect(parse({ ...convert, phone: "+919999999999" })).toBe(false);
+  expect(parse({ op: "book", id, revision: 2, at: update.due, assignee: id })).toBe(true);
 });

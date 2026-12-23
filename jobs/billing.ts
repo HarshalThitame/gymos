@@ -166,8 +166,14 @@ export async function reconcile(
   const ref = id("sub").parse(i.ref);
   const s = match(i, await api("subscriptions/" + ref));
   const settled = new Set<string>();
+  // A future renewal must follow its verified predecessor, even across pages.
+  const paid: z.infer<typeof invoice>[] = [];
   await pages(api, "invoices?subscription_id=" + ref, async (item) => {
     if (z.object({ status: z.string() }).parse(item).status !== "paid") return;
+    paid.push(invoice.parse(item));
+  });
+  paid.sort((a, b) => a.billing_start - b.billing_start);
+  for (const item of paid) {
     const fact = await charge(i, item, api);
     const event = events.find(
       (e) => e.payment === fact.payment && e.kind === "subscription.charged",
@@ -201,7 +207,7 @@ export async function reconcile(
       });
       if (!processed) throw Error("Awaiting refund evidence");
     }
-  });
+  }
   if (i.cancel && (s.status === "active" || s.status === "pending")) {
     const result = match(
       i,
@@ -351,6 +357,7 @@ async function run() {
       }
     }
     if (failures) throw Error();
+    await sql`select gymos.billing_completed(${account})`;
   } finally {
     await sql.end();
   }

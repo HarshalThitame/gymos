@@ -68,6 +68,9 @@ importers:
       sharp:
         specifier: 0.35.6
         version: 0.35.6(@types/node@24.19.5)
+      svix:
+        specifier: 2.11.2
+        version: 2.11.2
       tailwind-merge:
         specifier: 3.7.3
         version: 3.7.3
@@ -2377,6 +2380,9 @@ packages:
     resolution: {integrity: sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==}
     engines: {node: '>=0.10.0'}
 
+  standardwebhooks@1.4.2:
+    resolution: {integrity: sha512-o+vfJtMhDfyEYh9d8qdPcr4OWN7uhru7CARM+sGaGtvc4c8+Sc/tCCFIsixuZK+lGFexM1TRXY4rAKUe7QUHbA==}
+
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
@@ -2428,6 +2434,10 @@ packages:
   supabase@2.109.0:
     resolution: {integrity: sha512-ECT61HUnVMXCAX/1O4Dmj0ifUPCM4AonSYcd/degMGbJdAmgwdquht43cKDp9k1cE15uJKfILjZEQTOSw7Np/w==}
     hasBin: true
+
+  svix@2.11.2:
+    resolution: {integrity: sha512-03yLoKb/nD111sw9nNhREAbdJ3HR/Pt9SmI9YUmCsL8AzUUXLwY4P2eTbxIVldDcjmNQt73p6SzRgW/wPZNH4w==}
+    engines: {node: '>=22'}
 
   systeminformation@5.33.37:
     resolution: {integrity: sha512-AD6ZqS80XmeJ5mb3CvANDoii31hAtbCpVGnSgJxCUjiLXiKZY3fnUz68pkGXqJCWTnRl0zkN/7sy5/FomLkbog==}
@@ -4756,6 +4766,8 @@ snapshots:
 
   source-map@0.6.1: {}
 
+  standardwebhooks@1.4.2: {}
+
   std-env@4.3.0: {}
 
   stdin-discarder@0.2.2: {}
@@ -4806,6 +4818,10 @@ snapshots:
       '@supabase/cli-linux-x64-musl': 2.109.0
       '@supabase/cli-windows-arm64': 2.109.0
       '@supabase/cli-windows-x64': 2.109.0
+
+  svix@2.11.2:
+    dependencies:
+      standardwebhooks: 1.4.2
 
   systeminformation@5.33.37: {}
 

@@ -15,9 +15,7 @@ const raw = Buffer.from(
 );
 const signature = createHmac("sha256", "old").update(raw).digest("hex");
 it("validates the raw envelope before parsing and supports secret rotation", () => {
-  expect(verifyEvent(raw, signature, "merchant", "new", "old").ref).toBe(
-    "sub_1",
-  );
+  expect(verifyEvent(raw, signature, "merchant", "new", "old")).toMatchObject({ ref: "sub_1" });
   expect(() =>
     verifyEvent(
       Buffer.concat([raw, Buffer.from(" ")]),
@@ -94,7 +92,10 @@ it("validates two paid periods independently even when newest arrives first", as
   };
   const paid: unknown[] = [];
   await reconcile(i, [], async (path) => {
-    if (path.startsWith("invoices?")) return { items: [renewal, f] };
+    if (path.startsWith("invoices?")) {
+      return { items: path.endsWith("skip=0")
+        ? [renewal, ...Array(99).fill({ status: "issued" })] : [f] };
+    }
     if (path === "payments/pay_2") return { ...p, id: "pay_2", invoice_id: "inv_2" };
     if (path === "payments/pay_1") return p;
     return s;
@@ -102,7 +103,7 @@ it("validates two paid periods independently even when newest arrives first", as
     if (record.op === "paid") paid.push(record.payment);
     return true;
   });
-  expect(paid).toEqual(["pay_2", "pay_1"]);
+  expect(paid).toEqual(["pay_1", "pay_2"]);
 });
 
 it("fails the run if the database refuses the final subscription update", async () => {

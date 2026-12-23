@@ -1,0 +1,10 @@
+select now() as observed_at,
+ (select count(*) from supabase_migrations.schema_migrations) migrations,
+ (select count(*) from pg_tables where schemaname='gymos' and rowsecurity) protected,
+ (select count(*) from pg_tables where schemaname='gymos' and not rowsecurity) unprotected,
+ (select count(*) from storage.objects) objects,
+ (select jsonb_object_agg(task,jsonb_build_array(completed,issues)) from gymos.automation_status) status,
+ (select count(*) from gymos.automation_incidents where closed is null) operations_open,
+ (select count(*) from gymos_watch.mail_incidents where closed is null) mail_open,
+ (select count(*) from gymos_watch.mail_incidents where acknowledged is null or (closed is not null and recovered is null)) mail_pending,
+ (select jsonb_build_array(status,day_used,daily_cap,month_used,monthly_cap,expires_at) from gymos.mail_capacity) budget;

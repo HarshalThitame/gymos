@@ -22,6 +22,25 @@ const sales = z.literal("sales");
 export const operationsAction = z.strictObject({
   action: z.literal("operations"),
   command: z.discriminatedUnion("op", [
+    z.strictObject({ op: z.literal("catalog"), tab: z.literal("catalog") }),
+    z.strictObject({
+      op: z.literal("revisePlan"),
+      tab: z.literal("catalog"),
+      ...target,
+      monthly: z.int().min(100).max(100000000),
+      annual: z.int().min(100).max(100000000),
+      cap: z.int().min(1).max(1000000),
+      graceDays: z.int().min(0).max(30),
+      reason: text(200, 5),
+    }),
+    z.strictObject({
+      op: z.literal("linkTrial"),
+      tab: sales,
+      ...target,
+      subscription: z.uuid(),
+      outcome: text(400),
+      due,
+    }),
     z.strictObject({
       op: z.literal("list"),
       tab: z.enum(["tenants", "support", "sales", "audit"]),

@@ -47,9 +47,15 @@ begin
  begin perform desk_admin(b,'{"op":"settings"}'); assert false;
  exception when insufficient_privilege then null; end;
  perform set_config('gymos.actor',md5('desk2')::uuid::text,true);
+ select (item->>'id')::uuid into strict pending_id from jsonb_array_elements(result->'people') item where item->>'role'='owner';
+ begin perform desk_admin(b,jsonb_build_object('op','remove','id',pending_id)); assert false;
+ exception when sqlstate 'P0409' then null; end;
+ perform issue_invite(b,'desk3@example.invalid','manager',repeat('c',64));
  result:=desk_admin(b,jsonb_build_object('op','remove','id',grant_id));
  assert jsonb_array_length(result->'people')=1;
  perform set_config('gymos.actor',md5('desk3')::uuid::text,true);
+ begin perform accept_invite(repeat('c',64)); assert false;
+ exception when no_data_found then null; end;
  begin perform desk_admin(b,'{"op":"staff"}'); assert false;
  exception when insufficient_privilege then null; end;
 end $$;

@@ -37,6 +37,15 @@ try:
         sql(f"insert into auth.users(id,email,email_confirmed_at) values('{uid}','{uid}@example.invalid',now());")
         runtime(uid, f"""select gymos.owner_setup('details',
           '{{"revision":0,"slug":"{slug}","name":"Race Test","branch":"Main","address":"Local address"}}','localhost')->>'step';""")
+        runtime(uid, f"""do $$ declare resumed jsonb; begin
+          resumed:=gymos.owner_setup('read','{{}}','localhost');
+          assert resumed->>'step'='plan' and resumed->>'slug'='{slug}' and resumed->>'revision'='1';
+          assert jsonb_array_length(resumed->'plans')=3;
+          begin
+            perform gymos.owner_setup('activate','{{"plan":"{plan}","revision":0}}','localhost');
+            assert false,'stale activation accepted';
+          exception when sqlstate 'P0409' then null; end;
+        end $$;""")
     with ThreadPoolExecutor(max_workers=2) as workers:
         results = list(workers.map(activate, owners))
         assert sorted(results) == ["brand", "plan"], results

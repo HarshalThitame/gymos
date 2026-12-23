@@ -83,3 +83,26 @@ Logout attempts local host-bound revocation and provider sign-out independently.
 
 The regular app proxy supplies a per-response script nonce, disallows embedding, base overrides and objects, and restricts camera access to the same origin. Runtime styles still need inline styles. The website video frame permits the privacy-enhanced YouTube origin. Static demo and webhook builds have separate route selection. Exercise their response headers at the intended ingress before launch. See the [Next.js CSP guide](https://nextjs.org/docs/app/guides/content-security-policy).
 Owner support accepts export, correction and closure requests without modifying the account. Verify requester authority and scope separately. Keep records, credentials and identity documents out of ticket text. Check retention and outstanding billing obligations before any deletion. Record the reviewer and outcome, ensure any approved delivery is private and reapply approved removals after recovery. No automatic purge or document upload has been enabled.
+
+## Phase B · privacy and session decisions
+
+Migration 02200 requires a well-formed cookie fingerprint even for initial binding. Legacy null bindings cannot resume. AAL2 rotation replaces the prior digest only for the same session and host. A staff branch removal retires matching pending invitations using the current normalized Auth address. Suspension denies the next authorized operation. A newly authorized grant requires a separate decision. No change to ownership transfer or account recovery.
+
+For POST /api/access the server creates X-Request-Id on failures. Dependency failures recognized by lib/access-errors.ts return 503. The server diagnostic contains a fixed event label, generated identifier and status only. Do not log request bodies, raw exceptions, hostnames, email addresses, SQL text, credentials, OTPs, tokens, QR data or invitation secrets. Expected business errors keep their existing codes. Platform and tenant audit logs remain the source of actor and target attribution for authorized mutations.
+
+### Private objects and subject requests
+
+- No private photo or document store is enabled. Never use public branding, site galleries, CRM notes or support messages to store health records or identity evidence. Public derivatives belong only to approved website snapshots.
+- Before private upload approval define purpose, applicable consent and retention by data class. Require private bucket policies, tenant and branch ownership, subject or explicit assignment, validated content and size, metadata removal and malware screening. Enforce at upload, metadata read, download and delete. Deny public listing. Recheck live authorization before issuing a short-lived download. Use authenticated streaming where immediate revocation is required. Never share private caches.
+- Verify requester and authority separately from ticket text. Log the request ID, reviewer, scope, decision and completion time. Deliver a redacted subject-specific export privately. Directory export and support access do not fulfill an individual subject request. Exclude unrelated members, credentials and restricted notes. Record corrections without rewriting the ledger.
+- On approved closure revoke access, stop pending deliveries, preserve records under applicable holds, delete or anonymize eligible records and derivatives, record processor follow-up and replay the removal journal after recovery. Preserve other gyms' links. No automated deletion, legal retention period or signed private delivery is implied. Keep these workflows pending until approved and tested.
+
+## 22 December 2026 · Phase D
+
+Resolve the trainer through live grants, local assignment dates and member status on each request. Retire assignments on removal. Never return notes via general history. Privileged operators have no application override. [Rules and evidence](PHASE_D_VERIFICATION.md).
+
+### Staging operations alerts
+The [hosted monitor](PHASE_F_VERIFICATION.md) has separate HMAC scope and credentials. Staging checks denied gymos_watch_worker direct reads of billing_outbox and vault.decrypted_secrets and execution of the scheduler wake. The application runtime could not call the monitor poll. Never put Telegram credentials in pg_net. Project-level Edge secrets are a shared trust boundary. Rotate the bot credential if disclosed, verify the paired destination and replace its Edge secret before resuming.
+
+### Test billing verification
+The [staging verifier](PHASE_F_VERIFICATION.md) uses a dedicated database login and independent scheduler signature. Deny direct Vault reads, payment writes, billing_work calls and runtime access to verification tickets. Test credentials are project-scoped Edge secrets. Restrict secret access and function deployment rights. The verifier constrains outgoing provider calls to GET with a fixed host and exact paths. Maintain these checks even though the underlying Test credentials may allow other operations. No Live credentials belong in this project.

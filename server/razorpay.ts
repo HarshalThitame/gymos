@@ -3,6 +3,7 @@ import { z } from "zod";
 const entity = z.object({
   entity: z.object({
     id: z.string().regex(/^[a-z]+_[A-Za-z0-9]+$/),
+    invoice_id: z.string().regex(/^inv_[A-Za-z0-9]+$/).nullish(),
     payment_id: z
       .string()
       .regex(/^pay_[A-Za-z0-9]+$/)
@@ -60,6 +61,8 @@ export function verifyEvent(
     };
   return {
     kind: event,
+    ...(event === "payment.failed" && payload.payment?.entity.invoice_id
+      ? { invoice: payload.payment.entity.invoice_id } : {}),
     ref: payload.subscription?.entity.id ?? "",
     payment: payload.payment?.entity.id ?? "",
   };

@@ -45,6 +45,7 @@ do $$ begin
  perform set_config('gymos.host','fixture-a.localhost',true);
  perform set_config('gymos.aal','aal1',true);
  assert access_info()='mfa';
+ assert not exists(select from grants_for_actor()),'mixed role must complete MFA';
  assert not exists(select from grants_for_actor() where capability='staff.invite');
  perform set_config('gymos.aal','aal2',true);
  assert access_info()='gym';

@@ -94,6 +94,10 @@ try:
     role("owner")
     run(credit)
     assert ledger("2")["invoices"][0]["status"] == "active"
+    admin(f"""update invoice_credit set due_date=date '{ledger()["today"]}'-3
+              where tenant_id='{gym}' and invoice='{other["invoice"]}';""")
+    aged = ledger("2")["invoices"][0]
+    assert aged["status"] == "active" and aged["overdue_days"] == 3
     third = issue("2")
     split = query("receive", member=other["member"], method="cash", amount=150000,
         confirmed=True, reference="CASH1", allocations=[
@@ -105,6 +109,9 @@ try:
     assert ledger()["summary"] == {"collected":250000,"refunded":30000,"spent":80000}
     report_query = f"branch_report('{branch}',null,null)"
     report = run(report_query)
+    home = run(f"dashboard('owner','{branch}',null,null,null,null)")
+    assert home["days"] == report["days"]
+    assert [home["metrics"][k] for k in ("gross","refunds","net","expenses","dues","eligible")] == [250000,30000,220000,80000,50000,2]
     assert report["dues"] == 50000 and report["eligible"] == 2
     assert report["days"][-1] == dict(day=ledger()["today"], gross=250000, refunds=30000,
         net=220000, expenses=80000, sales=300000, visits=0, renewals=0)
@@ -112,6 +119,9 @@ try:
     rejected(report_query, "42501")
     role("manager")
     assert run(report_query) == report
+    manager = run(f"dashboard('manager','{branch}',null,null,null,null)")
+    assert manager["metrics"] == home["metrics"]
+    assert manager["days"] == home["days"]
     assert ledger()["summary"]["spent"] == 80000 and ledger()["expenses"] is None
     role("owner")
     # Kolkata midnight separates refunds from receipts. Keep the cash payment outside both days.
@@ -123,6 +133,10 @@ try:
         update expenses set incurred_on='2026-02-02' where tenant_id='{gym}';""")
     series=run(f"branch_report('{branch}','2026-02-01','2026-02-02')")["days"]
     assert [(d["gross"],d["net"],d["expenses"]) for d in series]==[(100000,100000,0),(0,-30000,80000)]
+    boundary = run(f"dashboard('owner','{branch}','2026-02-01','2026-02-02',null,null)")
+    assert boundary["days"] == series
+    assert {k: boundary["metrics"][k] for k in ("gross","refunds","net","expenses","dues")} == {
+        "gross": 100000, "refunds": 30000, "net": 70000, "expenses": 80000, "dues": 50000}
     print("Reports reconcile split payments, refunds, sales, adjustments, dues, roles and midnight")
     record = command("list", number="2")
     for period in record["periods"]:

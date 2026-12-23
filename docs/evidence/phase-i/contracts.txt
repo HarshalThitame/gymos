@@ -1,0 +1,6 @@
+methods 6 -> 6
+current ['GET /me/icon', 'GET /me/manifest.webmanifest', 'GET /me/sw.js', 'POST /api/access', 'POST /api/demos', 'POST /api/webhooks/razorpay/saas']
+added [] removed []
+actions 26 -> 29
+current ['accept', 'activate', 'attendance', 'brand', 'confirm', 'contracts', 'dashboard', 'deskAdmin', 'details', 'emailCenter', 'enquiry', 'enroll', 'finance', 'fitness', 'invite', 'leads', 'login', 'logout', 'members', 'operations', 'portal', 'preferences', 'reports', 'resend', 'session', 'signup', 'subscription', 'verify', 'website']
+added ['dashboard', 'emailCenter', 'fitness'] removed []

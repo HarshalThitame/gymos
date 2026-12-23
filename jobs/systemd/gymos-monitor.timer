@@ -1,0 +1,11 @@
+[Unit]
+Description=GYMOS monitor schedule
+
+[Timer]
+Unit=gymos@monitor.service
+OnCalendar=*-*-* *:02/5:00
+Persistent=true
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

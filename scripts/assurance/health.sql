@@ -32,4 +32,10 @@ select count(*) as payment_allocation_mismatches from (
  on a.tenant_id=p.tenant_id and a.payment=p.id
  group by p.id,p.amount having p.amount<>coalesce(sum(a.amount),0)
 ) mismatches;
+select status,day_used,daily_cap,month_used,monthly_cap,expires_at from mail_capacity;
+select state,delivery,count(*) as jobs, count(*) filter(where state='queued' and run_at<=now()) as due
+ from email_outbox group by state,delivery;
+select task,completed,issues from automation_status order by task;
+select disposition,count(*) from billing_outbox group by disposition;
+select count(*) as pending_alerts from automation_incidents where acknowledged is null or (closed is not null and recovered is null);
 rollback;

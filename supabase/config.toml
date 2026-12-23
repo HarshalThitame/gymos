@@ -416,3 +416,19 @@ enabled = true
 [auth.email.template.confirmation]
 subject = "Your GYMOS verification code"
 content_path = "./supabase/templates/confirmation.html"
+
+# Public provider ingress. The handler authenticates the signed body before parsing.
+[functions.resend-events]
+verify_jwt = false
+
+# Private machine request authenticated with the dedicated Vault scheduler secret.
+[functions.mail-scheduler]
+verify_jwt = false
+
+# Staging only. Separate signed one-time scheduler request.
+[functions.ops-monitor]
+verify_jwt = false
+
+# Private signed wake only. Test provider access is GET-only.
+[functions.verify-billing]
+verify_jwt = false

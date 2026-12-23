@@ -9,7 +9,7 @@ patterns = {
     "database password": rb"postgres(?:ql)?://[^/\s:]+:[^/@\s]{12,}@",
     "service key": rb"\b(?:sb_secret_|ghp_|github_pat_|sk_live_|rzp_live_|AKIA)[A-Za-z0-9_-]{16,}",
     "JWT": rb"eyJ[\w-]{16,}\.eyJ[\w-]{16,}\.[\w-]{20,}",
-    "server credential": rb"(?im)^(?:RAZORPAY_(?:KEY_SECRET|WEBHOOK_SECRET|PREVIOUS_SECRET)|RESEND_API_KEY|SUPABASE_SERVICE_ROLE_KEY)=[\w-]{16,}",
+    "server credential": rb"(?im)^(?:RAZORPAY_(?:KEY_SECRET|WEBHOOK_SECRET|PREVIOUS_SECRET)|RESEND_API_KEY|GYMOS_SCHEDULER_SECRET|GYMOS_RESEND_WEBHOOK_SECRET|GYMOS_STAGING_RESEND_KEY|SUPABASE_SERVICE_ROLE_KEY)=[\w-]{16,}",
 }
 files = {Path(p) for p in subprocess.check_output(
     ["git", "ls-files", "-co", "--exclude-standard", "-z"]

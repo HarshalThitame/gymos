@@ -21,6 +21,25 @@ insert into billing_intents(tenant_id,owner_id,plan_id,cycle,amount,state,accoun
  from saas_subscriptions s join tenants a on a.id=s.tenant_id where a.slug in ('ops-a','ops-b');
 insert into members(tenant_id,branch_id,member_no,name,normalized_phone)
  select a.id,b.id,'P14','Private member','+919000000022' from tenants a join branches b on b.tenant_id=a.id where a.slug='ops-a';
+update billing_intents set provider_ref='sub_Dashboard' where tenant_id=(select id from tenants where slug='ops-a');
+insert into webhook_events(account,event_id,digest,data)
+ select 'fixture','dash'||n,'test','{"kind":"payment.failed","invoice":"inv_1","ref":"sub_Dashboard"}'::jsonb
+ from generate_series(1,2) n;
+-- Capture independent source counts before dropping privileges. The owner opens one ticket below.
+do $$
+declare d date:=(now() at time zone 'Asia/Kolkata')::date;
+begin
+ perform set_config('test.platform_expected',jsonb_build_object(
+  'gyms',(select count(*) from tenants),
+  'suspended',(select count(*) from tenants where not active),
+  'trials',(select count(*) from saas_subscriptions where status='trialing' and trial_end>now()),
+  'pastDue',(select count(*) from saas_subscriptions where status='past_due'),
+  'recurring',2,'mrr',91558,
+  'openTickets',(select count(*)+1 from support_tickets where not closed),
+  'conversions',(select count(*) from sales_leads where (converted_at at time zone 'Asia/Kolkata')::date between d-6 and d),
+  'registrations',(select count(*) from tenants where (created_at at time zone 'Asia/Kolkata')::date between d-6 and d)
+ )::text,true);
+end $$;
 set local role gymos_runtime;
 set local gymos.actor='11111111-1111-4111-8111-111111111111';
 set local gymos.host='ops-a.localhost';
@@ -34,7 +53,13 @@ begin
  x:=operations('{"op":"open","tab":"support","subject":"Question","body":"Private issue"}');
  k:=(x#>>'{rows,0,id}')::uuid;
  assert k is not null;
+ assert email_center('owner','reply',true)->>'reply'='owner14@example.invalid';
+ assert email_center('owner','consent',true)->>'enabled'='true';
+ assert jsonb_path_exists(email_center('owner','read',null),'$.history[*] ? (@.kind == "ticket_opened")');
  perform set_config('gymos.host','ops-b.localhost',true);
+ assert email_center('owner','read',null)->>'reply' is null;
+ assert email_center('owner','read',null)->>'enabled'='false';
+ assert email_center('owner','read',null)->'history'='[]'::jsonb;
  assert operations('{"op":"list","tab":"support"}')->'rows'='[]';
  change:=jsonb_build_object('op','reply','tab','support','id',k,'revision',1,'body','Answered');
  begin perform operations(change); assert false; exception when sqlstate 'P0409' then null; end;
@@ -44,10 +69,14 @@ begin
  perform set_config('gymos.aal','aal1',true);
  begin perform operations(dashboard); assert false; exception when insufficient_privilege then null; end;
  perform set_config('gymos.aal','aal2',true);
+ assert email_center('platform','read',null)->'history'='[]'::jsonb;
  assert not exists(select from members);
  begin perform 1 from support_messages; assert false; exception when insufficient_privilege then null; end;
  x:=operations(dashboard);
  assert x#>>'{summary,mrr}'='91558',x;
+ assert (gymos.dashboard('platform',null,null,null,null,null)->'metrics') - 'observedFailedInvoices'
+   =current_setting('test.platform_expected')::jsonb;
+ assert gymos.dashboard('platform',null,null,null,null,null)#>>'{metrics,observedFailedInvoices}'='1';
  assert x::text not like '%Private issue%' and x::text not like '%Private member%';
  perform operations(change);
  perform operations(jsonb_build_object('op','close','tab','support','id',k,'revision',2));
@@ -67,6 +96,12 @@ begin
  assert x#>>'{rows,0,history,0,outcome}'='Call';
 end $$;
 reset role;
+do $$ begin
+ assert (select count(distinct a.action) from platform_audit a join support_tickets t on t.id=a.target
+  join tenants g on g.id=t.tenant_id where g.slug='ops-a' and a.actor='22222222-2222-4222-8222-222222222222'
+  and a.action in ('support.reply','support.close'))=2;
+ assert not exists(select from support_messages where body='Answered' and not staff);
+end $$;
 update billing_intents set cancel_reason='Owner request' where tenant_id=(select id from tenants where slug='ops-a');
 update saas_subscriptions set status='past_due' where tenant_id=(select id from tenants where slug='ops-b');
 set local role gymos_runtime;

@@ -1,4 +1,6 @@
 import "server-only";
+import { runtimePool } from "./access";
+import { marketingPlans, plans, type MarketingPlan } from "@/features/marketing/model";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { canonicalHost } from "@/lib/host";
@@ -25,5 +27,21 @@ export async function Marketing({ section = "home" }: { section?: Section }) {
     (process.env.APP_ENV === "staging" ? "https://" : "http://") +
     accountsHost() +
     (port ? ":" + port : "");
-  return <Site section={section} signup={origin + "/signup"} />;
+  let offers: MarketingPlan[] = [];
+  if (["home", "roi", "pricing"].includes(section)) {
+    try {
+      const sql = runtimePool();
+      if (!sql) throw Error("Catalog unavailable");
+      offers = await sql.begin(async (tx) => {
+        await tx`select set_config('gymos.host','@marketing',true)`;
+        const [row] = await tx`select gymos.public_catalog() offers`;
+        return marketingPlans(row?.offers);
+      });
+    } catch {
+      // Keep the offline demo usable without advertising stale prices on hosted pages.
+      if (!process.env.VERCEL_ENV && process.env.APP_ENV !== "staging" && process.env.APP_ENV !== "production")
+        offers = [...plans];
+    }
+  }
+  return <Site plans={offers} section={section} signup={origin + "/signup"} />;
 }

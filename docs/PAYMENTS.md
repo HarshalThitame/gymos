@@ -47,3 +47,22 @@ Razorpay [subscription payloads](https://razorpay.com/docs/webhooks/subscription
 ## Internal tax breakdown · disabled by default
 
 For approved tax-inclusive test profiles only, gross paise stay fixed. Round gross × basis points / (10000 + basis points) once to the nearest paise with positive half ties rounded up. Freeze this at membership creation. Prior memberships retain their terms. This provisional model does not issue statutory GST documents or implement credit notes, tax components or tax-exclusive pricing. Obtain the applicable pricing, rounding and invoice rules before enabling anything. The synthetic test percentage has no commercial meaning.
+
+## 22 December 2026 · Phase E catalog and conversion
+
+Existing agreements keep their terms. A successor can configure past-due grace. Change requests use cancellation at cycle end and a new owner-confirmed checkout. No new mandate is created by a plan change alone. [Contracts and evidence](PHASE_E_VERIFICATION.md).
+
+### Advance payment boundary · 02800
+
+An early capture may extend a running agreement only from its existing paid boundary, with the preceding invoice and unreversed payment on the same intent. Future first periods and gaps remain ineligible. Reconcile paid invoices oldest first across pages. See [hosted verification](PHASE_E_VERIFICATION.md).
+
+The Test inventory check now requires two adjacent paid periods with matching end and start timestamps on one subscription and paid_count of at least two. Cycle-limit failures count historical attempts, including those on agreements that later recover. A passing inventory check still requires independent hosted reconciliation.
+
+### Isolated Live pilot
+Only pilot/razorpay deploys to gymos-live-pilot.vercel.app/api/razorpay. Sensitive PILOT_CONFIG binds the merchant, plan, subscription and webhook secret. Private Blob receipts are keyed by event ID and raw digest. Ignore receipts/pilot-check in reconciliation. This endpoint grants no access and never posts to the Test ledger. Verify both real captures and period continuity separately. Disable the pilot webhook after completion and rotate the exposed API credential with the shared merchant operator.
+
+### Staging verification
+[Recurring Test checks](PHASE_F_VERIFICATION.md) compare existing records with GET-only provider evidence. The automated settlement comparison is scoped to known staging gross payments. Missing captures in a settlement report remain open for review. Full reconciliation including reversals, fees, taxes and net bank credit remains a separate release check. This worker cannot authorize renewal or alter the isolated Live pilot.
+
+### Isolated Live pilot receipt check
+Run `node scripts/staging/check-pilot.mjs` with the existing Vercel login and the linked pilot project. It reads private receipts saved by the signature-verifying handler, skips synthetic probes and requires distinct ₹1 captured payment and invoice references, paid counts 1 and 2, the known first interval and an adjacent seven-day second interval. Duplicate event copies cannot establish renewal. Exit 2 indicates pending evidence or a recorded adverse event. Exit 1 indicates incomplete access or inconsistent data. This does not query the Live merchant API, revalidate the original raw signature or confirm bank settlement. Keep separate from staging and never retry a charge. Run `node scripts/assurance/check-pilot.mjs` for offline checks.

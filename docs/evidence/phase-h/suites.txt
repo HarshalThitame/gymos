@@ -1,0 +1,91 @@
+GYMOS Phase H / 22 Dec 2026 / local Linux / Node 24.20.0 / pnpm 10.34.10 / PostgreSQL 17.6
+staging-app / 78111f4957dbf422989446b9aca17cc39137fc62 + working tree
+Manifest SHA-256 10002af8ec17888e488b10eaeb64bcde491703b1cdc9e74d8121f1e628552621
+
+pnpm lint / typecheck / build / credential scans / public demo route isolation passed
+
+test
+Test Files  22 passed (22)
+Tests  243 passed (243)
+
+test:e2e
+28 passed (24.8s)
+
+restore
+Recovered database: tests/db/automation.sql
+Recovered database: tests/db/branch_matrix.sql
+Recovered database: tests/db/commercial.sql
+Recovered database: tests/db/desk.sql
+Recovered database: tests/db/grants.sql
+Recovered database: tests/db/identity.sql
+Recovered database: tests/db/marketing.sql
+Recovered database: tests/db/operations.sql
+Recovered database: tests/db/preview_hosts.sql
+Recovered database: tests/db/revocation.sql
+Recovered database: tests/db/session_guards.sql
+Restore and verification elapsed seconds: 6
+
+pilot
+Pilot simulation passed. Zero tenants retained.
+
+webhook
+Raw signature, duplicate delivery and digest conflict passed
+
+signup
+Email verification, MFA, saved draft and resume passed
+Trial retry, single provisioning, logo, workspace and gym login host passed
+
+memberlogin
+Member email verification without owner setup passed
+
+marketing
+Cold local mobile homepage subresource transfer bytes 394969
+Catalog, mobile demo, qualified lead, consent, duplicate and throttle passed
+
+auth-final
+Mobile login, HttpOnly cookie, resume and logout passed
+Owner MFA and verified host passed
+67 foreign branch HTTP denials passed
+Backup authenticator recovery passed
+Member UI CRUD, shared phone review, atomic import rejection and CSV/XLSX re-preview passed
+Membership request, cancellation, responsive layouts and axe passed
+Finance invoice, partial and final receipts, refund, adjustment, expense and axe passed
+Authenticated attendance, responsive axe, exit and QR display passed
+Report reconciliation, chart, date ranges, responsive table and axe passed
+Templates, draft privacy, media, responsive axe, enquiry and unpublish passed
+Lead capture, assignment, follow-up, history, responsive and axe passed
+Subscription annual prices, responsive and axe passed
+30 authenticated reads across three sessions, six workers, p95 356.1 ms
+Member pass, scoped worker, denied camera, camera QR, switch, offline and axe passed
+Two members, QR rotation, wrong branch, replay, expiry, manual race and revocation passed
+CSV and XLSX export at 1000 rows and refusal at 1001 passed
+All three staff registrations through invoice and manager hours passed
+Invitation binding, replay, escalation and live revocation passed
+Operations MFA, support round trip, widths and axe passed
+Authenticated trainer scope, published plans and private note isolation passed
+Platform MFA, support, revocation, entitlement and recovery controls passed
+
+lifecycle-final
+Delivered and renewed journey passed
+Cancelled and refunded journey passed
+
+mobile
+paint p75 224
+shift p75 0
+interaction p75 40
+
+Disposable database and provider filter scripts
+onboarding / Parallel slug collision, duplicate activation, MFA, scope, branch cap and expiry passed
+members / Quota race, archive, restore cap, atomic rejection, RLS, stale edit, transfer denial and expiry passed
+contracts / Contract scope, clock, evidence, race, shift, resume and cancellation passed
+attendance / Attendance RLS, plans, proof, pending, frozen, expired, override audit, replay and checkout passed
+finance / Finance replay, rollback, partial, split, refund race, credit, debt and reconciliation passed
+reports / Empty windows, scope, limits, eligibility, repeat visits, renewals, expiry and plans passed
+portal / Starter, wrong branch, replacement, stale record, profile link, archive, revocation and expiry passed
+website / Website isolation, grants, stale writes, enquiries, rollback and expiry passed
+fitness / Fitness invitations, scope, publication race, history, corrections and revocation passed
+engagement / Lead scope, transitions, consent, dedup, renewal, lease, retry, Mailpit and bounce passed
+billing / Billing isolation, recovery, replay, ordering, downgrade and reversal passed
+core / Hours, enquiry, booking, registration, receipts, visit, close, settlement and cancellation passed
+core_branches / Concurrent two-branch membership starts, scoped QR and manual admission passed
+renewal_evidence / Provider evidence filtering passed

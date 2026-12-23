@@ -1,0 +1,27 @@
+Mobile login, HttpOnly cookie, resume and logout passed
+Owner MFA and verified host passed
+owner 68 foreign branch HTTP denials passed
+Backup authenticator recovery passed
+Member UI CRUD, shared phone review, atomic import rejection and CSV/XLSX re-preview passed
+Membership request, cancellation, responsive layouts and axe passed
+Finance invoice, partial and final receipts, refund, adjustment, expense and axe passed
+Authenticated attendance, responsive axe, exit and QR display passed
+Report reconciliation, chart, date ranges, responsive table and axe passed
+API 422
+Templates, draft privacy, media, responsive axe, enquiry and unpublish passed
+Lead capture, assignment, follow-up, history, responsive and axe passed
+Subscription annual prices, responsive and axe passed
+member 64 foreign branch HTTP denials passed
+30 authenticated reads across three sessions, six workers, p95 320.4 ms
+Member and owner consent, cross-role and session checks passed
+Member pass, scoped worker, denied camera, camera QR, switch, offline and axe passed
+Two members, QR rotation, wrong branch, replay, expiry, manual race and revocation passed
+reception 64 foreign branch HTTP denials passed
+CSV and XLSX export at 1000 rows and refusal at 1001 passed
+manager 64 foreign branch HTTP denials passed
+All three staff registrations through invoice and manager hours passed
+Invitation binding, replay, escalation and live revocation passed
+Operations MFA, support round trip, widths and axe passed
+Authenticated trainer scope, published plans and private note isolation passed
+trainer 64 foreign branch HTTP denials passed
+Platform MFA, support, revocation, entitlement and recovery controls passed

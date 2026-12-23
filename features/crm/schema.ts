@@ -1,3 +1,4 @@
+import { recordSchema } from "../members/schema";
 import { z } from "zod";
 export const stages = [
   "new",
@@ -15,6 +16,22 @@ export const leadsAction = z.strictObject({
   action: z.literal("leads"),
   branch: z.uuid(),
   command: z.discriminatedUnion("op", [
+    z.strictObject({
+      op: z.literal("book"),
+      id: z.uuid(),
+      revision: z.int().positive(),
+      at: z.iso.datetime(),
+      assignee: z.uuid(),
+    }),
+    z.strictObject({
+      op: z.literal("convert"),
+      id: z.uuid(),
+      revision: z.int().positive(),
+      number: recordSchema.shape.member_no,
+      name: recordSchema.shape.name,
+      adult: z.literal(true),
+      reviewed: z.boolean(),
+    }),
     z.strictObject({ op: z.literal("list"), ...query }),
     z
       .strictObject({
@@ -45,6 +62,8 @@ export const preferencesAction = z.strictObject({
 });
 export type Stage = (typeof stages)[number];
 export type Lead = {
+  trialAt?: string | null;
+  member?: string | null;
   id: string;
   revision: number;
   stage: Stage;

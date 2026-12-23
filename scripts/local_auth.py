@@ -5,6 +5,9 @@ import secrets
 import subprocess
 
 
+DATABASE_CONTAINER = "supabase_db_gymos"
+
+
 def settings():
     source = subprocess.check_output(
         ["corepack", "pnpm", "exec", "supabase", "status", "-o", "env"],
@@ -15,7 +18,7 @@ def settings():
 
 def sql(command):
     return subprocess.check_output(
-        ["docker", "exec", "-i", "supabase_db_gymos", "psql", "-U", "postgres", "-XqAt", "-v", "ON_ERROR_STOP=1"],
+        ["docker", "exec", "-i", DATABASE_CONTAINER, "psql", "-U", "postgres", "-XqAt", "-v", "ON_ERROR_STOP=1"],
         input=command, text=True,
     ).strip()
 

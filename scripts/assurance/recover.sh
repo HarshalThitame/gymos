@@ -3,6 +3,8 @@ set -euo pipefail
 archive=/work/assurance.dump
 sql -c "update gymos.tenant_users set active=false where tenant_id=md5('gym2')::uuid"
 sql -c "update gymos.tenants set active=false where slug='gym3'"
+# Include unpublished edits, an older version and the current published assets.
+sql -f scripts/assurance/restore-media.sql
 pg_dump -Fc -f "$archive" postgres
 sha256sum "$archive" > backup.sha256
 sha256sum -c backup.sha256
@@ -10,8 +12,7 @@ sha256sum -c backup.sha256
 echo "update gymos.tenant_users set active=false where tenant_id=md5('gym4')::uuid;" > incident.sql
 sql -f incident.sql
 counts(){
- sql -c "select format('select %L, count(*) from gymos.%I;',tablename,tablename)
-   from pg_tables where schemaname='gymos' order by tablename" | sql
+ sql -f scripts/assurance/restore-digests.sql
 }
 counts > source.counts
 sql -c "select encode(logo_webp,'hex') from gymos.tenant_settings order by tenant_id" > source.logo
@@ -23,6 +24,7 @@ export PGDATABASE=recovered
 sql -f incident.sql
 counts > restore.counts
 cmp source.counts restore.counts
+echo "Matched row counts and content digests for $(wc -l < source.counts) tables"
 sql -c "select encode(logo_webp,'hex') from gymos.tenant_settings order by tenant_id" > restore.logo
 cmp source.logo restore.logo
 sql -f scripts/assurance/verify.sql

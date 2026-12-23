@@ -12,6 +12,9 @@ import time
 import uuid
 import requests
 from local_auth import settings, sql
+from fitness_http import verify_fitness
+from core_http import verify_registration, verify_exports
+from branch_access import verify_foreign_branch
 
 port = int(sys.argv[1]) if len(sys.argv)>1 else 3421
 cfg = settings()
@@ -22,17 +25,20 @@ host = "test-" + suffix + ".localhost"
 password = secrets.token_urlsafe(24)
 headers = {"apikey":cfg["SERVICE_ROLE_KEY"],"Authorization":"Bearer "+cfg["SERVICE_ROLE_KEY"]}
 ids = []
-emails = [role+"-"+suffix+"@example.org" for role in ["owner","guest","platform","scan1","scan2"]]
+emails = [role+"-"+suffix+"@example.org" for role in ["owner","guest","platform","scan1","scan2","trainer"]]
 tenant, branch = str(uuid.uuid4()),str(uuid.uuid4())
 url = cfg["API_URL"] + "/auth/v1/admin/users"
 
-def call(session,action,expected=200,domain=host,**kwargs):
+def call(session,action,expected=200,domain=host,*,extra_headers=None,**kwargs):
     authority = domain+":"+str(port)
     result = session.post("http://127.0.0.1:"+str(port)+"/api/access",
-        headers={"Host":authority,"Origin":"http://"+authority},
+        headers={"Host":authority,"Origin":"http://"+authority,**(extra_headers or {})},
         json={"action":action,**kwargs},timeout=12,allow_redirects=False)
     if result.status_code!=expected:
         raise RuntimeError(f"{action}: expected {expected}, received {result.status_code}")
+    if expected >= 400:
+        assert uuid.UUID(result.headers["X-Request-Id"]).version == 4
+        assert "no-store" in result.headers["Cache-Control"]
     return result.json()
 
 def login(client,index,domain=host):
@@ -46,12 +52,38 @@ def confirm(client,factor,domain=host):
     code=(struct.unpack(">I",digest[offset:offset+4])[0]&0x7fffffff)%1000000
     return call(client,"verify",factor=factor["factor"],code=f"{code:06d}",domain=domain)
 
+def verify_concurrent_dashboards(owner_session, member_sessions):
+    # Independent HTTP connections exercise the same runtime pool and three
+    # live session bindings. Never share a mutable requests.Session across threads.
+    identities = [("owner", owner_session), *(("member", client) for client in member_sessions)]
+    snapshots = []
+    for view, client in identities:
+        result = call(client, "dashboard", view=view, branch=branch)
+        snapshots.append((view, client.cookies.copy(), result))
+
+    def request(index):
+        view, cookies, expected = snapshots[index % len(snapshots)]
+        with requests.Session() as client:
+            client.cookies.update(cookies)
+            start = time.perf_counter()
+            current = call(client, "dashboard", view=view, branch=branch)
+            elapsed = time.perf_counter() - start
+        assert current["view"] == view and current["branch"] == branch
+        for field in ("metrics", "days", "rows", "next"):
+            assert current[field] == expected[field], (view, field)
+        return elapsed * 1000
+
+    with ThreadPoolExecutor(max_workers=6) as workers:
+        times = sorted(workers.map(request, range(30)))
+    print(f"30 authenticated reads across three sessions, six workers, p95 {times[28]:.1f} ms", flush=True)
+
+
 try:
     for email in emails:
         result=requests.post(url,headers=headers,json={"email":email,"password":password,"email_confirm":True},timeout=8)
         result.raise_for_status()
         ids.append(str(uuid.UUID(result.json()["id"])))
-    owner,guest,admin,member1,member2=ids
+    owner,guest,admin,member1,member2,_=ids
     sql(f"""begin; set local search_path=gymos,pg_catalog;
       insert into profiles(id) values ('{owner}'),('{admin}');
       insert into platform_admins(profile_id) values ('{admin}');
@@ -70,11 +102,19 @@ try:
     assert login(a,0)["state"]=="mfa"
     call(a,"invite",403,branch=branch,email=emails[1],role="reception")
     first=call(a,"enroll")
+    before_mfa = a.cookies.get("gymos")
     assert confirm(a,first)["grants"][0]["invite"]
+    call(requests.Session(),"session",403,extra_headers={"Cookie":"gymos="+before_mfa})
     print("Owner MFA and verified host passed",flush=True)
+    assert call(a,"dashboard",view="owner",branch=branch)["metrics"]["members"]==0
+    call(a,"dashboard",403,view="manager",branch=branch)
+    call(a,"dashboard",400,view="owner",branch=branch,tenant=tenant)
+    verify_foreign_branch(call, a, sql)
     backup=call(a,"enroll")
     assert confirm(a,backup)["state"]=="gym"
+    signed_out = a.cookies.get("gymos")
     call(a,"logout")
+    call(requests.Session(),"session",403,extra_headers={"Cookie":"gymos="+signed_out})
     call(a,"session",401)
     assert backup["factor"] in login(a,0)["factors"]
     # Authenticator codes must not be reused in the same window.
@@ -103,15 +143,33 @@ try:
     def gate(client,op,status=200,scope=branch,**fields):
         return call(client,"attendance",status,branch=scope,command=dict(op=op,**fields))
     one,two=scanners
+    home1=call(one,"dashboard",view="member",branch=branch)
+    home2=call(two,"dashboard",view="member",branch=branch)
+    assert sum(x["refunded"] for x in home1["rows"] if x["kind"]=="receipt")==10000
+    assert home2["rows"]==[] and home2["metrics"]["remainingDates"]>0
+    verify_foreign_branch(call, one, sql, "member")
     first_pass=call(one,"portal")
     second_pass=call(two,"portal")
     assert first_pass["number"]=="M-001" and len(first_pass["receipts"])==2
     assert sum(r["refunded"] for r in first_pass["receipts"])==10000
     assert second_pass["number"]=="M-002" and not second_pass["receipts"] and not second_pass["visits"]
+    verify_concurrent_dashboards(a, scanners)
     call(two,"portal",400,number="M-001")
     call(one,"leads",403,branch=branch,command={"op":"list"})
     call(a,"preferences",403)
     call(one,"preferences",403,enabled=True)
+    for client, audience in [(one,"member"), (a,"owner")]:
+        snapshot = call(client,"emailCenter",audience=audience,command={"op":"read"})
+        assert not snapshot["enabled"] and "capacity" not in snapshot
+        change = dict(audience=audience,command={"op":"consent","enabled":True})
+        call(client,"emailCenter",403,**change)
+        marker = {"X-Member-Session":snapshot["session"]}
+        assert call(client,"emailCenter",extra_headers=marker,**change)["enabled"]
+        change["command"]["enabled"]=False
+        assert not call(client,"emailCenter",extra_headers=marker,**change)["enabled"]
+    call(one,"emailCenter",403,audience="owner",command={"op":"read"})
+    call(a,"emailCenter",400,audience="owner",command={"op":"reply","enabled":True,"mailbox":"other@example.org"})
+    print("Member and owner consent, cross-role and session checks passed",flush=True)
     call(one,"reports",403,branch=branch)
     call(a,"reports",400,branch=branch,range={"from":"2026-02-30","to":"2026-03-01"})
     gate(one,"list",403)
@@ -156,23 +214,79 @@ try:
     call(a,"accept",403,token=invite["secret"])
     assert call(b,"accept",token=invite["secret"])["grants"][0]["role"]=="reception"
     call(b,"accept",403,token=invite["secret"])
+    lookup = dict(op="list",status="active",query="")
+    assert call(b,"members",branch=branch,command=lookup)["transfer"] is False
     call(b,"reports",403,branch=branch)
+    assert set(call(b,"dashboard",view="reception",branch=branch)["metrics"])=={"followupsDue"}
+    call(b,"deskAdmin",403,branch=branch,command={"op":"staff"})
+    call(b,"website",403,branch=branch,command={"op":"read"})
+    call(b,"subscription",403,branch=branch,command={"op":"export"})
+    call(b,"operations",403,command={"op":"list","tab":"support","page":0})
+    call(b,"contracts",403,branch=branch,command=dict(op="plan",code="TEST",revision=0,price=100,unit="days",duration=1))
+    key = str(uuid.uuid4())
+    call(b,"finance",403,branch=branch,extra_headers={"Idempotency-Key":key},command=dict(
+        op="refund",member=str(uuid.uuid4()),invoice=str(uuid.uuid4()),allocation=str(uuid.uuid4()),
+        revision=1,amount=1,reference="test",reason="Denied"))
+    assert sql(f"select count(*) from gymos.finance_commands where tenant_id='{tenant}' and request_key='{key}'")=="0"
     call(b,"members",403,branch=branch,command={"op":"export","format":"csv","status":"all","query":""})
     call(b,"invite",403,email=emails[0],role="manager",branch=branch)
+    verify_foreign_branch(call, b, sql, "reception")
+    register = verify_registration(call, a, b, branch)
+    verify_exports(a, sql, tenant, branch, host, port)
     sql(f"update gymos.tenant_users set active=false where profile_id='{guest}';")
     assert call(b,"session")["state"]=="unassigned"
+    call(b,"members",403,branch=branch,command=lookup)
+    call(b,"attendance",403,branch=branch,command={"op":"list"})
+    sql(f"""update gymos.tenant_users set active=true, role_id=(select id from gymos.roles where code='manager')
+         where tenant_id='{tenant}' and profile_id='{guest}';""")
+    manager = requests.Session()
+    login(manager, 1)
+    confirm(manager, call(manager, "enroll"))
+    register(manager, "C-MANAGER")
+    assert call(manager,"dashboard",view="manager",branch=branch)["metrics"]["members"]>0
+    verify_foreign_branch(call, manager, sql, "manager")
+    hours = call(manager, "deskAdmin", branch=branch, command=dict(op="hours"))
+    call(manager, "deskAdmin", branch=branch, command=dict(
+        op="saveHours", revision=hours["revision"], days=["06:00-20:00"]*7))
+    print("All three staff registrations through invoice and manager hours passed", flush=True)
     print("Invitation binding, replay, escalation and live revocation passed",flush=True)
     assert login(c,2,"admin.localhost")["state"]=="mfa"
     assert confirm(c,call(c,"enroll",domain="admin.localhost"),"admin.localhost")["state"]=="platform"
+    assert call(c,"dashboard",view="platform",domain="admin.localhost")["metrics"]["gyms"]>=1
     call(a,"operations",403,command={"op":"list","tab":"tenants","page":0})
+    overview=call(c,"emailCenter",domain="admin.localhost",audience="platform",command={"op":"read"})
+    assert not overview["history"] and "account" not in overview and "capacity" in overview
+    call(manager,"emailCenter",403,audience="owner",command={"op":"read"})
     subprocess.run(["node","scripts/check_operations.mjs"],input=json.dumps([port,host,a.cookies.get("gymos"),c.cookies.get("gymos")]),text=True,check=True)
     assert login(requests.Session(),2)["state"]=="mfa"
     assert sql(f"select count(*) from gymos.audit_logs where tenant_id='{tenant}' and action like 'invite.%';")=="6"
-    print("Platform MFA and audit passed")
+    trainer = requests.Session()
+    login(trainer, 5)
+    verify_fitness(call, a, trainer, emails[5], one, two, branch)
+    verify_foreign_branch(call, trainer, sql, "trainer")
+    call(c,"invite",403,domain="admin.localhost",branch=branch,email=emails[1],role="manager")
+    call(c,"members",403,domain="admin.localhost",branch=branch,command=lookup)
+    call(a,"session",403,domain="admin.localhost",extra_headers={"Cookie":"gymos="+a.cookies.get("gymos")})
+    sql(f"update gymos.saas_subscriptions set status='expired' where tenant_id='{tenant}'")
+    for action,cmd in [("members",lookup),("finance",{"op":"list"}),("contracts",{"op":"list"}),
+                       ("attendance",{"op":"list"}),("leads",{"op":"list"}),("website",{"op":"read"})]:
+        call(a,action,403,branch=branch,command=cmd)
+    call(one,"portal",403)
+    call(a,"reports",403,branch=branch)
+    call(a,"dashboard",403,view="owner",branch=branch)
+    assert call(a,"subscription",branch=branch,command={"op":"read"})["cap"]==0
+    print("Platform MFA, support, revocation, entitlement and recovery controls passed")
 finally:
     # Only UUIDs created for this run, never truncate shared tables.
     for uid in ids:
         sql(f"""begin; set local search_path=gymos,pg_catalog;
+         delete from email_attempts where job in (select id from email_outbox where tenant_id='{tenant}');
+         delete from email_outbox where tenant_id='{tenant}';
+         delete from email_schedule_consents where tenant_id='{tenant}';
+         delete from email_reply_addresses where tenant_id='{tenant}';
+         delete from trainer_notes where tenant_id='{tenant}';
+         delete from fitness_plans where tenant_id='{tenant}';
+         delete from trainer_assignments where tenant_id='{tenant}';
          delete from attendance_logs where tenant_id='{tenant}';
          delete from checkin_tokens where tenant_id='{tenant}';
          delete from attendance_devices where tenant_id='{tenant}';

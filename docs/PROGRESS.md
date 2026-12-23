@@ -188,3 +188,158 @@ Project rvgwcajtzkzjhgdzggum, main. The 01600 through 02000 rehearsal passed its
 ## 21 December · V1 verification follow-up
 
 Migration 02100 applied locally and on hosted Supabase. Restricted pooler checks passed. The previous local sandbox blocker is resolved. [Test evidence and remaining external dependencies](evidence/v1-followup/report.md) include 187 unit tests, 28 browser cases, ten feature suites, Auth, 48 viewport checks, isolated pilot and recovery. No app or worker release. Keep Phase 13 and the Phase 16 field hold open.
+
+## 22 December 2026 · Phase B local review
+
+[Phase B verification](PHASE_B_VERIFICATION.md) records migration 02200, session and invitation controls, mixed-role MFA, authorization before checkout availability, diagnostics, branch and support regression coverage. Local Auth and Mailpit harnesses passed. 189 unit and 28 browser tests passed, plus the signed-in journeys, 46 cross-gym denials and nine restored SQL suites. Hosted status unchanged by this work. Stop before C.
+
+## 22 December 2026 · Phase C local review
+
+[Phase C verification](PHASE_C_VERIFICATION.md) covers branch hours, trial booking, linked registration, ledger aging, expense settlement and branch close through 02400 on isolated databases. Local checks passed. Business defaults await review. Stop before D. No final UI, push or deployment.
+
+## 22 December 2026 · Hosted migration follow-up
+
+Applied 02200–02400 in one authorized Supabase MCP batch on rvgwcajtzkzjhgdzggum. Grants assertions passed. Aligned generated periods version 20261221212424 to 20261221002400. All 24 version/name pairs match the checkout. All 61 gymos tables retain RLS. Counts unchanged for tenants (2), members (1), invoices (0) and payments (0). Existing session bindings may require sign-in again. No app deployment or Git push. Phase D remains gated.
+
+## 22 December 2026 · Phase D
+
+Phase D backend complete locally through 02500. Hosted remains at 02400. Reviewed 35–39. All nine SQL suites, trainer and core regressions, Auth, 220 unit tests, 28 browser tests, lint, typecheck and build passed. Phase E awaits explicit approval. [Rules and evidence](PHASE_D_VERIFICATION.md).
+
+## 22 December 2026 · D hosted and E started
+
+Verified 02500 on hosted Supabase with 25 matching migration names and versions, 67 RLS tables and unchanged gym counts. [Phase E initial evidence](PHASE_E_VERIFICATION.md) covers local 02600, onboarding, website and subscription tests, and read-only provider reconciliation. A second provider-paid period is still missing. No push or deployment.
+
+## 22 December 2026 · Hosted 02600
+
+All 26 migrations match hosted Supabase. [Verification](PHASE_E_VERIFICATION.md) includes grants and RLS checks. Phase E remains in progress.
+
+## 22 December 2026 · Phase E catalog and conversion
+
+Phase E local backend implemented through 02700. Hosted stays at 02600. Catalog, plan changes, grace and attribution passed local checks. Ten SQL suites, five Python regressions, authenticated commercial flow, synthetic webhook, 231 unit tests, 28 browser tests, lint, typecheck and build passed. Test provider renewal evidence remains open. No Phase F. [Contracts and evidence](PHASE_E_VERIFICATION.md).
+
+## 22 December 2026 · Phase E hosted follow-up
+
+Hosted 02800 verified, 28 of 28 migration pairs match. Catalog and conversion plus contiguous renewal checks applied. Local worker ordering fix tested. [Evidence and hold](PHASE_E_VERIFICATION.md) records the two test mandate failures. Genuine second-payment proof and staging reconciliation remain outstanding. No Phase F or app deployment.
+
+## Phase F · 22 December 2026
+
+[Automation evidence and remaining operational checks](PHASE_F_VERIFICATION.md). Hosted migration 20261222040351 verified. Local worker, monitoring, replay and restore checks passed. External delivery, schedule, settlement and Phase E second payment evidence remain open. Hold G.
+
+## Phase G · 22 December 2026
+
+[Dashboard contracts and verification](PHASE_G_VERIFICATION.md) implemented locally. Local and staging migrations aligned through 20261222045503. Six private views passed authenticated local checks alongside public site and onboarding regression tests. Keep E renewal and F external evidence open. Hold H.
+
+## Phase H · 22 December 2026
+
+[Local verification and evidence](PHASE_H_VERIFICATION.md) completed on the working tree through 20261222045503. Both linked journeys, 243 unit tests, 28 browser cases, the authenticated regression, 11 restored SQL suites and the 900-second database workload passed. The report records the pgbench summary discrepancy and open provider and hosted evidence. Hold Phase I.
+
+## Phase I · 22 December 2026
+
+[Release review](PHASE_I_VERIFICATION.md) and [16 controls](BACKEND_RELEASE_CHECKLIST.md) reviewed against the Phase H manifest. Four verified within scope, ten partial, two blocked. Hold release and final UI approval pending external evidence and recorded decisions.
+
+### Razorpay follow-up 2026-12-22
+GET-only Test inventory showed four pending subscriptions, one cancelled, three eligible periods, zero contiguous pairs and three failed attempts with card_mandate_current_cycle_allowed_debit_exceeds. Provider charge_at values fall on 22 January 2027 IST (three) and 23 January IST (one). These timestamps do not guarantee collection. Python evidence regression and 17 billing tests passed. No retries or hosted changes.
+
+### 2026-12-22 isolated Live pilot
+Approved standalone gymos-live-pilot deployment on Vercel. Live plan [provider-id-redacted] and subscription [provider-id-redacted] created for INR 1 weekly, two cycles, no notification. Checkout expires 23 Dec 2026 13:03 IST if unused. Provider reported created and zero payments. Webhook UF0o5JOLxWMknF active with seven subscription events. Initial deployment had an unsupported Blob import, fixed on redeploy. One transient 500 during probes, then invalid signature 401, unrelated signed payload 204, signed pilot probe and replay 204. No genuine charge event yet. Main app unchanged.
+
+### 2026-12-22 first Live payment verified
+Provider confirmed active card subscription, one of two payments, INR 1 captured without refund and linked paid invoice. Private receipts confirmed authenticated, activated and charged for the matching period. Next charge scheduled 29 December 2026 00:00 IST. Renewal and main ledger reconciliation remain open.
+
+### Staging email sender
+Local renewal payload uses GYMOS display name. Engagement and worker guards passed 25 tests. External delivery, Mailpit rerun and scheduled execution remain open.
+
+### 2026-12-22 controlled mail test
+One labeled reminder sent via deliver to the approved inbox. Resend accepted (HTTP 200). Status GET returned 401 restricted_api_key. Do not resend. Recipient screenshot confirms Gmail Inbox delivery at 14:46 IST from GYMOS with TLS. Address status polling before scheduling. No queue or timer exercised.
+
+### Automatic email E1 · local foundation
+Added isolated staging configuration and [recipient rules](EMAIL_FOUNDATION.md). 259 unit tests passed including 16 new cases. Typecheck, changed-file lint and production build passed. Full lint reported five pre-existing errors in pilot/razorpay/api/razorpay.js. No hosted changes, sends, browser or database runs. Provider rotation and scope confirmation require account administration. Scheduler remains disabled. Hold E2.
+
+### E2 · operational email outbox
+Local migration 20261222050000 tested on disposable PostgreSQL 17 with 31 migrations and 71 RLS tables. Restore and 12 SQL suites passed including all eight triggers. 16 clients executed 192 transactions with zero failures, 160 distinct leases for 160 jobs. 271 unit tests, typecheck, targeted worker/test lint, build and static scan passed. SQL and transport tested separately. No browser or live delivery run. Full lint retains the prior unrelated pilot finding. No hosted changes. Key rotation remains open.
+
+### E3 · local template verification
+32 migrations and 72 RLS tables in disposable PostgreSQL. Restore and all 12 SQL suites passed. 286 unit tests passed. Typecheck, changed-file lint, Next build and asset scan passed. Chromium checked 10 variants at 320, 390 and 900 pixels in light and dark modes. No external email, hosted migration or deployment. No live inbox or Mailpit verification of E3. Existing unrelated pilot lint issues excluded.
+
+### E4 · local signed receipt verification
+33 migrations and 73 RLS tables verified on disposable PostgreSQL. 12 SQL suites passed after restore, plus both lifecycle journeys. 301 unit tests passed including 15 signature, routing and failure tests. Deno check and signed synthetic request with stub storage passed (204). Changed-file lint, typecheck, build and static scan passed. Full lint has a prior unrelated pilot finding. No Mailpit rerun, hosted migration, endpoint registration, external send or provider callback. Keep scheduler disabled.
+
+### 2026-12-23 · E5 local verification
+34 migrations and 75 RLS tables in isolated PostgreSQL. Backup/restore and all 13 SQL suites passed. An earlier slow candidate scan was stopped and replaced with consent-first selection. Both lifecycle journeys passed. 313 unit tests, targeted lint, typecheck, Deno check and authentication/template smoke, 72 Chromium layout checks, production build and static scan passed. Prior unrelated pilot lint findings remain outside the targeted run.
+
+The network-isolated cron harness used real pg_cron and pg_net with a dummy Vault value. Verified five-minute registration, transactional rollback, coalescing, removal and one accelerated one-second SQL tick. Dispatch used injected transport separately. No live Resend request, hosted changes or end-to-end scheduled inbox proof. Hold E6.
+
+### E6 · Email preferences and dashboards · 23 December 2026
+Member renewal and dues choices, owner trial consent, verified Reply-To selection and scoped delivery history added. Platform Email shows aggregate queue, usage, failures and scheduler state. Migration 35 tested in disposable PostgreSQL. Existing 75 RLS tables verified. Restore and 14 database suites passed, including dual-tenant owner separation, branch revocation, suppression, queued cancellation and mailbox changes.
+
+315 unit tests, typecheck, changed-file lint, production build, asset scan and 72 email layout checks passed. Chromium with mocked API responses passed 18 overflow and automated accessibility checks across member, owner and platform at 320, 390 and 1024 pixels in light and dark themes. Full lint still reports five existing errors in pilot/razorpay/api/razorpay.js. No hosted verification or end-to-end live Auth delivery test in E6.
+
+Hosted migration 30 remains the last reported checkpoint. Migrations 31–35 are local only. Key rotation, hosted webhook and scheduler activation are pending. No billing action. Phase I remains NO-GO. E7 has not started.
+
+### E7 and E8 · 23 December 2026
+Staging and local Supabase migrated from 30 to 37. All file versions and names aligned with staging, including Supabase-assigned timestamps for the seven new migrations. Staging has 77 of 77 tables protected by RLS. Verified restricted runtime and worker access. Both Edge Functions deployed to staging v1, missing configuration returns 503. No hosted email claims, scheduler completion or provider receipts observed. Staging caps remain zero. No cron activation, paid service, billing action, app deployment or push.
+
+Full lint, typecheck, 315 unit tests, production build, static scan, 28 Playwright tests, 72 email layouts and 18 mocked responsive accessibility cases passed. The pilot webhook lint fix declares existing globals and drops an unused catch binding. No payment behavior changed. Local Auth passed member and owner opt-in and withdrawal, session binding, manager denial, platform aggregation, MFA and 67 foreign branch denials. Local Mailpit renewal, retry and bounce passed. Disposable restore passed 15 SQL suites. Pilot simulation, both lifecycle journeys, accelerated isolated Cron and 60-second workload passed. The load run covered 2,426 reads and 645 visits with no failed transactions. A separate 16-client run made 192 claims against a limit of 160. Exactly 160 reservations committed and 32 jobs remained queued. Final migration coverage includes repeatable-read denial.
+
+E8 release assessment remains NO-GO. See EMAIL_FOUNDATION.md for remaining gates. Supabase CLI lacks a login for managing hosted secrets. External key rotation, verified free capacity, signed webhook delivery, live scheduling, alert receipt and recovery are unconfirmed. Staging advisors flagged leaked password protection disabled and a duplicate invoice index. No unrelated schema or Auth policy changes were made.
+
+### E8 staging credential follow-up · 23 December
+Supabase CLI login verified. Set eight staging Edge secrets and verified their digests. Verified the scheduler token matches the Vault entry without logging it. Tested TLS and distinct role privileges against the staging transaction pooler from Node. The public Supabase Root 2021 CA is included in the shared mail TLS module. Both functions now report ACTIVE version 3. Unsigned requests returned 503 with private Resend configuration absent. Full lint, typecheck, 315 tests and static scan passed. No email sent. No scheduled jobs enabled. Both activation flags remain off. Outstanding items are key rotation, webhook secret, allowlist, reviewed shared capacity and hosted delivery and recovery evidence.
+
+### E8 · One-time staging delivery · 23 December 2026
+One authorized Gmail test used an isolated staging support event and a temporary authenticated sender with a fixed recipient hash, job and tenant check. The mail role claimed and prepared one job. Resend accepted the test message over HTTP 200. The deployed resend-events function recorded an applied delivered event for that provider ID at 03:28:28 IST. One attempt and one reservation. No inbox placement or scheduled execution inferred. The dedicated tenant is inactive, the temporary sender was removed and the budget is paused. Scheduled delivery, recovery and external alerts remain open.
+
+### E8 · Inbox confirmation and scheduler verification
+User confirmed Gmail receipt. Migration 38 applied locally and on staging. The linked staging database reported 38 migrations and the new function before a redundant local Docker image pull was stopped. Installed pg_cron and pg_net. Applied single-use scheduler authentication before any staging wake-up. Verified one manual wake-up and two accelerated Cron requests with HTTP 204 responses and an updated worker heartbeat. Temporary jobs removed. Only the five-minute staging mail schedule remains. The reviewed budget stays paused at zero, with the original single reservation, job and receipt unchanged. No second email sent. A scheduled send requires separate recipient authorization and reviewed capacity.
+
+316 unit tests, 15 restored database suites, local Cron simulation, lint, typecheck, production build and static scan passed. Release remains NO-GO pending an actual scheduled delivery, recovery and external incident evidence.
+
+### E8 · Regular scheduled delivery · 23 December 2026
+A single isolated staging support event was queued at 08:22:15 IST. The immediate wake-up completed at 08:22:16 while paused, leaving it queued at attempt zero. A four-minute review window allowed exactly one additional reservation. Normal five-minute Cron ran at 08:25:00, the worker completed at 08:25:03 and the matching signed delivered receipt was applied at 08:25:06. One attempt. The database was paused again and the test tenant deactivated. A follow-up authenticated wake-up returned 204 with zero queued jobs and one attempt on this job. No duplicate observed. This proves catch-up after a paused wake-up. It does not simulate a provider outage or an actual Cron failure. The recipient confirmed the earlier manual test only.
+
+316 unit tests, 15 restored database suites, accelerated Cron, lint, typecheck, build, static scan and 28 browser tests passed. The new CI loopback HTTPS test verified alert rejection, retry and recovery. No external operator destination was configured. No payment or production actions. Release remains NO-GO.
+
+### 23 December 2026 · E8 audit at 08:51 IST
+Read-only [staging checks](EMAIL_FOUNDATION.md) confirm mail activity and missing monitor, billing and settlement heartbeats. [Phase I](BACKEND_RELEASE_CHECKLIST.md) remains NO-GO. Local lint, typecheck, build, static scan, 316 unit tests, 15 restored DB suites, accelerated Cron and concurrency checks passed (160 unique claims, 32 deferred). Loopback HTTPS now rejects the first recovery attempt as well as the first open attempt and checks stable keys on both retries. The earlier 28 browser results were not rerun. No hosted changes, charge retry or external message.
+
+### 23 December · Telegram monitor
+Added private Marathi open and recovery messages, a local pairing helper and CI pairing checks. 320 unit tests, typecheck, lint, production build, static scan, HTTPS loopback retry and offline pairing checks passed. Invalid token input failed without creating a credentials file. Telegram responses were simulated. No live pairing, monitor activation or external delivery. E8 remains partial and Phase I remains NO-GO.
+
+### Telegram follow-up · 23 December 2026
+Private challenge matched. In a disposable PostgreSQL cluster with all migrations, missing heartbeats opened incident 1. Telegram accepted the labelled test open at 09:48:30 IST and recovery at 09:48:33 IST for the paired private chat. Each monitor acknowledgement cleared the pending notice. Final check found one closed, acknowledged and recovered incident. Fixture heartbeats were confined to the disposable cluster. Credentials saved locally in the ignored mode 0600 pairing file. No hosted incident changes. Human receipt and unattended staging operation remain unconfirmed.
+
+### Operator confirmation · 23 December 2026, 09:50 IST
+The operator confirmed receipt of both Telegram test messages. This closes the external delivery and recovery receipt check for the isolated incident. The read-only staging recheck found no active monitor Cron entry and no monitor heartbeat. Local systemd monitor timer inactive. Mail Cron had 12 successful runs in the preceding hour. Sending remained paused. Nine overdue billing items, one webhook under review and missing billing and settlement heartbeats remain. A single global incident can stay open across subsequent mail failures while these issues persist. No hosted changes or charge retries.
+
+### Automatic monitoring deployed · 23 December 2026, 09:57 IST
+Staging ops-monitor v1 ACTIVE. Unsigned POST returned 401. Signed request 81 returned 204. Monitor heartbeat at 09:54:44 and Telegram acknowledgement at 09:54:45 for one real global incident. The ordinary five-minute Cron job first ran at 09:57:00 and the worker recorded completion at 09:57:01. Same acknowledgement, zero pending alerts and no outstanding tickets. No mail incident. Mail heartbeat at 09:55:03. Budget paused. Twelve findings comprise nine overdue billing outbox items, one webhook under review and missing billing and settlement heartbeats. No charge or queue replay. Hosted global recovery awaits real resolution. Human receipt confirmed earlier for isolated alerts only.
+
+322 unit tests, 15 restored database suites, independent mail recovery and retry, accelerated Cron, loopback HTTPS, offline pairing, typecheck, lint, build and static scan passed. Browser tests were not rerun. Only the staging monitoring infrastructure was deployed. No push, production deployment or paid service. [Review and stop procedures](PHASE_F_VERIFICATION.md).
+
+### 23 December · Operator notification language
+Chat with the owner in Marathi. Keep application copy, email and Telegram alerts in English. Updated both Telegram transitions and channel labels on staging. 322 tests, typecheck and lint passed. No new test message or budget change.
+
+### 23 December · Staging email allocation
+Owner approved limits of 90 attempts per rolling 24 hours and 2,700 per rolling 744 hours. Saved both on staging. Two reservations in each window, two delivered records and no queued work. Sender and single recipient secret digests matched the approved sender and delivered inbox. Review timestamps remain null pending provider-wide usage evidence. Verified paused status and mail_slot() false. No email sent during the change.
+
+### Staging activation · 23 December 2026, 10:31 IST
+Enabled the approved 90 and 2,700 rolling attempt limits until 24 December 2026 at 10:31:20 IST. The owner estimated about 2,990 monthly sends remaining. Provider balances were not independently verified. The single approved recipient and sender digests matched. No queued or in-flight work, two prior deliveries, healthy mail heartbeat. Verified ready and mail_slot() true with unchanged reservation counts. No automatic extension. Production remains NO-GO.
+
+### 23 December 2026 · 10:37 IST billing checkpoint
+[Staging billing investigation](PHASE_F_VERIFICATION.md) matched nine outbox entries and verified two Test captures. Scheduled issues fell from 12 to 2 at this snapshot. The one-time billing heartbeat expires after 15 minutes. Unmapped cancellation remains quarantined and the provider report lacked both captures. No charge, webhook replay, settlement acknowledgement or global recovery. Monitoring is active. Recurring provider reconciliation remains outstanding. Added a read-only monthly report checker, CI fixtures and expanded diagnostic SQL. Local billing, renewal evidence, settlement fixtures, lint and diff checks passed. No UI changes.
+
+### 23 December 2026 · 10:55 IST Test verifier
+Deployed verify-billing v2 on staging only. Both schedules active. Unsigned POST returned 401. Ordinary billing Cron started 10:55:00 IST, finished 10:55:05 with HTTP 204 and zero discrepancies. Signed settlement checks at 10:51 and 10:53 IST both completed with two missing matches. Daily activation verified, first ordinary 06:00 IST run still pending. The existing global incident remains open for settlement and the unmatched cancelled webhook. No recovery claimed. No retry, provider mutation, ledger, entitlement, webhook, budget or Live pilot change.
+
+Hosted grants denied the verification login payment writes, billing_work and Vault reads. Application runtime could not take a ticket. 328 unit tests, 15 restored suites, isolated Cron tests, typecheck, lint, production build, static scan and diff checks passed. No UI changes or new browser run. See [scope and stop instructions](PHASE_F_VERIFICATION.md).
+
+### 23 December · Probe disposition and isolated pilot
+[Cancellation investigation](PHASE_F_VERIFICATION.md) identified the separate pre-authorization Starter probe and resolved one receipt with zero retries. Rechecked the December Test recon report, 14 rows and two staging captures absent. The [pilot checker](PAYMENTS.md) read one captured ₹1 charged receipt, no contiguous pair and zero adverse events. Local verification scheduled for 29 December 2026 at 09:00 IST, subject to computer and Vercel access. No changes to Live, provider configuration, entitlements or release status. Offline receipt checks and lint passed.
+
+At 11:00 IST the scheduled billing check returned 503 unavailable, with no recorded root cause. A fresh read-only signed wake at 11:02:29 returned 204 with zero discrepancies. Monitor refresh at 11:03:06 confirmed one unhealthy task (settlement), zero webhook reviews, no outbox backlog and one open global incident. No recovery notification due. 328 unit tests and offline settlement checks passed.
+
+### 23 December · Phase I non-Razorpay refresh
+[Ten-control evidence and outstanding decisions](PHASE_I_REFRESH.md). 328 unit tests, 28 browser cases, 15 restored database suites and 324 foreign-branch denials passed. Hosted recovery, capacity, security and owner approvals remain open. NO-GO.
+
+### Phase I · Owner review on 23 December 2026
+[Approved v1 rules, privacy workflow, recovery objectives and new evidence](PHASE_I_DECISIONS.md). Staging candidate only. Hosted recovery, capacity and security clearance remain open. Release NO-GO.

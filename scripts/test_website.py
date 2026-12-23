@@ -54,6 +54,21 @@ try:
     run("unpublish",revision=7)
     assert not live()
     run("publish",revision=8)
+    run("media",revision=9,slot="cover",image="private-draft-media")
+    assert "private-draft-media" not in live()
+    for tier in ("starter","growth"):
+        admin(f"""update saas_subscriptions set plan_id=(select id from saas_plans
+            where code='{tier}' and available) where tenant_id='{gym}';""")
+        assert not live()
+        if tier=="starter":
+            rejected(command("read"),"42501")
+    state=run("read")
+    assert state["draft"]["cover"]=="private-draft-media" and state["published"] is None
+    rejected(command("publish",revision=10))
+    run("restore",revision=state["revision"],version=3)
+    assert not live()
+    run("publish",revision=state["revision"]+1)
+    assert "Standard" in live() and "private-draft-media" not in live()
     admin(f"update saas_subscriptions set status='expired' where tenant_id='{gym}';")
     assert not live()
     rejected(command("read"),"42501")

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import postgres from "postgres";
-import { dispatch, poll } from "../jobs/renewals.ts";
+import { dispatch } from "../jobs/renewals.ts";
 const [dsn, gym, email] = JSON.parse(readFileSync(0, "utf8"));
 if (
   new globalThis.URL(dsn).host !== "127.0.0.1:55322" ||
@@ -47,6 +47,8 @@ try {
       assert.equal(url, "https://api.resend.com/emails");
       assert.equal(init.headers["Idempotency-Key"], key);
       const letter = JSON.parse(init.body);
+      assert.match(letter.from, /GYMOS <desk@example[.]invalid>$/);
+      assert.match(letter.html, /Last valid date/);
       assert.deepEqual(letter.to, [email]);
       assert.match(letter.text, /7 days/);
       const sink = await globalThis.fetch(
@@ -55,10 +57,10 @@ try {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            From: { Email: letter.from },
+            From: { Name: letter.from.split(" <")[0], Email: "desk@example.invalid" },
             To: [{ Email: email }],
             Subject: letter.subject,
-            Text: letter.text,
+            Text: letter.text, HTML: letter.html,
           }),
         },
       );
@@ -80,14 +82,9 @@ try {
     1,
   );
   await sql`reset role`;
-  await sql`update gymos.notification_jobs set run_at=now() where provider_id=${id}`;
-  await sql`set role gymos_mail`;
-  assert.ok(
-    await poll(
-      sql,
-      mock(async () => response({ id, last_event: "bounced" })),
-    ),
-  );
+  await sql`set role gymos_receipts`;
+  const [receipt] = await sql`select gymos.receive_email(${randomUUID()},repeat('a',64),${id},'bounced') as status`;
+  assert.equal(receipt.status, "applied");
 } finally {
   await sql.end();
 }

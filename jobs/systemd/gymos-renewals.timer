@@ -1,0 +1,11 @@
+[Unit]
+Description=GYMOS renewals schedule
+
+[Timer]
+Unit=gymos@renewals.service
+OnCalendar=*-*-* *:00/5:00
+Persistent=true
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

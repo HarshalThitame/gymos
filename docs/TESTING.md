@@ -123,3 +123,32 @@ Run bash scripts/assurance/run.sh pilot from the repository root with the local 
 
 The isolated pilot script now checks the grants inventory and tests/db/desk.sql before rehearsal. Exercise owner edits, stale updates, MFA denial, manager permissions, invitation cancellation, role removal and cross-tenant denial. Check all three routes with a real signed-in browser at mobile and desktop widths.
 The database CI job runs three isolated PostgreSQL 17 containers without customer credentials. The pilot checks restricted grants, the dashboard and a synthetic inclusive tax policy change before rollback. Restore compares logo bytes in tenant order and rechecks SQL suites. The final 60-second workload is a smoke test only. Use scripts/demo/audit.mjs through the local demo harness for the added views. Run the Auth integration for the support request flow. Hosted mail and real recurring payment proof remain separate.
+
+## Phase B
+
+See [verification record](PHASE_B_VERIFICATION.md). Run scripts/assurance/run.sh restore on isolated fixtures to include tests/db/branch_matrix.sql. The local scripts/test_auth.py harness imports scripts/branch_access.py. It requires an isolated test project with disposable Auth users, migrated DB, mail sink and compiled app. Never point it at customer or shared staging records. Keep provider, database and browser endpoints on the same disposable stack.
+
+## Phase C
+On a disposable local stack migrated through 02400 run python3 scripts/test_core.py and python3 scripts/test_core_branches.py, then the existing finance, contracts, members, attendance and engagement suites. Run test_auth.py against a local build for the HTTP role and export boundaries. See [verification](PHASE_C_VERIFICATION.md).
+
+## 22 December 2026 · Phase D
+
+On disposable 02500 fixtures run scripts/test_fitness.py, scripts/test_core.py, scripts/test_core_branches.py and the extended scripts/test_auth.py alongside tests/db and pnpm checks. [Rules and evidence](PHASE_D_VERIFICATION.md).
+
+## 22 December 2026 · Phase E catalog and conversion
+
+Run tests/db/commercial.sql on disposable data through 02700, Vitest phase-e.test.ts and scripts/test_renewal_evidence.py. A synthetic charge does not close the provider gate. [Contracts and evidence](PHASE_E_VERIFICATION.md).
+
+For Phase F use tests/db/automation.sql on a fresh disposable database, scripts/test_billing.py, scripts/test_engagement.py and bash scripts/assurance/run.sh restore. [Evidence and external holds](PHASE_F_VERIFICATION.md).
+
+## Phase G
+Run tests/dashboard.test.ts, tests/db/{grants,branch_matrix,operations}.sql, scripts/test_{reports,finance,portal,fitness,onboarding,website}.py and scripts/test_auth.py against a compiled loopback server and synthetic local fixtures. See [dashboard evidence](PHASE_G_VERIFICATION.md).
+
+## Phase H
+
+Run python3 scripts/test_lifecycle.py to replay the linked renewal and cancellation cases in a fresh, network-isolated container. The compiled loopback scripts/test_auth.py also checks concurrent owner and member responses. See [Phase H evidence](PHASE_H_VERIFICATION.md) for the source manifest, workload counts, test boundaries and open evidence.
+
+The local scripts/assurance/check-mail-cron.sh test also installs and removes the staging monitor schedule in an isolated network-disabled database. It checks monitor nonce consumption, access, cooldown, retry and independent mail recovery during an outstanding global incident. The shared signed handler tests reject cross-channel signatures. External Telegram evidence is recorded separately in PROGRESS.md.
+
+### Recurring Test verification
+tests/verify-billing.test.ts exercises Test-only GET restrictions, failed evidence, mapping errors, refund and amount mismatches, cross-month pagination, unrelated fixtures, duplicates and reversals. tests/mail-scheduler.test.ts checks signature namespace isolation. The network-disabled scripts/assurance/check-mail-cron.sh fixture exercises role grants, signed wake, repeated consumption, completion proof, discrepancy recording, registration and stop. For hosted results compare [verification runs](../scripts/staging/review-verification.sql) with [monitor status](../scripts/staging/review-monitor.sql). Never simulate a healthy provider heartbeat to test recovery.

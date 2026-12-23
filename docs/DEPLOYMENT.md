@@ -22,9 +22,9 @@ Route sanitized Sentry errors, uptime, 5xx, latency, failed payments, job backlo
 
 ## Phase 12 renewal operations
 
-No scheduler is provisioned locally. Leave GYMOS_ENABLE_RENEWALS disabled until staging delivery is authorized. In a separate Node 24 worker environment configure APP_ENV=staging, STAGING_SUPABASE_REF, GYMOS_MAIL_RECIPIENTS (one to twenty comma-separated approved inboxes, no wildcards), GYMOS_MAIL_URL with a separately provisioned gymos_mail password and verified TLS, GYMOS_MAIL_FROM for an approved sender, RESEND_API_KEY with send and status access and GYMOS_ENABLE_RENEWALS=yes. Never put these credentials in the demo or web runtime. Run pnpm jobs:renewals on a recurring schedule, initially every five minutes without overlapping runs. Each run checks up to 20 pending provider statuses, creates up to 500 jobs and processes up to 20. Monitor backlog and per-tenant delays. Review capacity before expanding.
+The [E1 staging runbook](EMAIL_FOUNDATION.md) supersedes the earlier shared-key setup. Use GYMOS_STAGING_RESEND_KEY only in the isolated worker. Set GYMOS_ENABLE_RENEWALS=no until signed delivery tracking and scheduler gates pass. The E4 worker no longer polls. See the E4 staging prerequisites before enabling it.
 
-The worker uses [Resend send](https://resend.com/docs/api-reference/emails/send-email), [idempotency keys](https://resend.com/docs/dashboard/emails/idempotency-keys) and [status lookup](https://resend.com/docs/api-reference/emails/retrieve-email). It keeps the same key across a job's attempts. A 429 retries after 1, 4 and 16 minutes with four attempts maximum. Confirmed permanent rejection fails the job. An uncertain HTTP result, including a timeout or malformed success, enters quarantine. A worker crash leaves a 60-second lease which the next scheduling pass quarantines. Accepted messages await status polling. A failed status lookup stops that run. No automatic retry of a possible send.
+The worker uses [Resend send](https://resend.com/docs/api-reference/emails/send-email), [idempotency keys](https://resend.com/docs/dashboard/emails/idempotency-keys) and [signed receipts](https://resend.com/docs/webhooks/verify-webhooks-requests). It keeps the same key across a job's attempts. A 429 retries after 1, 4 and 16 minutes with four attempts maximum. Confirmed permanent rejection fails the job. An uncertain HTTP result, including a timeout or malformed success, enters quarantine. A worker crash leaves a 60-second lease which the next scheduling pass quarantines. Accepted messages await signed delivery events. No automatic retry of a possible send.
 
 ### Recovery
 
@@ -77,3 +77,6 @@ Synthetic signature rotation is exercised by tests/billing.test.ts. It accepts t
 ## Operator diagnostics
 
 Run scripts/assurance/health.sql via psql only on an approved target with complete read access. It returns aggregate counts and refuses RLS-filtered results. Investigate unmatched allocations, missing payments, review events, uncertain mail and expired leases. An invoice pair cannot establish a successful hosted renewal by itself. Verify the intended test account, invoice, payment and subscription period together. Never retry a pending mandate for evidence. The separate hosted billing worker still needs reviewed synchronization before rollout.
+
+### Staging mail scheduling
+Use the [E5 activation and rollback procedure](EMAIL_FOUNDATION.md). Do not run the Node timer alongside Supabase Cron. Local check via bash scripts/assurance/check-mail-cron.sh.

@@ -27,7 +27,10 @@ try:
     assert run("manual",number="1")==visit
     rejected(query("manual",number="2"))
     rejected(query("manual",number="1",request=str(uuid4())))
-    run("checkout",visit=visit["visit"])
+    admin(f"update attendance_logs set in_at=now()-interval '13 hours' where id='{visit['visit']}';")
+    assert run("list",proof="other-device")["visits"][0]["stale"]
+    rejected(query("manual",number="1",proof="other-device",request=str(uuid4())))
+    run("checkout",proof="other-device",visit=visit["visit"])
     rejected(query("checkout",visit=visit["visit"]))
     assert run("manual",number="1")==visit
     admin(f"""insert into membership_freezes(tenant_id,contract,from_date,until_exclusive,reason)

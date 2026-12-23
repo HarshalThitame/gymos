@@ -11,6 +11,10 @@ insert into auth.sessions(id,user_id) values('4b2095c8-5605-4591-9c8a-75ce633d3a
 insert into session_hosts(id,host) values('4b2095c8-5605-4591-9c8a-75ce633d3a02','assurance.localhost');
 set local role gymos_runtime;
 do $$ begin
+ assert not bind_session(actor(),true);
+ assert not bind_session('4b2095c8-5605-4591-9c8a-75ce633d3a02',false);
+ perform set_config('gymos.cookie_digest','invalid',true);
+ assert not bind_session(actor(),true);
  perform set_config('gymos.cookie_digest',repeat('a',64),true);
  assert not bind_session('4b2095c8-5605-4591-9c8a-75ce633d3a02',false);
  assert bind_session(actor(),true);

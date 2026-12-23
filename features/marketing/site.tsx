@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ArrowUpRight, Check, Sun, Moon, Activity } from "lucide-react";
-import { estimate, plans } from "./model";
+import { estimate, type MarketingPlan } from "./model";
 import "./site.css";
 
 const notices = {
@@ -95,7 +95,7 @@ function Desk() {
     </div>
   );
 }
-function Calculator() {
+function Calculator({ plans }: { plans: MarketingPlan[] }) {
   const [inputs, set] = useState(["5", "200", "1", "1200"]);
   const [tier, choose] = useState(1);
   const plan = plans[tier]!;
@@ -163,7 +163,7 @@ function Calculator() {
     </section>
   );
 }
-function Pricing({ signup }: { signup: string }) {
+function Pricing({ signup, plans }: { signup: string; plans: MarketingPlan[] }) {
   const [annual, set] = useState(false);
   return (
     <section>
@@ -186,7 +186,7 @@ function Pricing({ signup }: { signup: string }) {
             <h3>{p.name}</h3>
             <strong>{money(annual ? p.annual : p.monthly)}</strong> /{" "}
             {annual ? "year" : "month"}
-            {annual && (
+            {annual && p.annual < p.monthly * 12 && (
               <p>Save {money(p.monthly * 12 - p.annual)} vs monthly</p>
             )}
             <p>Up to {p.cap} active members</p>
@@ -311,8 +311,10 @@ function Enquiry({ channel }: { channel: "demo" | "contact" }) {
 export default function Site({
   section,
   signup,
+  plans,
 }: {
   section: Section;
+  plans: MarketingPlan[];
   signup: string;
 }) {
   const [dark, toggle] = useState(false);
@@ -460,8 +462,8 @@ export default function Site({
             </p>
           </section>
         )}
-        {(home || section === "roi") && <Calculator />}
-        {(home || section === "pricing") && <Pricing signup={signup} />}
+        {(home || section === "roi") && (plans.length ? <Calculator plans={plans} /> : <p>Calculator unavailable.</p>)}
+        {(home || section === "pricing") && (plans.length ? <Pricing plans={plans} signup={signup} /> : <p>Pricing temporarily unavailable.</p>)}
         {(home || section === "faq") && (
           <section>
             <small>FAQ</small>

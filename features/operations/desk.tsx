@@ -1,5 +1,6 @@
 "use client";
 
+import EmailCenter from "@/features/email-center";
 import Link from "next/link";
 import { useState, useEffect, type FormEvent } from "react";
 import { stages, operationsAction } from "./schema";
@@ -84,7 +85,8 @@ async function request(command: object, signal?: AbortSignal): Promise<Data> {
     );
   return res.json();
 }
-export default function Operations({ platform }: { platform: boolean }) {
+export default function Operations({ platform, email = false }: { platform: boolean; email?: boolean }) {
+  const [mail, showMail] = useState(email);
   const [dark, toggle] = useState(false);
   const [tab, select] = useState<Tab>(platform ? "tenants" : "support");
   return (
@@ -99,7 +101,7 @@ export default function Operations({ platform }: { platform: boolean }) {
               GYMOS
             </p>
             <h1 className="text-3xl font-bold">
-              {platform ? "Super Admin" : "Gym support"}
+              {platform ? "Super Admin" : email ? "Email settings" : "Gym support"}
             </h1>
           </div>
           <button
@@ -109,6 +111,7 @@ export default function Operations({ platform }: { platform: boolean }) {
           >
             Dark mode
           </button>
+          {email && <Link className="btn" href="/desk">Gym desk</Link>}
           <Link className="btn" href="/login">
             Account
           </Link>
@@ -119,15 +122,16 @@ export default function Operations({ platform }: { platform: boolean }) {
               <button
                 key={k}
                 className="btn"
-                aria-pressed={tab === k}
-                onClick={() => select(k)}
+                aria-pressed={!mail && tab === k}
+                onClick={() => { showMail(false); select(k); }}
               >
                 {tabs[k]}
               </button>
             ))}
+          <button className="btn" aria-pressed={mail} onClick={() => showMail(true)}>Email</button>
           </nav>
         )}
-        <Panel key={tab} tab={tab} platform={platform} />
+        {mail ? <EmailCenter audience={platform ? "platform" : "owner"} /> : <Panel key={tab} tab={tab} platform={platform} />}
       </main>
     </div>
   );

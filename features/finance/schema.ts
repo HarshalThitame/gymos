@@ -9,6 +9,7 @@ const reference = z
   .max(80)
   .regex(/^[^\p{Cc}]+$/u);
 const reason = z.string().trim().min(1).max(200);
+const month = z.iso.date().refine((date) => date.endsWith("-01"));
 const target = { invoice: z.uuid(), revision };
 const allocation = z.strictObject({ ...target, amount });
 export const financeAction = z.strictObject({
@@ -73,7 +74,19 @@ export const financeAction = z.strictObject({
       reference,
     }),
     z.strictObject({
+      op: z.literal("period"),
+      month,
+      invoice: z.uuid().optional(),
+    }),
+    z.strictObject({ op: z.literal("close"), month }),
+    z.strictObject({
+      op: z.literal("payExpense"),
+      expense: z.uuid(),
+      paidOn: z.iso.date(),
+    }),
+    z.strictObject({
       op: z.literal("expense"),
+      paidOn: z.iso.date().optional(),
       category: z.string().trim().min(1).max(50),
       date: z.iso.date(),
       amount,
@@ -99,6 +112,7 @@ export type Invoice = {
   description: string;
   created_at: string;
   due_date: string;
+  overdue_days: number;
   due: number;
   net: number;
   revision: number;
@@ -141,6 +155,8 @@ export type Ledger = {
   summary: { collected: number; refunded: number; spent: number } | null;
   expenses:
     | {
+        id: string;
+        paid_on: string | null;
         incurred_on: string;
         amount: number;
         name: string;

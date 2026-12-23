@@ -1,5 +1,19 @@
 # Execution plans
 
+## Phase B · local access controls
+
+[Local verification recorded](docs/PHASE_B_VERIFICATION.md) on 22 December 2026. Phase C was subsequently authorized for local work. See [Phase C verification](docs/PHASE_C_VERIFICATION.md).
+
+Baseline 78111f4 plus Phase A documents. Preserve local SQL helpers and HTML. Recheck host, session, grant and branch rules. Run isolated PostgreSQL, Auth and mail fixtures, 2×2 negative and positive checks, worker grants and scoped HTTP journeys. Address confirmed authorization gaps, add safe diagnostics and record policy and remaining proof. Rehearse forward migration from 02100 and restore. No private media upload, trainer activation or financial feature work. Stop for review.
+
+## Backend-first review · 21 December 2026
+
+Phase A audit recorded against 78111f4. See [audit](docs/BACKEND_AUDIT.md), [screen contracts](docs/ROLE_FEATURE_MATRIX.md), [proposed sequence](docs/BACKEND_COMPLETION_ROADMAP.md) and [candidate gates](docs/BACKEND_RELEASE_CHECKLIST.md). Historical numbered phases and observations remain below. This proposal takes precedence over the earlier backend ordering for future planning.
+
+A audit and dashboard specifications → B authentication, security, privacy and permissions → C gym management and ledger → D trainer and fitness → E SaaS, onboarding, publishing and payments → F automation, monitoring and recovery → G role dashboards and API contracts → H regression, load and restore → I reviewed backend release candidate. Trainer is now planned before final UI. Each phase needs relevant verification and separate approval. Freeze versioned contracts and approved rules at I, allow compatible fixes.
+
+After approval map every final UI screen to its contract, then run full application journeys, pilot gyms and a separate commercial launch review. Phases B and C authorized locally. Stop before D. Hosted changes, push and deployment remain outside this authorization.
+
 ## V1 verification and integrations
 
 Retain local desk work. Add disposable PostgreSQL CI and restore coverage, protect staging mail recipients, check recurring billing evidence, clarify ledger tax treatment and privacy requests. Keep hosted changes, live data and commercial activation on hold.
@@ -144,3 +158,129 @@ Local demo review completed. See docs/LOCAL_DEMO.md and docs/evidence/local-demo
 ## 21 December · Verification results
 
 Rechecked local and hosted schema, isolated tests, restricted pooler access and provider evidence. See docs/evidence/v1-followup/report.md. No push, deployment or field pilot.
+
+## Historical backend proposal · superseded by Phase A review, 2026-12-21
+
+Planning only. Baseline 78111f4 through migration 02100. Keep existing screens working. Follow docs/RBAC.md and reconcile actual grants with its proposed defaults before expanding access. Preserve roadmap numbering. Review each batch separately.
+
+### Data contracts to verify
+
+| Actor | Required reads | Allowed operations and limits |
+|---|---|---|
+| Visitor / prospect | Published gym version, public plans, hours and contact | Submit consented enquiry or platform demo request. Keep the two queues separate. No directory access. |
+| New owner | Verified identity, onboarding progress, gym and trial state | Resume onboarding safely after interruption. Retry creates one gym, branch and trial. |
+| Platform admin | Tenant status, catalog, trials, subscriptions, invoices, reconciliation exceptions, demos, tickets and SaaS metrics | Manage platform operations with audit. Exclude private gym records. |
+| Gym owner | Gym settings, staff grants, member lifecycle, dues, expenses, collections, reports, leads, site, subscription and support | Manage authorized gym, publish, invite, export, adjust and refund. Protect last owner. |
+| Manager | Granted branch roster, members, renewals, attendance, leads, branch totals and reports | Operate branch, collect, edit hours and site draft. Deny publishing, refunds and staff grants. |
+| Reception | Minimum lookup fields, visits, dues, receipts and follow-ups | Register, renew, collect, check in and manage leads. Deny revenue totals and bulk export. |
+| Member | Linked self profile, contract dates and state, own receipts, visits and preferences | Redeem invite, scan if eligible, change own preferences and request data rights. Retain permitted history after expiry. |
+| Trainer (V2) | Assigned members only, attendance, workouts, diet and progress | Keep access disabled in V1. Before activation define assignment dates, reassignment, plan revisions, member visibility and immediate revocation. Deny finance. |
+
+### Execution order and acceptance
+
+1. Inventory docs/API_SPECIFICATION.md, server/access.ts, feature schemas, SQL functions, RLS and tests. Trace each operation from actor to returned fields. Classify verified, partial, absent, blocked or deferred with evidence. Record required fields, nullable values, source, filters, pagination, ordering, error codes and permitted actions. Identify any hardcoded or fixture-only values. Review missing permissions before implementation.
+2. Verify shared identity and isolation. Exercise two gyms, multiple branch grants in fixtures, one multi-role login, revoked staff, expired invitations and suspended subscriptions. Test direct requests and database policies. Verify file access, audit records and plan limits. Keep V1 single-branch onboarding.
+3. Complete gym workflows. Trace enquiry to lead, conversion, membership, partial payment, receipt, visit, freeze, expiry and renewal. Reconcile owner and manager totals to the ledger in paise across refunds and local day boundaries. Check duplicate submissions and concurrent scans. Reuse one service per operation.
+4. Complete member, public and platform workflows. Test invitation replay, self-only reads, publication changes, consent withdrawal, worker retries, trial expiry, billing events and support boundaries. Separate SaaS invoices from gym receipts. Track provider evidence independently.
+5. Freeze V1 contracts only after every required read and write has a passing allowed case and forbidden cases where applicable. Supply synthetic populated and empty datasets, sample responses and regression tests. Run lint, typecheck, unit, SQL, integration, browser and build checks. Rehearse migration and restore on disposable data. Record evidence and open dependencies in docs/PROGRESS.md. Hold final UI until review. If Trainer is required at first launch, complete its separate scope before freeze.
+
+For each schema change record migration dependencies, backfill checks and recovery before applying locally. No hosted changes in this plan. UI readiness requires stable contracts for pending, failed and unavailable integrations. Live release separately requires successful renewal evidence, hosted mail and scheduling, recovery, monitoring, policy and pilot checks. See docs/evidence/v1-followup/report.md.
+
+## Phase C · local execution
+Verify A/B on an isolated database through 02200. Extend existing dispatchers with branch hours, consent-linked trial and registration, paid expenses and period reconciliation. Keep existing role checks and posting rules. Exercise races, denials, ledger and journey fixtures, regression and build. Record remaining evidence and stop before D. No final UI or remote operations.
+
+## Phase D · Trainer and fitness
+Recheck A–C through 02400. Extend existing invitations and staff removal, enforce branch and assignment scope, add versioned plans, exercise catalog, progress and private notes via one access action. Verify reassignment, stale writes, isolation and earlier suites on disposable data. Record defaults and stop before E. No final UI, hosted writes, push or deployment.
+
+## Phase E · SaaS and integrations
+Authorized after D hosted verification. Start with onboarding resume, trial and publication boundaries, then reconcile checkout, renewal, cancellation and downgrade under the existing PAYMENTS.md defaults. Compare independent test provider evidence. Keep catalog pricing unchanged pending decisions. No new mandates, deployment, push, UI or F.
+
+## Phase E completion pass
+Preserve existing version 1 subscriptions and zero extra grace. Implement audited platform pricing revisions, version-bound checkout, explicit cycle-end changes, configurable renewal grace and verified sales attribution. Test the complete path locally, compare test provider facts without charges and record any missing external evidence. No final UI, deployment, push or Phase F.
+
+## Phase E hosted follow-up
+Applied 02700 and 02800 after isolated checks. Keep renewal evidence open until a verified Razorpay second period matches staging. Do not create a replacement mandate or retry a charge automatically. Hold F.
+
+## Phase F · authorized 22 December
+Preserve local A–E, verify through 02800, keep second capture open. Test the automation migration after 02800 on disposable PostgreSQL before staging. Add restricted worker completion, ledger checks, bounded outbox reconciliation, scheduled monitoring and incident recovery. Preserve evidence on rollback by stopping timers and revoking new grants. No deployment, UI, push or G.
+
+## Phase G · 22 December 2026
+Authorized after staging history check (29 versions through 20261222040351). Preserve A–F. Add role dashboards, annual ranges, typed responses and private paged history. Verify grants, isolation, aggregates, pagination, failures and fresh restore before applying additive migration on staging. Revoke dashboard execution to roll back. Keep F operational evidence and second capture open. No H, final UI, push or deployment.
+
+G implementation and local verification completed through 20261222045503. See docs/PHASE_G_VERIFICATION.md. H remains gated.
+
+## Phase H · authorized 22 December
+Check all three migration inventories, fingerprint the dirty candidate and run isolated pilot, restore, 900-second mixed load, role, finance, workflow, worker, HTTP, browser and contract regression suites. Fix confirmed failures and retain evidence without credentials. Track provider and operational gaps separately. No Phase I, deployment, push or final UI.
+
+Phase H local verification completed against the working tree. See docs/PHASE_H_VERIFICATION.md. Keep the external evidence gates open and stop before I.
+
+## Phase I · authorized 22 December 2026
+Verify the Phase H source manifest and compare local and hosted inventories read-only. Review all 16 controls. Record the candidate business rules and contract baseline, compatibility, rollback and unresolved sign-offs. No release, UI implementation, push or deployment.
+
+Phase I review recorded in docs/PHASE_I_VERIFICATION.md. Release and UI sign-off remain on hold. No migration changes.
+
+### Razorpay follow-up after Phase I
+Check test subscriptions read-only, align provider evidence with migration 02800, test gaps and overlaps and report provider blocks separately. No charge, new mandate or deployment.
+
+### Approved isolated Live pilot
+Deploy a separate receipt endpoint, check merchant identity and signature validation, then configure a weekly INR 1 plan and one two-cycle checkout. No gym entitlement, Test ledger writes or card entry.
+
+### Staging renewal email
+Apply the approved GYMOS display name, test the provider payload and keep delivery limited to an approved inbox.
+
+### Automatic email E1–E8
+E1 only now. Audit grants and credential boundaries, isolate staging configuration, document event permissions and verify fail-closed behavior. Hold activation for key rotation and delivery tracking.
+Later gates in order: E2 transactional outbox, E3 English templates and verified Reply-To, E4 signed Resend receipts, E5 Supabase Cron and Edge dispatch, E6 preferences and dashboards, E7 quota and monitoring, E8 scheduled delivery and recovery evidence. Separate approval per phase. No campaigns or paid services.
+
+### E2 authorized
+Build the isolated operational outbox, atomic source triggers, restricted claim and dispatch lifecycle, retries, stale checks and ambiguous-send quarantine. Verify locally with disposable PostgreSQL and fake transport. No hosted migration, real dispatch or E3.
+
+### E3 authorized
+Build English HTML and text templates for renewal and all eight E2 events. Resolve branding and facts only for leased jobs, omit unverified replies and links, and test responsive light/dark previews. No real send, deployment, hosted changes or E4.
+
+### E4 authorized
+Verify raw Resend signatures in a dedicated Supabase Edge endpoint. Store minimal deduplicated receipts and update both queues monotonically. Enforce cross-queue suppression, remove GET polling from the sending worker and test without provider traffic. No hosted changes or E5.
+
+### E5 authorized
+Implement a staging-only Supabase Cron and authenticated Edge worker for both queues. Add a post-commit wake-up for operational events, timed renewal, dues and trial candidates with explicit permission, catch-up, lease and recovery tests. No hosted changes, provider calls or E6.
+
+### E6 authorized
+Preserve renewal preferences. Add separate dues and trial consent, verified owner mailbox selection, scoped two-queue history and platform aggregates. Verify revocation, tenant and branch isolation, responsive themes and local build. Stop before E7.
+
+E6 completed locally. See docs/PROGRESS.md for verification and outstanding hosted gates. Stop before E7.
+
+### E7 and E8 authorized · 23 December
+Match staging migration history, gate both queues on verified shared capacity, expose alerts and test concurrency. Verify staging schema, prepare authenticated staging functions and run local release checks. Keep unverified delivery disabled. No payment, paid upgrades, production release or push.
+
+E7 implementation and E8 local verification complete. Staging schema and function versions verified. E8 hosted activation remains blocked on private configuration, capacity and signed delivery evidence. Maintain NO-GO.
+
+### E8 follow-up · 23 December
+Verify one allowlisted support notification after a paused wake-up using the ordinary five-minute Cron schedule. Check a matching provider receipt, restore the paused budget and retire the fixture. Test operator alert outage and recovery over isolated HTTPS without contacting a third party.
+
+Regular Cron delivery and deferred job recovery verified on staging. Alert transport tested over local HTTPS. External receipt needs a protected operator destination. Sending budget restored to zero.
+
+### 23 December · E8 and Phase I recheck
+Review the current candidate, verify staging without writes, exercise retry for both incident transitions and reconcile the release controls. Completed the local checks and staging snapshot. Hold activation until provider headroom, monitor operation and independent operator receipt are verified. No billing replay or release.
+
+### Telegram follow-up
+Implement private staging alerts and pairing. Verify failure and recovery with mocked responses. Keep live verification open until the operator pairs a dedicated bot and the restricted monitor is provisioned.
+
+Operator confirmed both private Telegram notifications. Before enabling the staging monitor, account for the existing global billing and settlement issues and verify independent detection of new mail failures. Scheduled monitor deployment remains pending.
+
+### Hosted monitor · 23 December
+Authorized staging-only deployment. Added a separate signed schedule and least-privilege login, verified mail recovery while a global incident remained open in an isolated cluster, deployed ops-monitor and checked the real Telegram acknowledgement. Preserve paused sending, unchanged billing and Phase I NO-GO.
+
+### 23 December · Billing and settlement follow-up
+Verified Test evidence, matched nine staging outbox rows and checked subsequent monitor output. Retain unmatched cancellation quarantine. Recheck provider settlement evidence before any import. Require recurring reconciliation without provider mutations and real incident closure before confirming global recovery.
+
+### 23 December · Scheduled Test verification
+Deploy an isolated staging worker for GET-only recurring Razorpay Test checks. Verify invoices, payments and mandate mapping every five minutes and gross settlement evidence daily at 06:00 IST. Write only monitoring results and one-time scheduler state. Preserve quarantined events, billing history and the separate Live pilot. Validate restricted grants, negative fixtures and actual hosted runs.
+
+### 23 December · Remaining evidence
+Close only the provider-identified cancellation probe with immutable receipt details preserved. Verify scheduled monitoring afterward. Check the isolated pilot receipts without retrying any payment and schedule the second-period check for 29 December. Hold genuine global recovery for independent settlement evidence.
+
+### Phase I · Non-Razorpay evidence refresh
+Inventory candidate and contracts, rerun isolated regression, compare dashboard and ledger sources, verify recovery and access boundaries, record each remaining decision and hosted gap. Preserve NO-GO.
+
+### Phase I · Follow-through
+Reproduce counter drift with a fixed transaction control, independently exercise member and follow-up metrics, replay historical payloads and audit hosted prerequisites. Keep provider operations and UI changes out of scope. Record decisions and any remaining release holds.

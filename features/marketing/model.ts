@@ -20,7 +20,7 @@ export const plans = [
     monthly: 149900,
     annual: 1499900,
     cap: 750,
-    detail: "All Growth features with room for up to 750 active members.",
+    detail: "All Growth features with a dedicated member limit.",
   },
 ] as const;
 export const callback = z.strictObject({
@@ -62,4 +62,25 @@ export function estimate(
     net: value - monthly,
     roi: Math.round(((value - monthly) * 100) / monthly),
   };
+}
+
+
+export type MarketingPlan = {
+  name: string;
+  monthly: number;
+  annual: number;
+  cap: number;
+  detail: string;
+};
+const offer = z.strictObject({
+  monthly: z.int().positive(),
+  annual: z.int().positive(),
+  cap: z.int().positive(),
+});
+export function marketingPlans(data: unknown): MarketingPlan[] {
+  const catalog = z.strictObject({ starter: offer, growth: offer, professional: offer }).parse(data);
+  return plans.map((plan) => ({
+    ...plan,
+    ...catalog[plan.name.toLowerCase() as keyof typeof catalog],
+  }));
 }

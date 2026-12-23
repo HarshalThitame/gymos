@@ -1,0 +1,48 @@
+waiting for server to start.... done
+server started
+Seeded 2000 tenants
+pgbench (17.6)
+progress: 60.0 s, 49.9 tps, lat 13.994 ms stddev 11.199, 0 failed, lag 0.211 ms
+progress: 120.0 s, 49.2 tps, lat 9.825 ms stddev 6.069, 0 failed, lag 0.096 ms
+progress: 180.0 s, 49.0 tps, lat 10.178 ms stddev 6.392, 0 failed, lag 0.107 ms
+progress: 240.0 s, 49.6 tps, lat 7.528 ms stddev 4.457, 0 failed, lag 0.112 ms
+progress: 300.0 s, 50.0 tps, lat 8.166 ms stddev 5.665, 0 failed, lag 0.117 ms
+progress: 360.0 s, 51.5 tps, lat 8.311 ms stddev 4.981, 0 failed, lag 0.095 ms
+progress: 420.0 s, 52.4 tps, lat 9.809 ms stddev 5.971, 0 failed, lag 0.098 ms
+progress: 480.0 s, 49.9 tps, lat 8.121 ms stddev 5.046, 0 failed, lag 0.097 ms
+progress: 540.0 s, 50.7 tps, lat 5.677 ms stddev 2.740, 0 failed, lag 0.140 ms
+progress: 600.0 s, 49.7 tps, lat 5.553 ms stddev 2.614, 0 failed, lag 0.152 ms
+progress: 660.0 s, 49.8 tps, lat 5.622 ms stddev 2.784, 0 failed, lag 0.147 ms
+progress: 720.0 s, 51.0 tps, lat 5.659 ms stddev 2.924, 0 failed, lag 0.150 ms
+progress: 780.0 s, 49.7 tps, lat 5.815 ms stddev 3.249, 0 failed, lag 0.148 ms
+progress: 840.0 s, 49.3 tps, lat 5.776 ms stddev 3.159, 0 failed, lag 0.151 ms
+transaction type: multiple scripts
+scaling factor: 1
+query mode: simple
+number of clients: 100
+number of threads: 4
+maximum number of tries: 1
+duration: 900 s
+number of transactions actually processed: 45125
+number of failed transactions: 0 (0.000%)
+latency average = 7.721 ms
+latency stddev = 5.688 ms
+rate limit schedule lag: avg 0.131 (max 51.716) ms
+initial connection time = 71.411 ms
+tps = 50.142884 (without initial connection time)
+SQL script 1: read.sql
+ - weight: 4 (targets 80.0% of total)
+ - 36129 transactions (80.1% of total, tps = 40.146532)
+ - number of failed transactions: 0 (0.000%)
+ - latency average = 5.800 ms
+ - latency stddev = 2.951 ms
+SQL script 2: visit.sql
+ - weight: 1 (targets 20.0% of total)
+ - 8950 transactions (19.8% of total, tps = 9.945237)
+ - number of failed transactions: 0 (0.000%)
+ - latency average = 15.495 ms
+ - latency stddev = 7.246 ms
+script 0 count 36173 p95 below 11 ms
+script 1 count 8952 p95 below 29 ms
+8952
+Visit count and ledger verified

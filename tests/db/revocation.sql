@@ -27,16 +27,17 @@ begin
  assert (select count(*) from members)=1;
  assert not allowed(b,'data.export');
  assert not allowed(b,'subscription.manage');
- assert not exists(select from grants_for_actor() where role_code='trainer');
+ assert allowed(b,'fitness.coach');
 end $$;
 reset role;
 update tenant_users set active=false where tenant_id=scope() and role_id=(select id from roles where code='manager');
 set local role gymos_runtime;
 do $$ declare b uuid:=current_setting('gymos.fixture_branch')::uuid;
 begin
- assert not exists(select from grants_for_actor());
+ assert allowed(b,'fitness.coach') and not allowed(b,'staff.read');
  assert not exists(select from members);
- assert not exists(select from branches);
+ assert (select count(*) from branches)=1;
+ begin perform fitness_command(b,'{"op":"roster"}'); assert false; exception when insufficient_privilege then null; end;
  begin perform directory_info(b); assert false; exception when insufficient_privilege then null; end;
  begin perform attendance_command(b,'{"op":"list"}','local',null); assert false;
  exception when insufficient_privilege then null; end;

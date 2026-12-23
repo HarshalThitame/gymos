@@ -193,3 +193,100 @@ The local follow-up includes migrations 01900 and 02000. Do not mark Phases 13 o
 Hosted follow-up verified migration history 00100 through 02000 and the grants suite. Runtime integration, provider and pilot gates remain open. Do not rerun the 01500 baseline SQL bundles.
 
 Local regression, isolated recovery and hosted restricted access rechecked through migration 02100. See [follow-up](evidence/v1-followup/report.md). A successful recurring debit, controlled external mail, hosted operational checks and real gym validation remain open.
+
+## Backend-first overlay · Phase B
+
+[Local scope and verification](PHASE_B_VERIFICATION.md) ready for review. The next proposed gate is C, subject to approval and the [financial decision register](BACKEND_GAP_ANALYSIS.md). Retain the historical numbered release holds and the separate [backend release checklist](BACKEND_RELEASE_CHECKLIST.md).
+
+## 22 December 2026 · Phase C local review
+
+[Phase C verification](PHASE_C_VERIFICATION.md) covers branch hours, trial booking, linked registration, ledger aging, expense settlement and branch close through 02400 on isolated databases. Local checks passed. Business defaults await review. Stop before D. No final UI, push or deployment.
+
+## 22 December 2026 · Phase D
+
+Trainer and fitness backend 35–39 implemented locally. Hold E, final UI, push and deployment. [Rules and evidence](PHASE_D_VERIFICATION.md).
+
+## Phase E authorized · 22 December 2026
+
+D hosted verification is complete. E is in progress. See [initial verification and remaining decisions](PHASE_E_VERIFICATION.md). Hold Phase F.
+
+## 22 December 2026 · Phase E catalog and conversion
+
+E implementation is local. Keep the release gate open for genuine second-period payment and staging reconciliation. F remains unstarted. [Contracts and evidence](PHASE_E_VERIFICATION.md).
+
+## Phase E hosted follow-up
+
+Through 02800 verified. Keep E open for [test renewal and reconciliation](PHASE_E_VERIFICATION.md). No Phase F approval.
+
+## Phase F · 22 December 2026
+
+[Automation evidence and remaining operational checks](PHASE_F_VERIFICATION.md). Hosted migration 20261222040351 verified. Local worker, monitoring, replay and restore checks passed. External delivery, schedule, settlement and Phase E second payment evidence remain open. Hold G.
+
+## Phase G · 22 December 2026
+
+[Dashboard contracts and verification](PHASE_G_VERIFICATION.md) implemented locally. Local and staging migrations aligned through 20261222045503. Six private views passed authenticated local checks alongside public site and onboarding regression tests. Keep E renewal and F external evidence open. Hold H.
+
+## Phase H · 22 December 2026
+
+[Local verification and evidence](PHASE_H_VERIFICATION.md) completed on the working tree through 20261222045503. Both linked journeys, 243 unit tests, 28 browser cases, the authenticated regression, 11 restored SQL suites and the 900-second database workload passed. The report records the pgbench summary discrepancy and open provider and hosted evidence. Hold Phase I.
+
+## Phase I · 22 December 2026
+
+[Release review](PHASE_I_VERIFICATION.md) and [16 controls](BACKEND_RELEASE_CHECKLIST.md) reviewed against the Phase H manifest. Four verified within scope, ten partial, two blocked. Hold release and final UI approval pending external evidence and recorded decisions.
+
+### Razorpay renewal hold
+Recheck Test after the January charge dates and reconcile a contiguous paid pair against the same hosted agreement before closing the renewal gate.
+
+Live pilot checkout issued. Keep the renewal gate open until two real payments and hosted reconciliation are verified.
+
+Staging renewal mail awaits secure provider configuration, approved recipient and scheduled delivery evidence.
+
+### Automatic email E1
+Local guard and permission contract tested. Key rotation and provider scope confirmation pending. E2–E8 remain gated as listed in PLANS.md.
+
+### Email E2
+[Operational queue](EMAIL_FOUNDATION.md) verified locally for eight events. E3 templates await approval. Keep delivery disabled.
+
+### Email E3
+English templates verified locally. E4 signed delivery receipts await approval. Hold real sends and scheduler activation.
+
+### E4
+Local signed receipts verified. Hosted callback, key rotation and staging scheduler proof remain open. E5 requires separate approval.
+
+### Email E5
+[Scheduler and timing](EMAIL_FOUNDATION.md) verified locally. Staging activation and actual callback evidence remain open. E6 local results follow.
+
+### Email E6
+[Preferences and dashboards](EMAIL_FOUNDATION.md) complete locally. Staging activation is pending. See E7 and E8 below.
+
+### Email E7 and E8
+Shared claim limits and monitoring implemented. Staging schema and functions provisioned. Local verification passed. E8 remains blocked on [hosted delivery and recovery evidence](EMAIL_FOUNDATION.md). Phase I remains NO-GO.
+
+### E8 follow-up
+Ordinary staging Cron delivery, signed receipt and catch-up after a paused wake-up verified. Sending budget paused. External operator receipt and broader Phase I release gates remain open.
+
+### E8 audit · 23 December
+[Sending remains paused](EMAIL_FOUNDATION.md). Verify independent monitoring, operator receipt and recovery, reconcile billing and settlement, then review provider capacity. [Phase I remains NO-GO](BACKEND_RELEASE_CHECKLIST.md).
+
+Telegram transport and private pairing are available locally. [Monitor setup and live evidence](PHASE_F_VERIFICATION.md) remain open.
+
+### Telegram follow-up · 23 December 2026
+[Paired private chat and isolated incident test](PROGRESS.md) passed with real Telegram API acceptance for open and recovered. The operator confirmed both messages. Scheduled staging monitoring remains inactive. Phase I remains NO-GO.
+
+### Scheduled monitoring active · 23 December 2026, 09:57 IST
+[Staging Cron and operator delivery evidence](PROGRESS.md) supersedes the earlier inactive monitor status. Email monitoring is independent of the open global incident. Twelve billing and settlement findings remain. Real global recovery, capacity review and other release gates remain open. Control 11 partial. Sending paused. Phase I NO-GO.
+
+### Billing follow-up · 23 December
+[Outbox verified](PHASE_F_VERIFICATION.md). Recurring billing and settlement checks, cancellation disposition and genuine global recovery are outstanding. No automatic charge retries.
+
+### 23 December · Recurring verification
+[Staging Test verifier deployed](PROGRESS.md). Regular billing verification passed. Daily settlement scheduled with two missing matches in signed checks. The cancellation remains quarantined. Global recovery and full reconciliation are outstanding. Phase I remains NO-GO.
+
+### 23 December · Cancellation review closed
+[Provider evidence](PHASE_F_VERIFICATION.md) identified the staging probe. Independent settlement evidence and real incident recovery are outstanding. Separate Live pilot second-period verification scheduled for 29 December.
+
+### 23 December · Phase I non-Razorpay refresh
+[Ten-control evidence and outstanding decisions](PHASE_I_REFRESH.md). 328 unit tests, 28 browser cases, 15 restored database suites and 324 foreign-branch denials passed. Hosted recovery, capacity, security and owner approvals remain open. NO-GO.
+
+### Phase I · Owner review on 23 December 2026
+[Approved v1 rules, privacy workflow, recovery objectives and new evidence](PHASE_I_DECISIONS.md). Staging candidate only. Hosted recovery, capacity and security clearance remain open. Release NO-GO.

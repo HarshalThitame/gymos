@@ -60,9 +60,9 @@ One authenticated projection supplies pass, dues, recent visits and receipts. Ke
 
 A database trigger creates a branch lead in the enquiry transaction. This avoids a conversion queue and preserves the original contact purpose. Staff use one lead command. A revision check serializes notes, stage changes and assignment. Next actions are stored separately from immutable contact notes.
 
-A separately credentialed Node 24 worker runs bounded batches outside Next.js. It polls Resend for accepted messages, schedules eligible offsets and claims one row at a time with SKIP LOCKED. The claim commits before delivery. A second transaction locks the job and member, rechecks eligibility and holds the member lock across a five-second bounded provider call. This can delay concurrent staff edits. It establishes an order with membership qualification and consent changes. A committed renewal that wins the lock prevents dispatch. A provider request already sent cannot be withdrawn. Crashes after claim leave a durable lease and never cause blind resend.
+A separately credentialed Node 24 worker runs bounded batches outside Next.js. It schedules eligible offsets and claims one row at a time with SKIP LOCKED. The claim commits before delivery. A second transaction locks the job and member, rechecks eligibility and holds the member lock across a five-second bounded provider call. This can delay concurrent staff edits. It establishes an order with membership qualification and consent changes. A committed renewal that wins the lock prevents dispatch. A provider request already sent cannot be withdrawn. Crashes after claim leave a durable lease and never cause blind resend.
 
-Use one plain text English renewal template in code. Review any template or consent language change before release. Provider polling avoids a new public webhook surface. It can miss later complaints after a terminal status. Review event reconciliation, queue fairness, throughput, bounce retention and monitoring before real delivery.
+E3 renders English HTML and text. E4 replaces provider reads with a signed [receipt endpoint](EMAIL_FOUNDATION.md). The sender needs no provider read permission. This introduces a public endpoint and a dependency on webhook retries. Late complaints can suppress an address even after delivery. Monitor unmatched events and unresolved accepted messages before rollout.
 
 ## Phase 13
 
@@ -77,3 +77,26 @@ A single platform workspace switches between subscription, sales, support and au
 The reserved www origin serves public product pages with server-rendered HTML, a small interactive desk and a browser-only calculator. Canonical gym hosts still use their own published pages, including /contact. Keep the synthetic preview, protected account alias and webhook deployment separate. Public pricing uses a versioned snapshot so reading a page needs no privileged query. Check it against the active catalog before each price change. The local browser fixture compares every displayed price and member cap against PostgreSQL.
 
 CSS animates only the heading and bar reveal, with reduced motion showing final values. These short transitions require no scroll timeline, remote media or new animation dependency. The dashboard and template cards use synthetic examples. A guided demo and trial are the verification paths until customer stories have evidence and permission.
+
+## Phase B · live authorization
+
+Centralize the mixed-role MFA rule in grants_for_actor so RLS and server functions consult the same live grants. This adds a tenant-local role existence check and avoids a separate cached permissions snapshot. A branch grant deletion trigger retires outstanding same-role invitations across deletion paths. The trigger runs in the transaction, so a failure also prevents a misleading successful removal. The HTTP boundary checks subscription permission before reporting unavailable checkout configuration. See RBAC.md and SECURITY.md for operational boundaries.
+
+## 22 December 2026 · Phase D
+
+Fitness shares the access dispatcher and subscription gate. Immutable plans with relational workout items preserve history. Per-member locking serializes revisions and replacement. [Rules and evidence](PHASE_D_VERIFICATION.md).
+
+## 22 December 2026 · Phase E catalog and conversion
+
+Immutable plan versions avoid repricing a running mandate. A shared service deadline distinguishes paid time from optional grace. Subscription locks serialize payment updates with audited sales attribution. Explicit linking avoids matching customers by phone. [Contracts and evidence](PHASE_E_VERIFICATION.md).
+
+Phase F uses independent persistent systemd timers and PostgreSQL incident state. This keeps provider secrets outside SQL and survives worker restarts. It requires a separate host supervisor and idempotent alert delivery. [Operational contract](PHASE_F_VERIFICATION.md).
+
+## Phase G
+Return a typed private dashboard projection through the existing session transaction. Reuse branch_report in up to four bounded windows to keep ledger semantics consistent. Annual reads trade repeated snapshot aggregation for compatibility with the original 92-day report. Use the original detail commands for sensitive drill-downs. [Contract](PHASE_G_VERIFICATION.md).
+
+## E6
+Use a session-scoped email_center RPC over both existing queues. Reading current state avoids a stale analytics copy and costs an aggregate scan on refresh. Keep platform responses aggregate only. Reuse verified owner identity for Reply-To to avoid a second challenge sender. This limits self-service to the signed-in owner's address. Authenticated preference links avoid mutation by email scanners and require sign-in.
+
+## E7
+A single database lock serializes short claims across both queues. Committed reservations survive worker crashes and cost a slot even when the message is subsequently cancelled. This deliberately trades throughput for a strict upper bound within the reviewed allocation. The lock is released before rendering or provider calls. No third-party quota API, additional alerting vendor or paid dependency was introduced.

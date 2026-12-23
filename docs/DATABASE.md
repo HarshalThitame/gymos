@@ -234,3 +234,49 @@ Migration 01900 adds branches.settings_revision and gymos.desk_admin(uuid,jsonb)
 Migration 02000 stores optional inclusive_tax_bps and a paired tax_policy_ref on tenant_settings. Both default to null. No customer-facing write permission is added. On new membership creation the terms snapshot captures the internal policy code, basis points and tax paise. The invoice item trigger copies that amount and its constraint checks the breakdown. No historical update. Disable future inclusion by clearing the pair after approval. Preserve earlier snapshots.
 
 Migration 02100 pins actor, scope, allowed, elevated and term_end to pg_catalog followed by pg_temp. References to gymos functions are qualified. No grants were added.
+
+## 02200 · Phase B authorization
+
+Replaces bind_session and grants_for_actor without changing their signatures or grants. Adds the non-callable trigger function expire_removed_staff_invites and AFTER DELETE trigger expire_staff_invites on branch_grants. No table, plan or tenant backfill. Phase A catalog counts remain a historical baseline. Review current pending invites separately for removals predating this trigger.
+
+Apply once transactionally after 02100. Verify tests/db/grants.sql, identity.sql, session_guards.sql, desk.sql, branch_matrix.sql and operations.sql on isolated data. If migration fails, roll back the transaction. After commit pause affected operations and apply a reviewed forward correction preserving audit, revoked access and expired invitations. Do not reactivate secrets or restore null-session acceptance. A hosted rollout requires separate authorization and environment-specific verification.
+
+## Phase C migration plan
+02300 depends on 02200. Nullable branch hours, trial and conversion fields preserve historical stages. 02400 adds nullable payment dates and branch close boundary. Never infer old expense payments. Check grants, null defaults and existing counts on an isolated copy. Apply each transactionally. On failure roll back that transaction. After new writes preserve links and close records, restrict writes and roll forward with a corrective migration. Use a pre-change snapshot only for disposable rehearsal.
+
+## 22 December 2026 · Phase D
+
+02500 adds trainer_assignments, exercises, fitness_plans, workout_items, fitness_entries and trainer_notes. RLS and revoked direct grants protect all six. fitness_command is the sole new runtime RPC. [Rules and evidence](PHASE_D_VERIFICATION.md).
+
+## 22 December 2026 · Phase E catalog and conversion
+
+02700 extends saas_plans, billing_intents, sales_leads and sales_activities. The new public_catalog projection returns current prices and caps only on the marketing host. Service deadline and conversion helpers remain private. [Contracts and evidence](PHASE_E_VERIFICATION.md).
+
+Migration 20261222040351 adds nullable billing_outbox disposition and checked_at, a partial backlog index and private automation_status and automation_incidents tables. Existing rows remain pending for the worker. [Verification and recovery](PHASE_F_VERIFICATION.md).
+
+## Phase G
+20261222045503 adds gymos.dashboard(text,uuid,date,date,timestamptz,uuid) and five indexes supporting branch registrations, expiry, platform growth, conversions and observed failures. Runtime has execute only. [Contract and rollback](PHASE_G_VERIFICATION.md).
+
+### Email outbox 20261222210115
+Two RLS tables email_outbox and email_attempts, private email_sources and email_targets views and three gymos_mail functions. See [transaction semantics](EMAIL_FOUNDATION.md). No changes to reminder history or billing dispositions.
+
+### Email presentation 20261222210121
+Operator-managed email_reply_addresses is RLS protected. Only gymos_mail can request email_brand for an active job. See [E3 controls](EMAIL_FOUNDATION.md).
+
+### Email receipts 20261222210123
+Adds email_receipts, email_outbox.delivery and restricted gymos_receipts RPCs. Legacy poll and result RPC access revoked from gymos_mail. See [E4](EMAIL_FOUNDATION.md) for outcome and suppression rules.
+
+### Scheduler 20261222210124
+Adds RLS-protected email_schedule_consents and mail_scheduler. Only gymos_mail may claim and release scheduler leases or enqueue scheduled reminders. Activation SQL is separate from migration replay. See [E5](EMAIL_FOUNDATION.md).
+
+### Email center 20261222210126
+Migration 35 adds a tenant-bound owner grant reference to email_reply_addresses and filters current verification through active_reply_addresses in email_brand. Legacy operator approvals retain a null grant. email_center resolves actor and scope inside the session transaction. Renewal preferences expose consent independently from suppression. Dues and trial use email_schedule_consents with address hashes and revocation timestamps. Two branch history indexes support scoped reads. No new tables or automatic opt-ins.
+
+### Email capacity · 20261222210426 and 20261222210849
+Migrations 36 and 37 add the singleton mail_budget, timestamped mail_reservations, restricted mail_capacity view, quota-aware claims, monitor checks, platform-only metrics and a covering index for the Reply-To owner reference. mail_slot rejects transaction snapshots that could retain stale capacity across lock waits. Runtime cannot call email_center_base directly. All 37 filenames match the migration names and versions on staging and the local Supabase stack.
+
+### Scheduler authentication · 20261222220500
+Migration 38 adds consume_mail_tick(uuid) for gymos_mail. Only the staging wake-up function issues a nonce. Its 60-second entry in limits is removed atomically on consumption. The Edge handler checks the signature first. No reusable secret is inserted in the HTTP queue.
+
+### Staging verification infrastructure
+[Installer](../scripts/staging/verify-billing.sql) creates gymos_verify.runs outside gymos with RLS, a scoped worker login and fixed-search-path functions. Only verification history and automation_status are written during checks. The application migration count stays at 38. This is separate from billing_completed and reconcile_settlement. Do not run concurrent writers for the same task. See [runbook](PHASE_F_VERIFICATION.md).

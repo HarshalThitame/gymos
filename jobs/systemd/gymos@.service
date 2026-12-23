@@ -1,0 +1,14 @@
+[Unit]
+Description=GYMOS staging %i
+
+[Service]
+Type=oneshot
+User=gymos
+WorkingDirectory=/opt/gymos
+EnvironmentFile=/etc/gymos/%i.env
+ExecStart=/bin/bash /opt/gymos/jobs/run.sh %i
+TimeoutStartSec=240
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes

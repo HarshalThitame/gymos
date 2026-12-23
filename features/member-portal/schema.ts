@@ -5,7 +5,7 @@ export const invitation = z
     action: z.literal("invite"),
     email: z.email().max(254).toLowerCase(),
     branch: z.uuid(),
-    role: z.enum(["manager", "reception", "member"]),
+    role: z.enum(["manager", "reception", "trainer", "member"]),
     number: z
       .string()
       .trim()

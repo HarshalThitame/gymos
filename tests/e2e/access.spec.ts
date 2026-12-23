@@ -8,11 +8,13 @@ test("untrusted host and forged origin fail closed", async ({
   const response = await page.goto("/login");
   expect(response?.status()).toBe(404);
   const result = await request.post("/api/access", {
-    headers: { Origin: "https://other.example.org" },
+    headers: { Origin: "https://other.example.org", "X-Request-Id": "client" },
     data: { action: "session" },
   });
   expect(result.status()).toBe(403);
   expect(result.headers()["cache-control"]).toContain("no-store");
+  expect(result.headers()["x-request-id"]).toMatch(/^[0-9a-f-]{36}$/);
+  expect(await result.json()).toEqual({ error: "Access unavailable" });
 });
 
 test("signup is scoped to the accounts host", async ({ page, baseURL }) => {
