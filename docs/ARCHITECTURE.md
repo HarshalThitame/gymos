@@ -100,3 +100,42 @@ Use a session-scoped email_center RPC over both existing queues. Reading current
 
 ## E7
 A single database lock serializes short claims across both queues. Committed reservations survive worker crashes and cost a slot even when the message is subsequently cancelled. This deliberately trades throughput for a strict upper bound within the reviewed allocation. The lock is released before rendering or provider calls. No third-party quota API, additional alerting vendor or paid dependency was introduced.
+
+## SA-2 management shell · 24 December 2026
+
+The existing admin page checks the canonical host and reads a host-only appearance cookie. The client gate checks the existing session action before mounting any platform navigation. On account broadcasts or browser history restoration it checks again. A denied operations or email request removes the workspace. Every sensitive request still relies on the API and database for authorization. A valid initial check adds a request and a platform access audit entry. This avoids duplicating session validation on the server or caching role grants in a client preference.
+
+The shell accepts a role label, account URL and a list of allowed destinations. Callers supply their own grants and operational content. The platform caller supplies the five existing tabs after authorization. Selection stays local to /admin. No speculative routes or dashboard reads are introduced. Native dialogs reuse the existing focus handling. A server-readable light/dark preference avoids the initial client storage read and its first-paint theme change. New colors are scoped to .management to avoid altering gym and member surfaces.
+
+## SA-3 · Platform Overview
+
+The existing platform session gate now opens Overview. Selection remains local to /admin. Each mount or manual refresh issues one platform dashboard read plus one operations list read each for sales and support. An inclusive IST range change fetches just the dashboard. An individual retry repeats only the affected read. There is no polling, storage of dashboard results or change to the 40 dashboard and 80 operations per-actor limits. Separate reads can observe different instants. The header timestamp belongs to the dashboard database statement. The two list responses contain additional authorized fields which the overview discards. This reuses existing auditing and avoids a second aggregate implementation. A reduced payload would require a separate contract review.
+
+Each panel ties its state to the requested version. Selection changes and unmount cancel older work. Requests time out after 20 seconds. A 401 or 403 removes the workspace. Revocation is detected on the next protected read or session recheck. Ticket navigation re-reads Support and focuses a matching ID only on the current first page. A moved ticket gets an explicit notice. No new authorization, data migration or privileged browser access is introduced.
+
+## SA-4 · Gym Directory
+
+[Directory contracts](SA4.md) extend the existing operations transport. A narrow read function avoids replacing the operations writer and exposing private data through the directory. The client debounces nonempty search for 300 ms, aborts superseded reads and keys each response to its query. It reloads affected lists after confirmed changes. Overview stays uncached. Exact counts and substring matching trade query cost for accurate filtering across all pages.
+
+## SA-5 · Pricing
+
+[Subscription and pricing UI](SA5.md) consumes the existing operations list and catalog commands. Subscription inspection uses the loaded row. Catalog changes parse the whole and fractional rupee digits separately, require explicit review, then display the server-confirmed successor. A timeout or conflict needs a fresh catalog read. Only current offers are editable. The separately approved platform_subscriptions read filters by stored status and running cycle before pagination. It reuses the operations gate and summary.
+
+## SA-6 · Sales and demos
+
+The Sales panel submits salesQueue and trialLookup through the existing operations action. The admin host, verified AAL2 session, per-user budget and live grant remain mandatory. Server-side filtering avoids downloading every lead or searching only the visible page. The sales list delegation adds one bounded read and an audit event per request. Existing lead, advance and linkTrial writes remain authoritative. The panel reloads the filtered queue after writes.
+
+## SA-7 · Support inbox
+
+The admin inbox uses the existing operations list, reply and close commands. The all view preserves Overview ticket focus. The filtered views consume authorized pages in order, remembering the next unconsumed offset. One interaction reads up to five pages and displays up to 20 matches. Sparse results may need another Next action. A new SQL read would reduce transport and audit overhead but requires separate migration approval. No new database or access contract was introduced.
+
+## SA-8 · Platform monitoring
+
+The platform branch of features/email-center.tsx renders operations/monitor.tsx using the existing aggregate read. The audit panel uses the existing operations list and native disclosure. Platform passes the session's verified factor count to operations/account.tsx through the shared profile link at /admin?account=1. The query selects presentation only. Sign-out uses the existing logout action and gymos-session broadcast. No duplicated auth service, new database read or external integration.
+
+## SA-9 · Platform record reads
+
+The operations action routes the records tab to platform_records through the existing scoped transaction. The same platform guard covers ticketSearch, auditSearch and history. The first two filter before offset paging and return exact match counts. The admin inbox now uses a single read per page instead of the SA-7 browser scan. The scoped owner workflow keeps its original list. The shared history control uses the last visible timestamp and UUID to request older rows and keeps only cursors for backward navigation. It aborts superseded reads and passes access loss to the platform gate.
+
+## SA-10 · Trial confirmation
+The trial picker remains a discovery view. The authoritative eligibility check belongs inside gymos.operations in the same transaction as attribution. Repeating the lookup in React or in a separate API read would still allow a state change between checking and saving. [Local migration and constraints](DATABASE.md#sa-10--local-trial-attribution) · [Verification](SA10.md).

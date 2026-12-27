@@ -21,6 +21,7 @@ it.each([
   { assignee: undefined },
   { due: "2027-01-02" },
   { stage: "converted" },
+  { stage: "converted", due: undefined, assignee: undefined },
   { stage: "closed" },
   { revision: 0 },
   { actor: id },
@@ -76,7 +77,7 @@ it("uses the stable key and a single recipient", async () => {
     "renewal/" + id,
   );
   const message = JSON.parse(String(options?.body));
-  expect(message.from).toBe("Studio via GYMOS <gym@example.org>");
+  expect(message.from).toBe("Studio via GYMCREST <gym@example.org>");
   expect(message.to).toEqual([letter.email]);
   expect(message.text).toContain("1 day.");
 });

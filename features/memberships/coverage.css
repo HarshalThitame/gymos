@@ -1,0 +1,75 @@
+.gc-validity,
+.owner-desk .gc-feature {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 16px;
+  padding: 16px;
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+  background: var(--canvas);
+  color: var(--ink);
+}
+.gc-validity svg {
+  flex: none;
+}
+.gc-validity strong {
+  font-size: 1.15rem;
+}
+.owner-desk .gc-validity[data-valid="true"],
+.owner-desk .gc-feature {
+  background: #c1fa42;
+  color: #101608;
+}
+.owner-desk .gc-feature {
+  margin: 0;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.owner-desk .gc-feature strong {
+  font-size: 1.65rem;
+  letter-spacing: -0.04em;
+}
+.owner-desk .gc-plans {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  margin-block: 18px;
+}
+.owner-desk .gc-plan {
+  padding: 16px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.owner-desk .gc-plan strong {
+  display: block;
+  font-size: 1.35rem;
+  letter-spacing: -0.035em;
+}
+.owner-desk .gc-visit {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.owner-desk .gc-visit > div {
+  min-width: 0;
+}
+.owner-desk .gc-visit span {
+  font-size: 0.85rem;
+  color: var(--action);
+  font-weight: 650;
+}
+.owner-desk .gc-visit p {
+  margin: 4px 0;
+}
+.owner-desk .gc-qr {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}

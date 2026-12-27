@@ -1,0 +1,6 @@
+
+> gymos@0.1.0 typecheck /media/rutik-thitame/New/Harshal/Dev.Work/gymos
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully

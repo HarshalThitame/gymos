@@ -1,0 +1,14 @@
+gymDirectory ms [69.6, 73.0, 83.7, 84.5, 71.4, 68.5, 75.3, 80.6, 75.6, 84.5] median 75.4 max 84.5
+subscriptions ms [86.1, 72.4, 90.3, 101.8, 92.6, 90.3, 101.4, 93.5, 92.7, 95.6] median 92.7 max 101.8
+catalog ms [94.5, 80.7, 79.5, 81.7, 76.5, 71.6, 79.4, 74.2, 74.4, 72.7] median 78.0 max 94.5
+salesQueue ms [77.8, 74.6, 74.7, 97.7, 117.7, 80.0, 82.3, 78.3, 130.4, 98.9] median 81.2 max 130.4
+Traceback (most recent call last):
+  File "/media/rutik-thitame/New/Harshal/Dev.Work/gymos/scripts/test_monitor.py", line 55, in <module>
+    verify(post, port, session.cookies.get("gymos"))
+  File "/media/rutik-thitame/New/Harshal/Dev.Work/gymos/scripts/sa10_reads.py", line 24, in verify
+    assert post(action, **fields)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/media/rutik-thitame/New/Harshal/Dev.Work/gymos/scripts/test_monitor.py", line 31, in post
+    assert res.status_code == expected, (action,res.status_code)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('operations', 429)

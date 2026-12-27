@@ -19,9 +19,99 @@ const text = (max: number, min = 1) =>
 const due = z.iso.datetime().refine((v) => Date.parse(v) > Date.now());
 const support = z.literal("support");
 const sales = z.literal("sales");
+export const subscriptionStates = {
+  all: "All statuses",
+  trialing: "Trialing",
+  active: "Active",
+  past_due: "Past due",
+  review: "Under review",
+  expired: "Expired",
+  none: "No subscription",
+} as const;
+export const mandateCycles = {
+  all: "All cycles",
+  monthly: "Monthly",
+  annual: "Annual",
+  none: "No running mandate",
+} as const;
+const optionalDay = z.union([
+  z.literal(""),
+  z.iso.date().refine((day) => !day.startsWith("0000")),
+]);
+const auditFields = {
+  from: optionalDay,
+  to: optionalDay,
+  action: text(80, 0),
+  operator: z.union([z.literal(""), z.uuid()]),
+  search: text(100, 0),
+};
+const ordered = ({ from, to }: { from: string; to: string }) =>
+  !from || !to || from <= to;
+export const auditQuery = z.strictObject(auditFields).refine(ordered);
+const records = z.literal("records");
+const recordPage = z.int().min(0).max(100000);
 export const operationsAction = z.strictObject({
   action: z.literal("operations"),
   command: z.discriminatedUnion("op", [
+    z
+      .strictObject({
+        op: z.literal("auditSearch"),
+        tab: records,
+        page: recordPage,
+        ...auditFields,
+      })
+      .refine(ordered),
+    z.strictObject({
+      op: z.literal("ticketSearch"),
+      tab: records,
+      page: recordPage,
+      status: z.enum(["all", "open", "closed"]),
+      search: text(100, 0),
+    }),
+    z.strictObject({
+      op: z.literal("history"),
+      tab: records,
+      kind: z.enum(["gym", "lead", "ticket"]),
+      id: z.uuid(),
+      before: z
+        .strictObject({ at: z.iso.datetime({ offset: true }), id: z.uuid() })
+        .nullable(),
+    }),
+    z.strictObject({
+      op: z.literal("salesQueue"),
+      tab: sales,
+      stage: z.enum(["all", ...stages]),
+      search: text(60, 0),
+      dueOnly: z.boolean(),
+      page: z.int().min(0).max(100000),
+    }),
+    z.strictObject({
+      op: z.literal("trialLookup"),
+      tab: sales,
+      search: text(80, 0),
+      page: z.int().min(0).max(100000),
+    }),
+    z.strictObject({
+      op: z.literal("subscriptions"),
+      tab: z.literal("tenants"),
+      status: z.enum(Object.keys(subscriptionStates)),
+      cycle: z.enum(Object.keys(mandateCycles)),
+      page: z.int().min(0).max(100000),
+    }),
+    z.strictObject({
+      op: z.literal("gymDirectory"),
+      tab: z.literal("gyms"),
+      search: text(80, 0),
+      access: z.enum(["all", "enabled", "suspended"]),
+      trials: z.boolean(),
+      sort: z.enum(["newest", "oldest", "name", "slug"]),
+      page: z.int().min(0).max(100000),
+    }),
+    z.strictObject({
+      op: z.literal("gymDetail"),
+      tab: z.literal("gyms"),
+      id: z.uuid(),
+    }),
     z.strictObject({ op: z.literal("catalog"), tab: z.literal("catalog") }),
     z.strictObject({
       op: z.literal("revisePlan"),
@@ -85,10 +175,10 @@ export const operationsAction = z.strictObject({
         op: z.literal("advance"),
         tab: sales,
         ...target,
-        stage: z.enum(stages),
+        stage: z.enum(stages).exclude(["paid"]),
         outcome: text(400),
         due: due.nullable(),
       })
-      .refine((v) => ["paid", "lost"].includes(v.stage) === (v.due === null)),
+      .refine((v) => (v.stage === "lost") === (v.due === null)),
   ]),
 });

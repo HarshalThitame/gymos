@@ -1,0 +1,8 @@
+SQL exit 0
+lint exit 0
+typecheck exit 0
+test exit 0
+Pricing Auth exit 0
+test:e2e exit 0
+Final lint exit 0
+Full Auth exit 0

@@ -1,4 +1,7 @@
 "use client";
+import { Coverage } from "../memberships/coverage";
+import type { Desk } from "../memberships/schema";
+import { QrCode } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState, useRef, useCallback } from "react";
 import qr from "qrcode-generator";
@@ -126,6 +129,38 @@ function Display({
   );
 }
 function Workspace({ branch }: { branch: string }) {
+  const [reasonText, setReasonText] = useState("");
+  const [entryKey, setEntryKey] = useState(0);
+  const [review, setReview] = useState<{ number: string; data: Desk }>();
+  async function inspect(number: string) {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    setReview(undefined);
+    try {
+      const response = await fetch("/api/access", {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "contracts",
+          branch,
+          command: { op: "list", number },
+        }),
+      });
+      if (!response.ok)
+        throw Error(
+          response.status === 404
+            ? "Active member not found."
+            : "Could not verify membership. Check access and retry.",
+        );
+      setReview({ number, data: await response.json() });
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   const [board, setBoard] = useState<Board>();
   const [filter, setFilter] = useState("");
   const [error, setError] = useState("");
@@ -174,9 +209,15 @@ function Workspace({ branch }: { branch: string }) {
     try {
       const result = await request(branch, command);
       if (command.op === "provision") setDisplay(result.device);
+      if (command.op === "manual") {
+        setReasonText("");
+        setEntryKey((k) => k + 1);
+      }
       setNotice(message);
+      setReview(undefined);
       setFilter("");
     } catch (e) {
+      setReview(undefined);
       setError(
         e instanceof TypeError
           ? "Connection interrupted. Check visits before retrying."
@@ -218,26 +259,44 @@ function Workspace({ branch }: { branch: string }) {
       ) : (
         <>
           <section className="panel grid gap-4">
-            <h2>Front desk</h2>
+            <div className="gc-feature">
+              <h2>Manual check-in</h2>
+              <span>Eligibility checked at entry</span>
+            </div>
             <form
+              key={entryKey}
               onSubmit={(e) => {
                 e.preventDefault();
-                const data = new FormData(e.currentTarget);
+                const data = new FormData(
+                  e.currentTarget,
+                  (e.nativeEvent as SubmitEvent).submitter,
+                );
                 const number = String(data.get("number")).trim().toUpperCase();
                 const reason = String(data.get("reason") ?? "").trim();
+                if (data.get("intent") === "verify") {
+                  void inspect(number);
+                  return;
+                }
                 if (data.get("intent") === "find") {
+                  setNotice("");
+                  setReview(undefined);
                   setFilter(number);
                   return;
                 }
+                if (data.get("intent") !== "manual") return;
                 void post(
                   { op: "manual", number, reason: reason || undefined },
                   "Checked in · " + number,
                 );
-                e.currentTarget.reset();
               }}
             >
               <Field
                 id="number"
+                disabled={busy}
+                onChange={() => {
+                  setReview(undefined);
+                  setReasonText("");
+                }}
                 name="number"
                 label="Member number"
                 required
@@ -247,50 +306,84 @@ function Workspace({ branch }: { branch: string }) {
               {board.override && (
                 <Field
                   id="reason"
+                  disabled={busy}
+                  value={reasonText}
+                  onChange={(e) => setReasonText(e.target.value)}
                   name="reason"
                   label="Expired override reason (optional)"
                   maxLength={200}
                 />
               )}
-              <Button type="submit" disabled={busy} className="primary">
+              <Button
+                type="submit"
+                name="intent"
+                value="verify"
+                disabled={busy}
+              >
+                Check eligibility
+              </Button>
+              <Button
+                type="submit"
+                name="intent"
+                value="manual"
+                disabled={busy}
+                className="primary"
+              >
                 Check in
               </Button>
               <Button type="submit" name="intent" value="find" disabled={busy}>
                 Find visits
               </Button>
             </form>
-            {board.device ? (
-              <div className="row flex-wrap">
-                {board.qr && (
+            {review && (
+              <div role="status">
+                <h3>
+                  {review.data.name} · {review.number}
+                </h3>
+                <Coverage periods={review.data.periods ?? []} />
+                <p>
+                  Snapshot for {review.data.today}. Only expired memberships can
+                  use an authorised override.
+                </p>
+              </div>
+            )}
+            <div className="gc-qr">
+              <h2 className="flex gap-2 items-center">
+                <QrCode aria-hidden size={22} /> QR attendance
+              </h2>
+              {board.device ? (
+                <div className="row flex-wrap">
+                  {board.qr && (
+                    <Button
+                      disabled={busy}
+                      onClick={() => setDisplay(board.device!)}
+                    >
+                      Show QR
+                    </Button>
+                  )}
                   <Button
                     disabled={busy}
-                    onClick={() => setDisplay(board.device!)}
+                    onClick={() =>
+                      post(
+                        { op: "revoke", device: board.device! },
+                        "Display revoked",
+                      )
+                    }
                   >
-                    Show QR
+                    Revoke display
                   </Button>
-                )}
+                </div>
+              ) : board.qr ? (
                 <Button
                   disabled={busy}
-                  onClick={() =>
-                    post(
-                      { op: "revoke", device: board.device! },
-                      "Display revoked",
-                    )
-                  }
+                  onClick={() => post({ op: "provision" }, "Display linked")}
                 >
-                  Revoke display
+                  Start QR display
                 </Button>
-              </div>
-            ) : board.qr ? (
-              <Button
-                disabled={busy}
-                onClick={() => post({ op: "provision" }, "Display linked")}
-              >
-                Start QR display
-              </Button>
-            ) : (
-              <p>QR display requires Growth or Professional.</p>
-            )}
+              ) : (
+                <p>QR display requires Growth or Professional.</p>
+              )}
+            </div>
           </section>
           <section className="panel">
             <div className="row flex-wrap">
@@ -307,18 +400,20 @@ function Workspace({ branch }: { branch: string }) {
               <p>No visits yet. Enter a member number to check in.</p>
             )}
             {board.visits.map((v) => (
-              <article key={v.id}>
-                <h3>
-                  {v.name} · {v.number}
-                </h3>
-                <p>
-                  {v.method} · In {stamp(v.in_at)}{" "}
-                  {v.out_at
-                    ? " · Out " + stamp(v.out_at)
-                    : v.stale
-                      ? " · Review overdue visit"
-                      : " · Inside"}
-                </p>
+              <article key={v.id} className="gc-visit">
+                <div>
+                  <h3>
+                    {v.name} · {v.number}
+                  </h3>
+                  <p>
+                    <span>{v.method}</span> · In {stamp(v.in_at)}{" "}
+                    {v.out_at
+                      ? " · Out " + stamp(v.out_at)
+                      : v.stale
+                        ? " · Review overdue visit"
+                        : " · Inside"}
+                  </p>
+                </div>
                 {!v.out_at && (
                   <Button
                     disabled={busy}

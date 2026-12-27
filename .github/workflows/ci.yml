@@ -67,7 +67,9 @@ jobs:
           const assert = require("node:assert/strict");
           const routes = require("./.next/server/app-paths-manifest.json");
           const internal = ["/_global-error/page", "/_not-found/page"];
-          assert.deepEqual(Object.keys(routes).filter(path => !internal.includes(path)), ["/page"]);
-          assert.match(require("node:fs").readFileSync("out/index.html", "utf8"), /GYMOS/);
+          assert.deepEqual(Object.keys(routes).filter(path => !internal.includes(path)).sort(), ["/icon.png/route", "/page"]);
+          const fs = require("node:fs");
+          assert.deepEqual(fs.readFileSync("out/icon.png"), fs.readFileSync("app/icon.png"));
+          assert.match(require("node:fs").readFileSync("out/index.html", "utf8"), /GYMCREST/);
           JS
       - run: python3 scripts/assurance/scan.py out

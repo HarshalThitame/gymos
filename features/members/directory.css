@@ -133,3 +133,79 @@
 .directory-head progress::-moz-progress-bar {
   background: var(--action);
 }
+.owner-desk.members-shell {
+  & .directory-head {
+    margin-bottom: 18px;
+    gap: 18px;
+  }
+  & .directory-head strong,
+  & .member-name {
+    font-size: 22px;
+    letter-spacing: -0.04em;
+    overflow-wrap: anywhere;
+  }
+  & .directory-head small,
+  & td small {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  & .member-open {
+    display: block;
+    text-align: left;
+    min-height: 44px;
+    color: var(--action);
+    font-weight: 650;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  & .member-open:hover,
+  & .member-template {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  & .member-template {
+    display: inline-block;
+    margin-left: 8px;
+    color: var(--action);
+  }
+  & .member-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px 10px;
+    padding: 20px 0;
+    border-block: 1px solid var(--line);
+  }
+  & .member-facts dt {
+    color: var(--muted);
+  }
+  & .member-facts dd {
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  & .transfer {
+    margin-top: 22px;
+  }
+  & .toolbar select {
+    max-width: 100%;
+  }
+  & .toolbar form {
+    flex-basis: 100%;
+  }
+  & td {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 760px) {
+    & .member-open {
+      text-align: right;
+    }
+    & td span {
+      text-align: right;
+    }
+    & .toolbar select {
+      flex: 1 1 135px;
+      min-width: 0;
+    }
+  }
+}

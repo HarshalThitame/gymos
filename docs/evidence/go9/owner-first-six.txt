@@ -1,0 +1,6 @@
+Owner shell passed mixed
+Owner shell passed today
+Owner shell passed noCRM
+Owner shell passed directory
+Owner shell passed operations
+Owner shell passed finance

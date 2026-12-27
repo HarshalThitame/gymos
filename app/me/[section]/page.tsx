@@ -3,7 +3,7 @@ import { requireGym } from "@/server/portal-host";
 import { sections } from "@/features/member-portal/schema";
 import MemberPortal from "@/features/member-portal/portal";
 export const metadata = {
-  title: "GYMOS · Member",
+  title: "GYMCREST · Member",
   manifest: "/me/manifest.webmanifest",
   icons: { apple: "/me/icon?size=192" },
 };

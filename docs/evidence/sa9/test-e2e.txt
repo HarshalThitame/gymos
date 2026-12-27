@@ -1,0 +1,53 @@
+
+> gymos@0.1.0 test:e2e /media/rutik-thitame/New/Harshal/Dev.Work/gymos
+> playwright test
+
+[WebServer] (node:1118742) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 28 tests using 4 workers
+
+(node:1118853) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1118852) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1118859) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1118851) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 [desktop] › tests/e2e/access.spec.ts:4:1 › untrusted host and forged origin fail closed (1.3s)
+  ✓   4 [desktop] › tests/e2e/home.spec.ts:4:1 › production shell is readable without horizontal scrolling (1.2s)
+  ✓   1 [desktop] › tests/e2e/assurance.spec.ts:2:1 › each rendered document has a fresh script policy and working hydration (2.9s)
+  ✓   5 [desktop] › tests/e2e/access.spec.ts:20:1 › signup is scoped to the accounts host (1.3s)
+(node:1119444) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   8 [mobile] › tests/e2e/access.spec.ts:4:1 › untrusted host and forged origin fail closed (622ms)
+  ✓   9 [mobile] › tests/e2e/access.spec.ts:20:1 › signup is scoped to the accounts host (1.0s)
+  ✓   6 [desktop] › tests/e2e/home.spec.ts:21:1 › themes, responsive layout and accessible chart (4.8s)
+  ✓  11 [desktop] › tests/e2e/home.spec.ts:54:1 › keyboard, form validation and temporary member list (1.6s)
+  ✓   3 [desktop] › tests/e2e/marketing.spec.ts:4:1 › marketing desk, calculator, pricing and owner signup (8.0s)
+  ✓   7 [desktop] › tests/e2e/access.spec.ts:32:1 › directory rejects non-gym hosts (6.4s)
+  ✓  12 [desktop] › tests/e2e/home.spec.ts:75:1 › shell navigation and feedback (1.4s)
+  ✓  13 [desktop] › tests/e2e/marketing.spec.ts:42:1 › marketing routes, demo navigation and origin isolation (1.6s)
+(node:1119946) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  14 [desktop] › tests/e2e/access.spec.ts:52:1 › website routes reject reserved hosts (1.8s)
+  ✓  16 [desktop] › tests/e2e/access.spec.ts:67:1 › member portal shell and install assets require a gym host (207ms)
+(node:1119975) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  17 [desktop] › tests/e2e/access.spec.ts:85:1 › leads and preferences reject platform hosts (131ms)
+  ✓  10 [mobile] › tests/e2e/access.spec.ts:32:1 › directory rejects non-gym hosts (6.7s)
+  ✓  19 [mobile] › tests/e2e/home.spec.ts:4:1 › production shell is readable without horizontal scrolling (1.0s)
+  ✓  15 [mobile] › tests/e2e/assurance.spec.ts:2:1 › each rendered document has a fresh script policy and working hydration (2.1s)
+  ✓  18 [desktop] › tests/e2e/access.spec.ts:96:1 › operations routes isolate platform and gym origins (2.3s)
+  ✓  20 [mobile] › tests/e2e/access.spec.ts:52:1 › website routes reject reserved hosts (1.8s)
+  ✓  23 [mobile] › tests/e2e/access.spec.ts:67:1 › member portal shell and install assets require a gym host (300ms)
+  ✓  24 [mobile] › tests/e2e/access.spec.ts:85:1 › leads and preferences reject platform hosts (77ms)
+  ✓  25 [mobile] › tests/e2e/access.spec.ts:96:1 › operations routes isolate platform and gym origins (1.2s)
+  ✓  21 [mobile] › tests/e2e/home.spec.ts:21:1 › themes, responsive layout and accessible chart (4.4s)
+  ✓  26 [mobile] › tests/e2e/home.spec.ts:54:1 › keyboard, form validation and temporary member list (983ms)
+  ✓  27 [mobile] › tests/e2e/home.spec.ts:75:1 › shell navigation and feedback (842ms)
+  ✓  22 [mobile] › tests/e2e/marketing.spec.ts:4:1 › marketing desk, calculator, pricing and owner signup (6.9s)
+  ✓  28 [mobile] › tests/e2e/marketing.spec.ts:42:1 › marketing routes, demo navigation and origin isolation (606ms)
+
+  28 passed (24.3s)

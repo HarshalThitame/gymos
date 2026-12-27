@@ -25,6 +25,11 @@ try {
     };
     await page.route("**/api/access", route => {
       const req = route.request(), body = req.postDataJSON();
+      if (body.action === "session" && audience === "platform") return route.fulfill({json:{state:"platform"}});
+      if (["dashboard","operations"].includes(body.action) && audience === "platform") return route.fulfill({status:503});
+      if (body.action === "session" && audience === "owner")
+        return route.fulfill({json:{state:"gym",grants:[{id:"9cedcddb-4ef9-4f47-89b3-05444f51ebf9",code:"Main",
+          role:"owner",directory:true,reports:true,website:true,leads:true}]}});
       if (body.action === "portal") return route.fulfill({json:{expires:Date.now()/1000+300}});
       if (body.action === "preferences") return route.fulfill({json:{enabled:false,consented:false,session:"fixture"}});
       if (body.action !== "emailCenter") return route.fulfill({status:403});
@@ -36,7 +41,7 @@ try {
       return route.fulfill({json:fixture});
     });
     await page.goto("http://"+(audience==="platform"?"admin.localhost":host)+":"+port+path);
-    if (audience==="platform") await button("Email").click();
+    if (audience==="platform") { await button("Open navigation").click(); await button("Email").click(); }
     if (audience!=="member") await expect(page.getByText("Queue health")).toBeVisible();
     if (audience==="platform") await expect(page.getByText(/At least 80% reserved/)).toBeVisible();
     if (audience!=="platform") {
@@ -51,9 +56,14 @@ try {
       await expect(button("Use "+account)).toBeVisible();
     }
     for (const theme of ["light","dark"]) {
-      if (theme==="dark") await button(audience==="member"?"Dark":"Dark mode").click();
+      if (audience==="owner") await button(theme==="dark"?"Dark":"Light").click();
+      else if (theme==="dark") await button(audience==="member"?"Dark":"Dark mode").click();
       for (const width of [320,390,1024]) {
         await page.setViewportSize({width,height:850});
+        await page.evaluate(async () => {
+          await new Promise(resolve => globalThis.requestAnimationFrame(resolve));
+          await Promise.allSettled(globalThis.document.getAnimations().filter(a => a instanceof globalThis.CSSTransition).map(a => a.finished));
+        });
         expect(await page.evaluate(()=>globalThis.document.documentElement.scrollWidth)).toBe(width);
         const result = await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
         expect(result.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);

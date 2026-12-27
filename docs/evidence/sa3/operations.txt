@@ -1,0 +1,4 @@
+No platform navigation or records before MFA or after revocation
+Operations MFA, support round trip, widths and axe passed
+Live Overview cleared on refresh after database grant revocation
+No platform navigation or records before MFA or after revocation

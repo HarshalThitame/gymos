@@ -1,0 +1,64 @@
+
+> gymos@0.1.0 build /media/rutik-thitame/New/Harshal/Dev.Work/gymos
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 202ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 736ms
+  Running TypeScript ...
+  Finished TypeScript in 4.1s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/37) ...
+  Generating static pages using 7 workers (9/37)
+  Generating static pages using 7 workers (18/37)
+  Generating static pages using 7 workers (27/37)
+✓ Generating static pages using 7 workers (37/37) in 263ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /admin
+├ ƒ /api/access
+├ ƒ /api/demos
+├ ƒ /api/webhooks/razorpay/saas
+├ ƒ /contact
+├ ƒ /demo
+├ ƒ /desk
+├ ƒ /desk/attendance
+├ ƒ /desk/email
+├ ƒ /desk/finance
+├ ƒ /desk/leads
+├ ƒ /desk/members
+├ ƒ /desk/memberships
+├ ƒ /desk/reports
+├ ƒ /desk/subscription
+├ ƒ /desk/support
+├ ƒ /desk/website
+├ ƒ /faq
+├ ƒ /gallery
+├ ƒ /legal/privacy
+├ ƒ /legal/refunds
+├ ƒ /legal/terms
+├ ƒ /login
+├ ƒ /me/[section]
+├ ƒ /me/icon
+├ ƒ /me/manifest.webmanifest
+├ ƒ /me/sw.js
+├ ƒ /plans
+├ ƒ /pricing
+├ ƒ /roi
+├ ƒ /signup
+├ ƒ /templates
+├ ƒ /tour
+├ ƒ /trainers
+└ ƒ /trial
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

@@ -112,7 +112,9 @@ test("operations routes isolate platform and gym origins", async ({
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", {name:"Super Admin"})).toHaveCount(0);
   }
-  await expect(page.getByText("Monthly recurring")).toHaveCount(0);
+  await expect(page.getByText("Current MRR")).toHaveCount(0);
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  await expect(page.getByRole("table")).toHaveCount(0);
   url.pathname = "/desk/support";
   expect((await page.goto(url.href))?.status()).toBe(404);
 });

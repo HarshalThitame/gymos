@@ -1,0 +1,9 @@
+gymDirectory ms [76.0, 81.0, 70.8, 79.2] median 77.6 max 81.0
+subscriptions ms [76.9, 76.3, 75.2, 71.0] median 75.8 max 76.9
+catalog ms [70.5, 68.2, 84.6, 77.4] median 74.0 max 84.6
+salesQueue ms [59.9, 62.0, 57.6, 65.9] median 61.0 max 65.9
+ticketSearch ms [64.1, 54.9, 54.2, 57.0] median 56.0 max 64.1
+auditSearch ms [57.0, 66.9, 66.2, 63.4] median 64.8 max 66.9
+overview ms [80.0, 95.3, 87.2, 80.5] median 83.8 max 95.3
+email ms [90.1, 81.2, 84.2, 77.4] median 82.7 max 90.1
+390px reduced motion, keyboard, delayed loading, disabled refresh, injected 503 and real recovery passed

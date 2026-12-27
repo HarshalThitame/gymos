@@ -52,6 +52,16 @@ begin
      begin perform dashboard('owner',b,null,null,null,null); assert false;
      exception when insufficient_privilege then null; end;
     end if;
+    if who='owner' then
+     result:=owner_directory(b,'','all','all','name',null,false);
+     assert result->>'total'='1' and result#>>'{rows,0,member_no}'=upper(loc);
+     assert not (result#>'{rows,0}' ?| array['profile_id','tenant_id','notes','pos']);
+     begin perform owner_directory(b,'','active','all','name','MISSING',false); assert false;
+     exception when sqlstate 'P0409' then null; end;
+    else
+     begin perform owner_directory(b,'','all','all','name',null,false); assert false;
+     exception when insufficient_privilege then null; end;
+    end if;
     -- Every actor attempts every other private view on their own branch.
     foreach requested in array array['owner','manager','reception','trainer','member'] loop
      if requested<>who then
@@ -60,6 +70,8 @@ begin
      end if;
     end loop;
     foreach target in array array[other,md5(case gym when 'matrix-a' then 'matrix-b' else 'matrix-a' end||i)::uuid] loop
+     begin perform owner_directory(target,'','all','all','number',null,false); assert false;
+     exception when insufficient_privilege then null; end;
      begin perform dashboard(who,target,null,null,null,null); assert false;
      exception when insufficient_privilege then null; end;
      begin perform contract_command(target,'{"op":"list","number":"1"}'); assert false;
@@ -175,5 +187,22 @@ begin
  assert (select sum((r->>'amount')::int) from jsonb_array_elements((first_page->'rows')||(tail->'rows')) r)=231;
  begin perform dashboard('member',b,'2028-01-01','2029-01-01',null,null); assert false;
  exception when sqlstate 'P0422' then null; end;
+end $$;
+reset role;
+-- Confirm owner export overflow detection and a debtor beyond the first 1,000 names.
+insert into members(tenant_id,branch_id,member_no,name,normalized_phone)
+ select tenant_id,id,'Z'||n,'Aaa Test','+919100000001' from branches
+ cross join generate_series(1001,2001) n where id=md5('matrix-a1')::uuid;
+set local role gymos_runtime;
+do $$
+declare b uuid:=md5('matrix-a1')::uuid; result jsonb;
+begin
+ perform set_config('gymos.actor',md5('matrix-a1owner')::uuid::text,true);
+ result:=owner_directory(b,'','active','all','name',null,true);
+ assert result->>'total'='1002' and jsonb_array_length(result->'rows')=1001;
+ result:=owner_directory(b,'','active','dues','name',null,false);
+ assert result->>'total'='1' and result#>>'{rows,0,due}'='12345' and result#>>'{rows,0,plan}'='WEEK';
+ result:=owner_directory(b,'Aaa','active','all','name','Z1025',false);
+ assert result#>>'{rows,0,member_no}'='Z1026' and jsonb_array_length(result->'rows')=26;
 end $$;
 rollback;

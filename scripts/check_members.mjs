@@ -24,6 +24,13 @@ try {
     },
   ]);
   const button = (name) => page.getByRole("button", { name, exact: true });
+  async function setDeskTheme(dark) {
+    const frame = page.locator(".desk-frame");
+    const expected = dark ? "dark" : "light";
+    if (await frame.getAttribute("data-theme") !== expected)
+      await button(dark ? "Dark" : "Light").click();
+    await expect(frame).toHaveAttribute("data-theme", expected);
+  }
   const field = (name) => page.getByLabel(name, { exact: true });
   page.on("response", (r) => {
     if (r.url().endsWith("/api/access") && !r.ok())
@@ -137,7 +144,7 @@ try {
         () => globalThis.document.documentElement.scrollWidth,
       ),
     ).toBe(width);
-    if (width === 1280) await button("Dark").click();
+    await setDeskTheme(width === 1280);
     const { default: AxeBuilder } = await import("@axe-core/playwright");
     const result = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
@@ -213,7 +220,7 @@ try {
         () => globalThis.document.documentElement.scrollWidth,
       ),
     ).toBe(width);
-    if (width === 1280) await button("Dark").click();
+    await setDeskTheme(width === 1280);
     const { default: AxeBuilder } = await import("@axe-core/playwright");
     const result = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
@@ -234,7 +241,7 @@ try {
   await expect(button("Check out M-001")).toBeVisible();
   for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    if (width === 1280) await button("Dark").click();
+    await setDeskTheme(width === 1280);
     expect(
       await page.evaluate(
         () => globalThis.document.documentElement.scrollWidth,
@@ -273,7 +280,7 @@ try {
   ).toHaveCount(8);
   for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    if (width === 1280) await button("Dark").click();
+    await setDeskTheme(width === 1280);
     expect(
       await page.evaluate(
         () => globalThis.document.documentElement.scrollWidth,
@@ -406,7 +413,7 @@ try {
   await expect(page.getByText(/Requested a tour/)).toBeVisible();
   for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 840 });
-    if (width === 1280) await button("Dark").click();
+    await setDeskTheme(width === 1280);
     expect(
       await page.evaluate(
         () => globalThis.document.documentElement.scrollWidth,
@@ -434,7 +441,7 @@ try {
   await expect(page.getByText(/7,999/)).toBeVisible();
   for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 840 });
-    if (width === 1280) await button("Dark").click();
+    await setDeskTheme(width === 1280);
     expect(
       await page.evaluate(
         () => globalThis.document.documentElement.scrollWidth,

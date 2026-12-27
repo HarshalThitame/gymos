@@ -1,0 +1,176 @@
+=== sa-gyms exit 0 ===
+1440 light directory, drawer, geometry, keyboard, axe passed
+1440 dark directory, drawer, geometry, keyboard, axe passed
+1280 light directory, drawer, geometry, keyboard, axe passed
+1280 dark directory, drawer, geometry, keyboard, axe passed
+1024 light directory, drawer, geometry, keyboard, axe passed
+1024 dark directory, drawer, geometry, keyboard, axe passed
+768 light directory, drawer, geometry, keyboard, axe passed
+768 dark directory, drawer, geometry, keyboard, axe passed
+390 light directory, drawer, geometry, keyboard, axe passed
+390 dark directory, drawer, geometry, keyboard, axe passed
+320 light directory, drawer, geometry, keyboard, axe passed
+320 dark directory, drawer, geometry, keyboard, axe passed
+Pagination, debounced global slug and name search, no matches and combined filters passed
+suspended
+Running mandate and subscription unchanged during suspension
+Cancel, required reason, double submit, dashboard refresh, all drill-downs and access history passed
+Retry passed
+Drawer cancellation and simulated revision conflict recovery passed
+revoke
+Revoked grant removed all directory data
+Pre-MFA, malformed request and revoked detail denied. Exactly one suspension and one restoration.
+Disposable identities and 23 directory records removed.
+=== sa-pricing exit 0 ===
+subscriptions 1440 light geometry and axe passed
+subscriptions 1440 dark geometry and axe passed
+subscriptions 1280 light geometry and axe passed
+subscriptions 1280 dark geometry and axe passed
+subscriptions 1024 light geometry and axe passed
+subscriptions 1024 dark geometry and axe passed
+subscriptions 768 light geometry and axe passed
+subscriptions 768 dark geometry and axe passed
+subscriptions 390 light geometry and axe passed
+subscriptions 390 dark geometry and axe passed
+subscriptions 320 light geometry and axe passed
+subscriptions 320 dark geometry and axe passed
+Server status and cycle combination, unchanged snapshot, zero matches and reset passed
+plans 1440 light geometry and axe passed
+plans 1440 dark geometry and axe passed
+plans 1280 light geometry and axe passed
+plans 1280 dark geometry and axe passed
+plans 1024 light geometry and axe passed
+plans 1024 dark geometry and axe passed
+plans 768 light geometry and axe passed
+plans 768 dark geometry and axe passed
+plans 390 light geometry and axe passed
+plans 390 dark geometry and axe passed
+plans 320 light geometry and axe passed
+plans 320 dark geometry and axe passed
+Current prices, version, validation, paise review, cancellation, intercepted conflict, duplicate protection and reload passed
+Pre-MFA, invalid scope and revoked catalog denied. Catalog unchanged.
+=== sa-sales exit 0 ===
+sales 1440 light geometry and axe passed
+sales 1440 dark geometry and axe passed
+sales 1280 light geometry and axe passed
+sales 1280 dark geometry and axe passed
+sales 1024 light geometry and axe passed
+sales 1024 dark geometry and axe passed
+sales 768 light geometry and axe passed
+sales 768 dark geometry and axe passed
+sales 390 light geometry and axe passed
+sales 390 dark geometry and axe passed
+sales 320 light geometry and axe passed
+sales 320 dark geometry and axe passed
+Oversized year rejected, lead created, conversation, demo and lost transitions passed
+Combined filters, paid exclusion, trial selection, empty queue, reset and add form passed
+Concurrent suspension blocked writer, then HTTP 409. Expired trial HTTP 409. No attribution, revision, activity or link audit side effects.
+Pre-MFA, invalid scope and revoked sales denied. Trial link persisted. Manual paid denied.
+=== sa-support exit 0 ===
+inbox 1440 light geometry and axe passed
+inbox 1440 dark geometry and axe passed
+inbox 1280 light geometry and axe passed
+inbox 1280 dark geometry and axe passed
+inbox 1024 light geometry and axe passed
+inbox 1024 dark geometry and axe passed
+inbox 768 light geometry and axe passed
+inbox 768 dark geometry and axe passed
+inbox 390 light geometry and axe passed
+inbox 390 dark geometry and axe passed
+inbox 320 light geometry and axe passed
+inbox 320 dark geometry and axe passed
+closed 1440 light geometry and axe passed
+closed 1440 dark geometry and axe passed
+closed 1280 light geometry and axe passed
+closed 1280 dark geometry and axe passed
+closed 1024 light geometry and axe passed
+closed 1024 dark geometry and axe passed
+closed 768 light geometry and axe passed
+closed 768 dark geometry and axe passed
+closed 390 light geometry and axe passed
+closed 390 dark geometry and axe passed
+closed 320 light geometry and axe passed
+closed 320 dark geometry and axe passed
+Keyboard filters, reply, closure, read-only history and reset passed
+Pre-MFA and revoked access denied. Closed reply and repeated closure returned 409.
+=== sa-monitor exit 0 ===
+MFA, private field exclusion, SQL capacity parity, write denial and grant revocation passed
+email 1440 light geometry and axe passed
+email 1440 dark geometry and axe passed
+email 1280 light geometry and axe passed
+email 1280 dark geometry and axe passed
+email 1024 light geometry and axe passed
+email 1024 dark geometry and axe passed
+email 768 light geometry and axe passed
+email 768 dark geometry and axe passed
+email 390 light geometry and axe passed
+email 390 dark geometry and axe passed
+email 320 light geometry and axe passed
+email 320 dark geometry and axe passed
+audit 1440 light geometry and axe passed
+audit 1440 dark geometry and axe passed
+audit 1280 light geometry and axe passed
+audit 1280 dark geometry and axe passed
+audit 1024 light geometry and axe passed
+audit 1024 dark geometry and axe passed
+audit 768 light geometry and axe passed
+audit 768 dark geometry and axe passed
+audit 390 light geometry and axe passed
+audit 390 dark geometry and axe passed
+audit 320 light geometry and axe passed
+audit 320 dark geometry and axe passed
+account 1440 light geometry, keyboard and axe passed
+account 1440 dark geometry, keyboard and axe passed
+account 1280 light geometry, keyboard and axe passed
+account 1280 dark geometry, keyboard and axe passed
+account 1024 light geometry, keyboard and axe passed
+account 1024 dark geometry, keyboard and axe passed
+account 768 light geometry, keyboard and axe passed
+account 768 dark geometry, keyboard and axe passed
+account 390 light geometry, keyboard and axe passed
+account 390 dark geometry, keyboard and axe passed
+account 320 light geometry, keyboard and axe passed
+account 320 dark geometry, keyboard and axe passed
+Read-only email, audit detail, logout cancellation, cookie clearing and second tab denial passed
+Previous session denied after sign-out
+=== sa-records exit 0 ===
+Three 36-row histories passed lookahead and uniqueness checks
+support 1440 light geometry and axe passed
+support 1440 dark geometry and axe passed
+support 1280 light geometry and axe passed
+support 1280 dark geometry and axe passed
+support 1024 light geometry and axe passed
+support 1024 dark geometry and axe passed
+support 768 light geometry and axe passed
+support 768 dark geometry and axe passed
+support 390 light geometry and axe passed
+support 390 dark geometry and axe passed
+support 320 light geometry and axe passed
+support 320 dark geometry and axe passed
+Full conversation older and newer passed
+Full activity history older and newer passed
+Full access history older and newer passed
+audit 1440 light geometry and axe passed
+audit 1440 dark geometry and axe passed
+audit 1280 light geometry and axe passed
+audit 1280 dark geometry and axe passed
+audit 1024 light geometry and axe passed
+audit 1024 dark geometry and axe passed
+audit 768 light geometry and axe passed
+audit 768 dark geometry and axe passed
+audit 390 light geometry and axe passed
+audit 390 dark geometry and axe passed
+audit 320 light geometry and axe passed
+audit 320 dark geometry and axe passed
+Status and search, dates, operator, target, audit page two and reset passed
+Pre-MFA and revoked access denied. Record reads passed.
+=== admin-performance exit 0 ===
+gymDirectory ms [171.8, 117.0, 94.4, 125.8] median 121.4 max 171.8
+subscriptions ms [105.6, 77.4, 111.6, 96.7] median 101.2 max 111.6
+catalog ms [87.9, 127.3, 120.4, 113.5] median 117.0 max 127.3
+salesQueue ms [112.2, 131.3, 118.9, 108.4] median 115.6 max 131.3
+ticketSearch ms [114.5, 106.9, 103.5, 112.3] median 109.6 max 114.5
+auditSearch ms [83.9, 89.5, 99.1, 139.9] median 94.3 max 139.9
+overview ms [128.7, 116.9, 103.3, 99.9] median 110.1 max 128.7
+email ms [115.7, 110.6, 104.1, 100.8] median 107.3 max 115.7
+390px reduced motion, keyboard, delayed loading, disabled refresh, injected 503 and real recovery passed

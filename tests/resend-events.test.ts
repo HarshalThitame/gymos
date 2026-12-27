@@ -6,7 +6,7 @@ import { receiptDatabase } from "../supabase/functions/resend-events/index";
 const secret = "whsec_" + Buffer.from(crypto.randomUUID()).toString("base64");
 const signer = new Webhook(secret);
 const provider = crypto.randomUUID();
-const sender = "Studio via GYMOS <notifications@gymos.harshalcreative.site>";
+const sender = "Studio via GYMCREST <notifications@gymos.harshalcreative.site>";
 function body(type = "delivered", from = sender, bounce = "Permanent") {
   return JSON.stringify({ type: "email." + type, data: {
     email_id: provider, from, bounce: { type: bounce }, to: ["private@example.org"],

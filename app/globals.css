@@ -155,25 +155,16 @@ b,
 }
 .wordmark {
   min-height: 76px;
-  font-size: 22px;
-  letter-spacing: -0.9px;
-  font-weight: 850;
+  font: bold 18px Georgia, serif;
+  letter-spacing: 0.04em;
   padding: 0 10px;
 }
-.brand {
-  display: flex;
-  gap: 3px;
-  transform: skew(-19deg);
+.gymcrest {
+  display: inline-flex;
   align-items: center;
-}
-.brand i {
-  background: #58e3c5;
-  width: 7px;
-  height: 19px;
-  border-radius: 1px;
-}
-.brand i:nth-child(2) {
-  height: 29px;
+  gap: 7px;
+  font: bold 16px Georgia, serif;
+  letter-spacing: .05em;
 }
 .club,
 .user {

@@ -2,7 +2,14 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { DeskShell } from "@/components/ui/desk-shell";
 import { Button, Field, Feedback } from "@/components/ui/primitives";
-import { paise, type Command, type Invoice, type Ledger } from "./schema";
+import {
+  paise,
+  splitReceipt,
+  type PeriodTotals,
+  type Command,
+  type Invoice,
+  type Ledger,
+} from "./schema";
 import "./finance.css";
 
 const formatter = new Intl.NumberFormat("en-IN", {
@@ -42,7 +49,7 @@ export default function Finance() {
   return <DeskShell title="Finance" Workspace={Workspace} />;
 }
 
-type Write = Exclude<Command, { op: "list" }>;
+type Write = Exclude<Command, { op: "list" | "period" }>;
 type Post = (c: Write) => void;
 type Search = { number?: string; before?: number };
 function Workspace({ branch }: { branch: string }) {
@@ -101,11 +108,18 @@ function Workspace({ branch }: { branch: string }) {
       const outcome = await request(branch, command, key);
       setRetry(undefined);
       setNotice(
-        outcome.receipt
-          ? "Receipt #" + outcome.receipt + " posted · " + money(outcome.amount)
-          : outcome.number
-            ? "Invoice #" + outcome.number + " issued"
-            : "Entry recorded.",
+        command.op === "close"
+          ? "Branch closed through " + command.month.slice(0, 7)
+          : command.op === "payExpense"
+            ? "Expense payment recorded."
+            : outcome.receipt
+              ? "Receipt #" +
+                outcome.receipt +
+                " posted · " +
+                money(outcome.amount)
+              : outcome.number
+                ? "Invoice #" + outcome.number + " issued"
+                : "Entry recorded.",
       );
       await refresh(search);
     } catch (e) {
@@ -152,7 +166,7 @@ function Workspace({ branch }: { branch: string }) {
               {[
                 ["Collections", data.summary.collected],
                 ["Refunds", data.summary.refunded],
-                ["Expenses", data.summary.spent],
+                ["Expenses incurred", data.summary.spent],
               ].map(([label, value]) => (
                 <div className="panel" key={label}>
                   {label}
@@ -161,6 +175,9 @@ function Workspace({ branch }: { branch: string }) {
               ))}
             </div>
           </section>
+        )}
+        {data?.summary && (
+          <Reconciliation branch={branch} ledger={data} post={post} />
         )}
         <form
           className="panel"
@@ -202,9 +219,16 @@ function Workspace({ branch }: { branch: string }) {
                 <h3>
                   {data.pending.terms.code} · {money(data.pending.terms.price)}
                 </h3>
-                <p>Internal ledger · {data.pending.terms.inclusiveTax
-                  ? "Included tax " + money(data.pending.terms.inclusiveTax.paise) + " (" + data.pending.terms.inclusiveTax.bps / 100 + "%)"
-                  : "No tax policy recorded for this membership."}</p>
+                <p>
+                  Internal ledger ·{" "}
+                  {data.pending.terms.inclusiveTax
+                    ? "Included tax " +
+                      money(data.pending.terms.inclusiveTax.paise) +
+                      " (" +
+                      data.pending.terms.inclusiveTax.bps / 100 +
+                      "%)"
+                    : "No tax policy recorded for this membership."}
+                </p>
                 <p>Pending membership · Starts {data.pending.start}</p>
                 {data.pending.start < data.today ? (
                   <p>Cancel and reissue the past start date in Memberships.</p>
@@ -231,6 +255,7 @@ function Workspace({ branch }: { branch: string }) {
                 issue one.
               </p>
             )}
+            <SplitPayment ledger={data} post={post} />
             {invoices.map((i) => (
               <InvoiceCard key={i.id} ledger={data} invoice={i} post={post} />
             ))}
@@ -267,6 +292,7 @@ function Workspace({ branch }: { branch: string }) {
                     reference: f.reference!,
                     reason: f.reason!,
                     date: f.date!,
+                    paidOn: f.paidOn || undefined,
                   })
                 }
               >
@@ -285,19 +311,59 @@ function Workspace({ branch }: { branch: string }) {
                   />
                 </label>
                 <Amount />
+                <label>
+                  Paid on (blank if unpaid)
+                  <input type="date" name="paidOn" max={data.today} />
+                </label>
                 <Reference label="Evidence reference" />
                 <Reason />
               </Entry>
             </details>
             {!data.expenses?.length && <p>No recorded expenses.</p>}
-            {data.expenses?.map((x, n) => (
-              <article key={n}>
+            {!!data.expenses?.length && (
+              <p>Latest 25 expenses by incurred date</p>
+            )}
+            {data.expenses?.map((x) => (
+              <article key={x.id}>
                 <strong>
                   {money(x.amount)} · {x.name}
                 </strong>
                 <p>
                   {x.incurred_on} · {x.reason} · {x.evidence}
                 </p>
+                {x.paid_on ? (
+                  <p>Paid on {x.paid_on}</p>
+                ) : (
+                  <details>
+                    <summary>Unpaid · record payment date</summary>
+                    <Entry
+                      title="Mark as paid"
+                      submit={(f) =>
+                        post({
+                          op: "payExpense",
+                          expense: x.id,
+                          paidOn: f.paidOn!,
+                        })
+                      }
+                    >
+                      <label>
+                        Payment date
+                        <input
+                          name="paidOn"
+                          type="date"
+                          min={x.incurred_on}
+                          max={data.today}
+                          defaultValue={data.today}
+                          required
+                        />
+                      </label>
+                      <label className="confirmation">
+                        <input type="checkbox" required />I verified this
+                        expense was paid
+                      </label>
+                    </Entry>
+                  </details>
+                )}
               </article>
             ))}
           </section>
@@ -410,7 +476,10 @@ function InvoiceCard({
         Issued {money(i.total)} · Net paid {money(i.net)} ·{" "}
         {i.credited ? "Credit due" : "Due"} {i.due_date}
       </p>
-      <p>Recorded tax {money(i.tax)} · Internal ledger record. GST invoicing is unavailable.</p>
+      <p>
+        Recorded tax {money(i.tax)} · Internal ledger record. GST invoicing is
+        unavailable.
+      </p>
       <h3>Balance {money(i.due)}</h3>
       {i.payments.map((p) => (
         <article key={p.id}>
@@ -537,5 +606,210 @@ function InvoiceCard({
         </details>
       )}
     </article>
+  );
+}
+
+function Reconciliation({
+  branch,
+  ledger,
+  post,
+}: {
+  branch: string;
+  ledger: Ledger;
+  post: Post;
+}) {
+  const current = ledger.today.slice(0, 7);
+  const [month, setMonth] = useState(current);
+  const [invoice, setInvoice] = useState("");
+  const [result, setResult] = useState<PeriodTotals>();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  function reset() {
+    setResult(undefined);
+    setError("");
+  }
+  async function review() {
+    reset();
+    setLoading(true);
+    try {
+      setResult(
+        await request(branch, {
+          op: "period",
+          month: month + "-01",
+          invoice: invoice || undefined,
+        }),
+      );
+    } catch (e) {
+      setError(
+        e instanceof Rejected
+          ? e.message
+          : "Unable to load this month. Try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+  return (
+    <section className="panel gc-period">
+      <h2>Monthly reconciliation</h2>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void review();
+        }}
+      >
+        <label>
+          Ledger month
+          <input
+            type="month"
+            required
+            max={current}
+            value={month}
+            disabled={loading}
+            onChange={(e) => {
+              reset();
+              setMonth(e.target.value);
+            }}
+          />
+        </label>
+        <label>
+          Review scope
+          <select
+            disabled={loading}
+            value={invoice}
+            onChange={(e) => {
+              reset();
+              setInvoice(e.target.value);
+            }}
+          >
+            <option value="">Entire branch</option>
+            {ledger.invoices?.map((i) => (
+              <option key={i.id} value={i.id}>
+                Invoice #{i.number}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button type="submit" disabled={loading}>
+          {loading ? "Checking…" : "Review month"}
+        </Button>
+      </form>
+      {error && <p role="alert">{error}</p>}
+      {result && (
+        <div>
+          <div className="row flex-wrap">
+            <h3>
+              {month} · {invoice ? "Invoice" : "Branch"}
+            </h3>
+            <strong role="status">
+              {result.closed ? "Closed" : "Open"} · {result.discrepancies}{" "}
+              discrepancies
+            </strong>
+          </div>
+          <dl>
+            {(
+              [
+                ["Opening dues", result.opening],
+                ["Invoices issued", result.issued],
+                ["Adjustments", result.adjusted],
+                ["Received", result.received],
+                ["Refunded", result.refunded],
+                ["Closing dues", result.closing],
+                ["Expenses incurred", result.incurred],
+                ["Expenses paid", result.paid],
+                ["Net cash", result.netCash],
+              ] as const
+            ).map(([label, n]) =>
+              n === undefined ? null : (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{money(n)}</dd>
+                </div>
+              ),
+            )}
+          </dl>
+          {!invoice && (
+            <p>
+              Net cash equals receipts less refunds and expenses paid. Unpaid
+              costs count only when paid.
+            </p>
+          )}
+          {!invoice &&
+            ledger.owner &&
+            !result.closed &&
+            month < current &&
+            result.discrepancies === 0 && (
+              <details>
+                <summary>Close accounting period</summary>
+                <p>
+                  Closing locks this month and all earlier months for this
+                  branch. After the first close, close months in order. This
+                  cannot be undone.
+                </p>
+                <Entry
+                  title="Confirm closure"
+                  submit={() => post({ op: "close", month: result.month })}
+                >
+                  <label className="confirmation">
+                    <input required type="checkbox" />I reviewed the branch
+                    totals through {month}
+                  </label>
+                </Entry>
+              </details>
+            )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function SplitPayment({ ledger, post }: { ledger: Ledger; post: Post }) {
+  const due = ledger.invoices?.filter((i) => i.due > 0) ?? [];
+  if (ledger.archived || due.length < 2) return null;
+  return (
+    <details>
+      <summary>Split one receipt across invoices</summary>
+      <p>Enter shares for 2–10 invoices on this page. Leave the rest blank.</p>
+      <Entry
+        title="Post split receipt"
+        submit={(f) =>
+          post({
+            op: "receive",
+            member: ledger.member!,
+            method: f.method as "cash" | "bank" | "upi",
+            reference: f.reference!,
+            confirmed: true,
+            ...splitReceipt(due, f),
+          })
+        }
+      >
+        {due.map((i) => (
+          <label key={i.id}>
+            Invoice #{i.number} · due {money(i.due)}
+            <input
+              type="number"
+              step="0.01"
+              min="0.01"
+              max={i.due / 100}
+              name={i.id}
+            />
+          </label>
+        ))}
+        <label>
+          Method
+          <select name="method">
+            <option value="cash">Cash</option>
+            <option value="upi">UPI</option>
+            <option value="bank">Bank transfer</option>
+          </select>
+        </label>
+        <Amount />
+        <Reference label="Unique payment reference" />
+        <label className="confirmation">
+          <input type="checkbox" required />I verified receipt of the full
+          amount
+        </label>
+      </Entry>
+    </details>
   );
 }

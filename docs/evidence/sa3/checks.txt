@@ -1,0 +1,9 @@
+lint exit 0
+typecheck exit 0
+test exit 0
+test:e2e exit 0
+Final harness lint exit 0
+Operations harness lint exit 0
+Full local Auth harness exit 0
+Git diff whitespace check exit 0
+No errors detected in compressed data of docs/evidence/sa2/GYMOS-SA2-review.zip.

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GYMOS · SA-2 application review</title>
+<style>
+  body {margin:0 auto;max-width:1900px;padding:3vw;background:#0b1421;color:#f5f8ff;font:15px/1.55 system-ui,sans-serif}
+  h1 {font-size:clamp(24px,3vw,40px);letter-spacing:-.04em;margin:8px 0}
+  h2 {font-size:16px}
+  p {color:#bdcbdd;max-width:90ch}
+  b,a {color:#64e2cd}
+  label {display:inline-grid;gap:4px;margin:0 14px 8px 0}
+  select {font:inherit;color:inherit;background:#152337;border:1px solid #526479;border-radius:8px;padding:9px}
+  main {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  img {width:100%;height:auto;vertical-align:top;border-radius:8px}
+  @media(max-width:760px){main{grid-template-columns:1fr}}
+</style>
+<b>GYMOS · SA-2</b>
+<h1>Management shell review</h1>
+<p>Authenticated Chromium captures from the local application using disposable test accounts. Open any image for its original size. Concept D uses synthetic data. The application stays on Subscriptions until dashboard implementation is approved.</p>
+<label>Viewport
+<select id="size">
+<option>1440</option><option>1280</option><option>1024</option><option>768</option><option>390</option><option>320</option>
+<option value="compact">Collapsed sidebar</option><option value="drawer">Mobile drawer</option><option value="profile">Profile menu</option>
+</select></label>
+<label>Compare
+<select id="compare"><option value="both">App light and dark</option><option value="light">Concept D and app · light</option><option value="dark">Concept D and app · dark</option></select></label>
+<main></main>
+<script>
+const size = document.querySelector('#size')
+const compare = document.querySelector('#compare')
+function render(){
+  const view = size.value
+  compare.disabled = !Number(view)
+  const ref = !compare.disabled && compare.value !== 'both'
+  const paths = ref ? [['Concept D', '../../../design/sa1.5/shots/',compare.value],['Application','',compare.value]] : [['Application','','light'],['Application','','dark']]
+  document.querySelector('main').replaceChildren(...paths.map(([label,path,theme])=>{
+    const section = document.createElement('section')
+    const title = document.createElement('h2')
+    title.textContent = label+' · '+theme
+    const link = document.createElement('a')
+    const img = document.createElement('img')
+    img.alt = title.textContent+' '+view
+    img.src = link.href = path+view+'-'+theme+'.png'
+    link.append(img)
+    section.append(title,link)
+    return section
+  }))
+}
+document.addEventListener('change',render)
+render()
+</script>
+</html>

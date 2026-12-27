@@ -1,0 +1,2 @@
+28 gallery selections, 31 unique decoded images
+Gallery width passed at 320 and 1440

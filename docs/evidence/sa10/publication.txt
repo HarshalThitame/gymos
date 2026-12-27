@@ -1,0 +1,3 @@
+Real browser publication acknowledged with exactly one request
+Isolated production server and migrated PostgreSQL: version increment, one paisa, retirement and single audit verified
+Shared local catalog unchanged

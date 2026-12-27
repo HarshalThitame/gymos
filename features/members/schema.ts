@@ -30,7 +30,15 @@ export const recordSchema = z.strictObject({
   status,
 });
 export type RecordInput = z.infer<typeof recordSchema>;
-export type Member = RecordInput & { id: string; revision: number };
+export type Member = RecordInput & {
+  id: string;
+  revision: number;
+  last_day?: string | null;
+  phase?: string | null;
+  plan?: string | null;
+  visits?: number;
+  due?: number;
+};
 export type Report = {
   issues: { row: number; message: string }[];
   warnings: number[];
@@ -40,6 +48,9 @@ export type Report = {
   saved?: number;
 };
 export type Directory = {
+  total?: number;
+  today?: string;
+  zone?: string;
   used: number;
   cap: number;
   transfer: boolean;
@@ -47,6 +58,20 @@ export type Directory = {
   next: string | null;
 };
 const filter = {
+  owner: z
+    .strictObject({
+      filter: z.enum([
+        "all",
+        "eligible",
+        "ending",
+        "expired",
+        "dues",
+        "visited",
+        "ready",
+      ]),
+      sort: z.enum(["number", "name", "end", "dues"]),
+    })
+    .optional(),
   query: z.string().trim().max(100),
   status: z.enum(["all", "active", "archived"]),
 };

@@ -1,0 +1,2 @@
+36 comparison selections loaded and decoded, two images each
+Gallery width checked at 1440 and 320

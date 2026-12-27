@@ -1,10 +1,13 @@
 "use client";
 
+import { DeskShell } from "@/components/ui/desk-shell";
+import { MailMonitor } from "./operations/monitor";
+import { PageHeader, LoadingSkeleton } from "@/components/management/controls";
 import { useEffect, useState } from "react";
 
 type Audience = "member" | "owner" | "platform";
 type Command = { op: "read" } | { op: "reply" | "consent"; enabled: boolean };
-type Snapshot = {
+export type Snapshot = {
   session: string;
   enabled: boolean;
   blocked: boolean;
@@ -35,22 +38,32 @@ type Snapshot = {
   history: { kind: string; status: string; created_at: string; attempt: number }[];
 };
 
+class AccessDenied extends Error {}
+
 async function request(audience: Audience, command: Command, session?: string, signal?: AbortSignal): Promise<Snapshot> {
   const response = await fetch("/api/access", {
     method: "POST", cache: "no-store", signal,
     headers: { "Content-Type": "application/json", ...(session ? { "X-Member-Session": session } : {}) },
     body: JSON.stringify({ action: "emailCenter", audience, command }),
   });
+  if (response.status === 403 || response.status === 401) throw new AccessDenied("Access denied. Check your account and sign in again.");
   if (!response.ok) throw new Error(response.status === 422
     ? "Delivery unavailable. Check your plan and verified address."
-    : response.status === 403 ? "Access denied. Check your account and sign in again."
     : "Could not confirm your settings. Refresh before trying again.");
   return response.json();
 }
 
 const date = (value: string | null) => value ? new Date(value).toLocaleString("en-IN") : "No run recorded";
 
-export default function EmailCenter({ audience }: { audience: Audience }) {
+function OwnerWorkspace() {
+  return <EmailCenter audience="owner" />;
+}
+
+export function OwnerEmail() {
+  return <DeskShell title="Email" Workspace={OwnerWorkspace} />;
+}
+
+export default function EmailCenter({ audience, onDenied }: { audience: Audience; onDenied?: () => void }) {
   const [data, set] = useState<Snapshot>();
   const [error, fail] = useState("");
   const [busy, lock] = useState(true);
@@ -61,10 +74,14 @@ export default function EmailCenter({ audience }: { audience: Audience }) {
     const ctrl = new AbortController();
     request(audience, { op: "read" }, undefined, ctrl.signal)
       .then(set)
-      .catch(() => { if (!ctrl.signal.aborted) fail("Email settings unavailable. Check access and refresh."); })
+      .catch(error => {
+        if (ctrl.signal.aborted) return;
+        if (error instanceof AccessDenied) onDenied?.();
+        fail("Email settings unavailable. Check access and refresh.");
+      })
       .finally(() => { if (!ctrl.signal.aborted) lock(false); });
     return () => ctrl.abort();
-  }, [audience]);
+  }, [audience, onDenied]);
 
   async function update(command: Command) {
     if (busy) return;
@@ -75,12 +92,24 @@ export default function EmailCenter({ audience }: { audience: Audience }) {
       set(await request(audience, command, data?.session));
       notify(command.op !== "read");
     } catch (e) {
+      if (e instanceof AccessDenied) onDenied?.();
       set(undefined);
       fail(e instanceof TypeError ? "Connection lost. Refresh to check your settings." : (e as Error).message);
     } finally {
       lock(false);
     }
   }
+
+  if (audience === "platform") return (
+    <section className="grid min-w-0 gap-4" aria-label="Email" aria-busy={busy}>
+      <PageHeader title="Email across all gyms">
+        <button className="btn" disabled={busy} onClick={() => update({ op: "read" })}>Refresh email</button>
+      </PageHeader>
+      {busy && <LoadingSkeleton />}
+      {error && <p role="alert">Email monitoring unavailable. Refresh to try again.</p>}
+      {!busy && data && <MailMonitor data={data} />}
+    </section>
+  );
 
   return (
     <section className={member ? "panel" : "my-6 grid min-w-0 gap-4"} aria-label="Email" aria-busy={busy}>
@@ -92,8 +121,8 @@ export default function EmailCenter({ audience }: { audience: Audience }) {
       {error && <p role="alert">{error}</p>}
       {data && (member || owner) && (
         <div className="grid min-w-0 gap-4 md:grid-cols-2">
-          <article className="grid min-w-0 content-start gap-3">
-            {owner && <h3 className="font-bold">Your trial reminders</h3>}
+          <article className={owner ? "panel grid min-w-0 content-start gap-3 [overflow-wrap:anywhere]" : "grid min-w-0 content-start gap-3"}>
+            {owner && <h3 className="font-bold">Your gym subscription trial</h3>}
             <p>{member ? "Email me on the due date and 3 and 7 days later if a balance remains." : "Email me 7, 3 and 1 days before the gym trial ends."}</p>
             <p>Optional · {data.enabled ? "On" : "Off"}. Receipts and account emails are unaffected.</p>
             {data.blocked && <p>Delivery is suspended.</p>}
@@ -102,7 +131,7 @@ export default function EmailCenter({ audience }: { audience: Audience }) {
               {data.enabled ? "Unsubscribe from" : "Allow"} {member ? "payment" : "trial"} reminders
             </button>
           </article>
-          {owner && <article className="grid min-w-0 content-start gap-3">
+          {owner && <article className="panel grid min-w-0 content-start gap-3 [overflow-wrap:anywhere]">
             <h3 className="font-bold">Verified Reply-To</h3>
             <p>Current mailbox · {data.reply ?? "Off"}</p>
             <p>Using your verified address shares it with recipients of gym emails across all branches.</p>
@@ -114,35 +143,24 @@ export default function EmailCenter({ audience }: { audience: Audience }) {
         </div>
       )}
       {data && !member && <>
-        <article className="grid gap-3">
+        <article className="panel grid gap-3">
           <h3 className="text-lg font-bold">Queue health</h3>
-          {!owner && data.capacity && <>
-            <p role="status" className="font-bold">
-              {data.capacity.status === "ready" ? "Capacity available" :
-                data.capacity.status === "low" ? "Warning · At least 80% reserved" :
-                "Sending stopped · Budget " + data.capacity.status}
-            </p>
-            <p>Reserved attempts · Last 24 hours {data.capacity.day_used} / {data.capacity.daily_cap}
-              {" · "}Last 31 days {data.capacity.month_used} / {data.capacity.monthly_cap}</p>
-            <p>Allocation expires · {data.capacity.expires_at ? date(data.capacity.expires_at) : "No allocation"}</p>
-            <p>Automation monitor · {data.incident ? "Open incident" : "No open incident"} · Last check {date(data.checked)}</p>
-          </>}
-          {!owner && <p>Scheduler · Last start {date(data.started)} · Last completion {date(data.completed)}
-            {data.expired && " · Lease expired"}</p>}
+          <p>Includes assigned branches and your gym notices. Queued messages are waiting to send.</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             {([["Queued",data.queued],["Due now",data.due],["Sending",data.sending],["Expired leases",data.stale],["Uncertain",data.uncertain]] as const).map(([label,n]) =>
               <div className="metric" key={label}><strong className="block">{n}</strong>{label}</div>)}
           </div>
         </article>
-        <article className="grid gap-3">
+        <article className="panel grid gap-3">
           <h3 className="text-lg font-bold">Delivery · Jobs created in the last 30 days</h3>
+          <p>Provider acceptance does not confirm delivery. Uncertain messages need review before any resend.</p>
           <p>{data.usage} accepted by provider · {data.delivered} delivered · {data.failed} failed or blocked</p>
           <div className="flex flex-wrap gap-2">
             {Object.entries(data.outcomes).map(([state,n]) => <span className="rounded-lg bg-background px-3 py-2 capitalize" key={state}>{state} · {n}</span>)}
             {!Object.keys(data.outcomes).length && "No email activity yet."}
           </div>
         </article>
-        {owner && <article>
+        {owner && <article className="panel">
           <h3 className="text-lg font-bold">Delivery history · Latest 25</h3>
           <p>Assigned branches and your own gym notices. Times are local to this device.</p>
           {!data.history.length && <p>No messages yet.</p>}

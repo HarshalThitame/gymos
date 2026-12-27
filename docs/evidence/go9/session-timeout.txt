@@ -1,0 +1,7 @@
+ERROR:  canceling statement due to statement timeout
+CONTEXT:  SQL function "resolve_host" during startup
+SQL function "scope" statement 1
+SQL function "grants_for_actor" statement 1
+SQL function "allowed" statement 1
+SQL function "portal_branch" statement 1
+Time: 25000.432 ms (00:25.000)

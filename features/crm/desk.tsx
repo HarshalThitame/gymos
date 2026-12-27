@@ -8,7 +8,7 @@ import "./leads.css";
 const next: Record<Stage, Stage[]> = {
   new: ["new", "contacted", "lost"],
   contacted: ["contacted", "visit", "lost"],
-  visit: ["visit", "converted", "lost"],
+  visit: ["visit", "lost"],
   converted: [],
   lost: [],
 };
@@ -18,11 +18,11 @@ const date = (value: string) =>
     dateStyle: "medium",
     timeStyle: "short",
   });
-async function request(
+async function request<T = Inbox>(
   branch: string,
   command: object,
   signal?: AbortSignal,
-): Promise<Inbox> {
+): Promise<T> {
   const r = await fetch("/api/access", {
     method: "POST",
     cache: "no-store",
@@ -33,7 +33,7 @@ async function request(
   if (!r.ok)
     throw Error(
       r.status === 409
-        ? "Another staff member updated this lead. Refresh and review."
+        ? "Check for a changed lead, occupied trial slot or duplicate member. Refresh before retrying."
         : r.status === 422
           ? "Check stage, assignee and future time within one year."
           : r.status === 429
@@ -51,7 +51,7 @@ function Card({
 }: {
   lead: Lead;
   staff: Inbox["staff"];
-  save: (fields: object) => void;
+  save: (fields: {op: string} & Record<string, unknown>) => void;
 }) {
   const [stage, set] = useState(l.stage);
   const terminal = !next[stage].length;
@@ -72,6 +72,46 @@ function Card({
           {staff.find((s) => s.id === l.assignee)?.label ?? "Reassign staff"}
         </p>
       )}
+      {l.trialAt && <p className="trial-time">Trial · {date(l.trialAt)} IST
+        {!next[l.stage].length && " · Closed"}</p>}
+      {l.stage === "converted" && <p>{l.member ? "Registered in Members" : "No linked registration"}</p>}
+      {(l.stage === "contacted" || l.stage === "visit") && (
+        <details>
+          <summary>{l.trialAt ? "Reschedule trial" : "Book trial"}</summary>
+          <form onSubmit={e => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            save({op:"book", id:l.id, revision:l.revision, assignee:f.get("staff"),
+              at:new Date(f.get("slot") + "+05:30").toISOString()});
+          }}>
+            <p>Choose a future half-hour slot. This also sets the next follow-up.</p>
+            <label>Trial time (IST)<input required name="slot" type="datetime-local" step="1800" /></label>
+            <label>Trial host<select required name="staff" defaultValue={l.assignee ?? staff.find(s=>s.me)?.id}>
+              {staff.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+            </select></label>
+            <Button type="submit" className="primary">Confirm trial</Button>
+          </form>
+        </details>
+      )}
+      {l.stage === "visit" && (
+        <details>
+          <summary>Convert to member</summary>
+          <form onSubmit={e => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            save({op:"convert", id:l.id, revision:l.revision, number:f.get("number"),
+              name:f.get("name"), adult:f.has("adult"), reviewed:f.has("reviewed")});
+          }}>
+            <p>Create an active member with {l.phone}. Plans and email preferences are separate.</p>
+            <label>Member number<input name="number" required maxLength={32} pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]*" /></label>
+            <label>Full name<input name="name" required minLength={2} maxLength={100} /></label>
+            <label className="flex items-center gap-2"><input type="checkbox" name="adult" required />I confirmed this person is 18 or older and wants to join.</label>
+            <label className="flex items-center gap-2"><input type="checkbox" name="reviewed" />I checked Members and confirmed a shared phone belongs to a different person.</label>
+            <Button type="submit" className="primary">Register member</Button>
+          </form>
+        </details>
+      )}
+      {l.stage === "new" && <p>Record contact to book a trial.</p>}
       {l.history && (
         <details>
           <summary>Recent activity</summary>
@@ -151,7 +191,10 @@ function Card({
   );
 }
 function Workspace({ branch }: { branch: string }) {
-  const [query, change] = useState({ filter: "", skip: 0 });
+  const [query, change] = useState(() => {
+    const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
+    return { filter: params.get("branch") === branch && params.get("filter") === "due" ? "due" : "", skip: 0 };
+  });
   const [result, set] = useState<{ data?: Inbox; error?: string }>({});
   const [busy, lock] = useState(false);
   const [notice, notify] = useState("");
@@ -176,10 +219,16 @@ function Workspace({ branch }: { branch: string }) {
     notify("");
     change({ filter, skip });
   }
-  async function save(fields: object) {
+  async function save(fields: {op: string} & Record<string, unknown>) {
     lock(true);
     notify("");
     try {
+      if (fields.op !== "update") {
+        await request<unknown>(branch, fields);
+        load(fields.op === "book" ? "visit" : "converted");
+        notify(fields.op === "book" ? "Trial booked." : "Member registered. Find them in Members.");
+        return;
+      }
       const updated = await request(branch, {
         ...fields,
         skip: query.skip,
@@ -201,6 +250,9 @@ function Workspace({ branch }: { branch: string }) {
   }
   return (
     <fieldset disabled={busy} className="lead-inbox">
+      <div className="panel">
+        <h2>Enquiries &amp; trials</h2>
+        <p>Record contact, arrange a visit and register the member after their visit.</p>
       <div className="row flex-wrap">
         <label>
           Show leads
@@ -212,6 +264,7 @@ function Workspace({ branch }: { branch: string }) {
           </select>
         </label>
         <Button onClick={() => load(query.filter, query.skip)}>Refresh</Button>
+      </div>
       </div>
       {error && <p role="alert">{error}</p>}
       <div role="status">{busy ? "Saving…" : notice}</div>

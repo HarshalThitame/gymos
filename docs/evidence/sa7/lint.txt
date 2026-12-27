@@ -1,0 +1,3 @@
+
+> gymos@0.1.0 lint /media/rutik-thitame/New/Harshal/Dev.Work/gymos
+> eslint . --max-warnings=0

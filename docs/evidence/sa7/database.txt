@@ -1,0 +1,37 @@
+waiting for server to start.... done
+server started
+Seeded 2000 tenants
+1
+/work/assurance.dump: OK
+Matched row counts and content digests for 77 tables
+0
+0
+0|0
+0
+paused|0|0|0|0|
+0
+Recovered database: tests/db/automation.sql
+Recovered database: tests/db/branch_matrix.sql
+Recovered database: tests/db/commercial.sql
+Recovered database: tests/db/desk.sql
+Recovered database: tests/db/email_center.sql
+Recovered database: tests/db/email_outbox.sql
+Recovered database: tests/db/grants.sql
+Recovered database: tests/db/identity.sql
+Recovered database: tests/db/mail_scheduler.sql
+Recovered database: tests/db/mail_snapshot.sql
+Recovered database: tests/db/marketing.sql
+Recovered database: tests/db/operations.sql
+psql:tests/db/operations.sql:133: NOTICE:  SA7 foreign reply and close, stale reply and repeated closure denied
+Recovered database: tests/db/platform_gyms.sql
+psql:tests/db/platform_gyms.sql:86: NOTICE:  23 gyms, global search, combined filters, aggregate counts, detail, denial, duplicate, restore and history passed
+Recovered database: tests/db/preview_hosts.sql
+Recovered database: tests/db/pricing.sql
+psql:tests/db/pricing.sql:43: NOTICE:  SA5 paise, version retirement, audit, stale write denial, MRR and mandate preservation passed
+Recovered database: tests/db/revocation.sql
+Recovered database: tests/db/sales_queue.sql
+psql:tests/db/sales_queue.sql:52: NOTICE:  SA6 queue, lookup, duplicate, manual paid, host, MFA and revocation passed
+Recovered database: tests/db/session_guards.sql
+Recovered database: tests/db/subscription_filters.sql
+psql:tests/db/subscription_filters.sql:48: NOTICE:  SA5 status, cycle, count, page boundary, snapshot, host, MFA and revocation passed
+Restore and verification elapsed seconds: 10

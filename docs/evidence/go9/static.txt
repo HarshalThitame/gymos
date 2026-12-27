@@ -1,0 +1,16 @@
+=== lint exit 0 ===
+> eslint . --max-warnings=0
+=== types exit 0 ===
+> next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+=== unit exit 0 ===
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+ Test Files  32 passed (32)
+      Tests  360 passed (360)
+   Start at  00:45:35
+   Duration  3.23s (import 56%, tests 34%, transform 6%, worker 3%)
+    Isolate  32 workers spawned · ~300ms startup each (spawn + environment, per file)
+             at least ~1.07s faster with isolate: false — reuses workers across files instead of one per file

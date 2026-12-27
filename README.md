@@ -1,6 +1,6 @@
-# GYMOS · Fitness Business Operating System
+# GYMCREST · Fitness Business Operating System
 
-India-first subscription software for gym operators. Working brand. The root shows a synthetic design preview. Verified owners can register a gym locally through the accounts host.
+India-first subscription software for gym operators. The root shows a synthetic design preview. Verified owners can register a gym locally through the accounts host.
 
 Start with [instructions](AGENTS.md), [execution plan](PLANS.md), [status](docs/PROGRESS.md) and [phase gates](docs/ROADMAP.md).
 

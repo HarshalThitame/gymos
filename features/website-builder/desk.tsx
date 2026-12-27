@@ -126,6 +126,7 @@ function Editor({ branch }: { branch: string }) {
   return (
     <>
       <div className="row flex-wrap">
+        <h2 className="text-xl font-bold">Website builder</h2>
         Draft {data.revision} ·{" "}
         {data.published ? (
           <a href="/" target="_blank" rel="noreferrer">
@@ -135,8 +136,11 @@ function Editor({ branch }: { branch: string }) {
           "Offline"
         )}
       </div>
-      <fieldset disabled={busy} className="grid min-w-0 gap-4">
-        <form
+      <p className="panel">{dirty ? "Unsaved changes · Save before publishing." : "Only published versions are public."} Website name and hours are independent of Settings.
+        {!data.owner && " Ask an owner to publish."}</p>
+      <fieldset disabled={busy} className="panel grid min-w-0 gap-4">
+        <h2 className="font-bold">Design &amp; public details</h2>
+        <form className="site-fields"
           onSubmit={(e) => {
             e.preventDefault();
             void send("save", { fields });
@@ -182,7 +186,7 @@ function Editor({ branch }: { branch: string }) {
               />
             </label>
           ))}
-          <Button type="submit" disabled={!dirty}>
+          <Button className="primary" type="submit" disabled={!dirty}>
             Save draft
           </Button>
         </form>
@@ -191,6 +195,7 @@ function Editor({ branch }: { branch: string }) {
           Separate plans and trainers with |. Use a 10-digit phone or
           international number. Save text before changing photos.
         </p>
+        <h2 className="font-bold">Photos &amp; branding</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           {slots.map((slot) => (
             <div key={slot}>
@@ -220,7 +225,7 @@ function Editor({ branch }: { branch: string }) {
         </div>
         {data.owner && (
           <div className="row flex-wrap">
-            <Button disabled={dirty} onClick={() => send("publish")}>
+            <Button className="primary" disabled={dirty} onClick={() => send("publish")}>
               Publish saved draft
             </Button>
             {data.published && (

@@ -1,20 +1,15 @@
 import type { Directory, Report } from "./schema";
-export type Branch = {
-  id: string;
-  code: string;
-  directory: boolean;
-  reports: boolean;
-  website: boolean;
-  leads: boolean;
-};
-export async function request(branch?: string, command?: object) {
+export async function request(
+  branch: string,
+  command: object,
+  signal?: AbortSignal,
+) {
   const response = await fetch("/api/access", {
     method: "POST",
+    signal,
     headers: { "Content-Type": "application/json" },
     cache: "no-store",
-    body: JSON.stringify(
-      branch ? { action: "members", branch, command } : { action: "session" },
-    ),
+    body: JSON.stringify({ action: "members", branch, command }),
   });
   if (!response.ok) {
     if (response.status === 409)
@@ -28,18 +23,12 @@ export async function request(branch?: string, command?: object) {
   }
   return response;
 }
-export async function branches(): Promise<Branch[]> {
-  const session = await (await request()).json();
-  const allowed = (session.grants ?? []).filter((g: Branch) => g.directory);
-  return [
-    ...new Map<string, Branch>(allowed.map((g: Branch) => [g.id, g])).values(),
-  ];
-}
 export async function list(
   branch: string,
   command: object,
+  signal?: AbortSignal,
 ): Promise<Directory> {
-  return (await request(branch, { op: "list", ...command })).json();
+  return (await request(branch, { op: "list", ...command }, signal)).json();
 }
 export async function change(branch: string, command: object): Promise<Report> {
   return (await request(branch, command)).json();

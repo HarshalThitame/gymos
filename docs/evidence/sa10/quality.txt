@@ -1,0 +1,15 @@
+staging-app over 812b59b plus uncommitted working tree
+corepack pnpm typecheck exit 0
+corepack pnpm build exit 0
+corepack pnpm test exit 0
+corepack pnpm test:e2e exit 0
+corepack pnpm lint exit 0
+bash scripts/assurance/run.sh restore exit 0
+Before migration the isolated probe printed two FAIL notices. See initial/trial-contract.txt.
+Final restore including trial_eligibility.sql exit 0
+Isolated probe.sh against corrected migrations exit 0
+Fixed 4500 transaction database workload exit 0
+scripts/test_sales.py with concurrent suspension exit 0
+Full auth and records replay exit 0 after normal throttle expiry
+Login, performance and isolated catalog publication checks passed
+Final lint exit 0 after all test scripts

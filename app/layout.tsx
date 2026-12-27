@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "GYMOS",
+  title: "GYMCREST",
   robots: { index: false, follow: false },
 };
 

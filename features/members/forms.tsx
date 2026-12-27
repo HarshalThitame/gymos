@@ -69,7 +69,10 @@ export function MemberForm({ branch, op, member, done }: Props) {
       else setReport(result);
     } catch (e) {
       setError(message(e));
-      if (importing) setReport(undefined);
+      if (importing) {
+        setReviewed(false);
+        setReport(undefined);
+      }
     } finally {
       setBusy(false);
     }
@@ -81,7 +84,8 @@ export function MemberForm({ branch, op, member, done }: Props) {
           <>
             <p>
               Use an exported CSV or single-sheet XLSX as a template. Add new
-              numbers only. Maximum 1 MB and 1,000 records.
+              numbers only. Maximum 1 MB and 1,000 records. Confirm within 15
+              minutes. A new preview replaces your last one in this branch.
             </p>
             <code>member_no, name, phone, status</code>
             <p>

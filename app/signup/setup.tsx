@@ -16,7 +16,7 @@ export const headings = {
   plan: "Choose a trial plan",
   brand: "Make it yours",
   workspace: "Owner workspace",
-  expired: "Trial ended",
+  expired: "Access restricted",
 };
 
 export function Workspace({
@@ -53,7 +53,10 @@ export function Workspace({
         </div>
       </div>
       {data.step === "expired" ? (
-        <p>Access is restricted. Your setup has been retained.</p>
+        <p>
+          Your gym setup is saved. {accounts ? "Sign in at your gym to" : "Use the links below to"} review the subscription,
+          export members or open a support ticket.
+        </p>
       ) : (
         <>
           <p>
@@ -84,20 +87,20 @@ export function Workspace({
               </p>
             </>
           )}
-          {accounts && (
-            <Button
-              className="primary"
-              onClick={() => {
-                const url = new URL("/login", location.origin);
-                url.hostname = data.domain;
-                location.assign(url.href);
-              }}
-            >
-              Sign in at {data.domain}
-              <ArrowRight />
-            </Button>
-          )}
         </>
+      )}
+      {accounts && (
+        <Button
+          className="primary"
+          onClick={() => {
+            const url = new URL("/login", location.origin);
+            url.hostname = data.domain;
+            location.assign(url.href);
+          }}
+        >
+          Sign in at {data.domain}
+          <ArrowRight />
+        </Button>
       )}
     </div>
   );

@@ -95,3 +95,16 @@ it("requires adult confirmation and rejects forged scope", () => {
     memberAction.safeParse({ ...data, tenant_id: base.branch }).success,
   ).toBe(false);
 });
+
+it("limits owner directory filters, ordering and cursor to the supported contract", () => {
+  const parse = (owner: object, after = "A-25") => memberAction.safeParse({
+    action: "members", branch: "12345678-1234-4123-8123-123456789abc",
+    command: { op: "list", status: "all", query: "", owner, after },
+  }).success;
+  const options = { filter: "ready", sort: "end" };
+  expect(parse(options)).toBe(true);
+  expect(parse({ ...options, tenant: "other" })).toBe(false);
+  expect(parse({ ...options, sort: "phone" })).toBe(false);
+  expect(parse({ ...options, filter: "private" })).toBe(false);
+  expect(parse(options, "invalid cursor")).toBe(false);
+});

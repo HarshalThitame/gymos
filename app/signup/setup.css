@@ -138,3 +138,55 @@
 .accounts .panel {
   border-top: 4px solid #10645d;
 }
+
+.accounts .setup-progress {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.accounts .setup-progress progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--action);
+}
+
+.shell.accounts.owner-setup {
+  --canvas: #f4f5f2;
+  --ink: #131412;
+  --muted: #585b54;
+  --action: #426500;
+  --line: #dedfd9;
+  background: var(--canvas);
+}
+.shell.accounts.owner-setup[data-theme="dark"] {
+  --canvas: #000;
+  --card: #070707;
+  --ink: #fff;
+  --muted: #aaa;
+  --line: #262626;
+  --action: #c1fa42;
+  --on-action: #101608;
+}
+.owner-setup .panel {
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.owner-setup .plan:has(:checked) {
+  background: color-mix(in srgb, var(--action) 9%, var(--card));
+}
+.owner-setup .plan small {
+  display: block;
+  color: var(--muted);
+}
+.owner-setup .setup-progress progress {
+  appearance: none;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--line);
+}
+.owner-setup progress::-webkit-progress-bar { background: var(--line); }
+.owner-setup progress::-webkit-progress-value { background: var(--action); }
+.owner-setup progress::-moz-progress-bar { background: var(--action); }

@@ -1,0 +1,164 @@
+.owner-today {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  & :is(article, section) {
+    padding: clamp(14px, 2vw, 24px);
+    border-radius: 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    min-width: 0;
+  }
+  & h2 {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+  }
+  & small,
+  & article div,
+  & > .ot-row {
+    color: var(--muted);
+    font-size: 13px;
+    display: block;
+  }
+  & .ot-row,
+  & article div,
+  & .ot-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  & .ot-row {
+    justify-content: space-between;
+  }
+  & .ot-actions {
+    margin-top: 18px;
+  }
+  & .ot-cards,
+  & .ot-body {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  & article:first-child {
+    background: #c1fa42;
+    color: #101608;
+    border-color: transparent;
+  }
+  & article:first-child strong {
+    color: #101608;
+  }
+  & article:first-child :is(div, small) {
+    color: #354410;
+  }
+  & article strong,
+  & .ot-trend > strong {
+    display: block;
+    font-size: clamp(26px, 3vw, 42px);
+    letter-spacing: -0.055em;
+    margin: 14px 0 6px;
+    line-height: 1.15;
+    font-weight: 600;
+  }
+  & .ot-body {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+  & .ot-trend {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  & .ot-item {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  & .ot-item small {
+    margin-top: 4px;
+  }
+  & .ot-attention strong {
+    font-size: 21px;
+    letter-spacing: -0.04em;
+  }
+  & a:not(.btn) {
+    color: var(--action);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  & details,
+  & p {
+    margin: 18px 0;
+  }
+  & summary {
+    cursor: pointer;
+  }
+  & .ot-plot {
+    display: flex;
+    position: relative;
+    gap: 5%;
+    padding: 0 2%;
+    height: 174px;
+    margin: 24px 0 40px;
+    background: repeating-linear-gradient(
+      to top,
+      var(--line) 0 1px,
+      transparent 1px 25%
+    );
+  }
+  & .ot-plot div {
+    flex: 1;
+    position: relative;
+    text-align: center;
+  }
+  & .ot-plot i {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--muted);
+  }
+  & .ot-plot b {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    background: var(--muted);
+    border-radius: 6px;
+  }
+  & .ot-plot div:last-child b {
+    background: var(--action);
+  }
+  & .ot-plot span {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    width: 100%;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  @media (max-width: 900px) {
+    & .ot-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    & .ot-body {
+      grid-template-columns: 100%;
+    }
+    & .ot-trend {
+      grid-row: auto;
+    }
+  }
+  @media (max-width: 480px) {
+    & article div {
+      font-size: 12px;
+      gap: 5px;
+    }
+    & article strong {
+      font-size: 22px;
+    }
+    & .btn {
+      font-size: 13px;
+      padding-inline: 10px;
+    }
+  }
+}

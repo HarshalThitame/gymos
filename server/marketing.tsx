@@ -16,7 +16,7 @@ export async function isMarketing() {
   );
 }
 export const marketingMeta = {
-  title: "GYMOS · Gym management software for India",
+  title: "GYMCREST · Gym management software for India",
   description:
     "Manage memberships, collections, check-ins and renewals in one gym workspace.",
 };

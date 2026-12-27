@@ -1,0 +1,3 @@
+dd52aa11109c6db6d67f9fe1a440001b9928150489480c5c6a938e3a8fe02d52  supabase/migrations/20261225001000_trial_link_eligibility.sql
+DO
+t|t

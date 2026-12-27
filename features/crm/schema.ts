@@ -39,7 +39,7 @@ export const leadsAction = z.strictObject({
         ...query,
         id: z.uuid(),
         revision: z.int().positive(),
-        stage: z.enum(stages),
+        stage: z.enum(stages).exclude(["converted"]),
         note: z
           .string()
           .trim()
@@ -50,7 +50,7 @@ export const leadsAction = z.strictObject({
         assignee: z.uuid().optional(),
       })
       .refine((c) =>
-        ["converted", "lost"].includes(c.stage)
+        c.stage === "lost"
           ? !c.due && !c.assignee
           : !!c.due && !!c.assignee,
       ),

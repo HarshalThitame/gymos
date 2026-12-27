@@ -7,7 +7,7 @@ export const events = [
 ] as const;
 type Event = typeof events[number] | "renewal";
 const copy: Record<Event, [string, string, string, string, string]> = {
-  trial: ["Subscription", "Your GYMOS trial ends soon", "Choose a subscription before your trial ends to keep using GYMOS.", "View subscription", "/desk/subscription"],
+  trial: ["Subscription", "Your GYMCREST trial ends soon", "Choose a subscription before your trial ends to keep using GYMCREST.", "View subscription", "/desk/subscription"],
   dues: ["Billing", "Outstanding membership balance", "Review your balance and contact reception to arrange payment.", "View billing", "/me/receipts"],
   invoice: ["Billing", "Your invoice is ready", "Review the charges and any payments already made in your member account.", "View billing", "/me/receipts"],
   receipt: ["Billing", "Payment received", "Your gym recorded your payment. You can find your receipt in your member account.", "View receipts", "/me/receipts"],
@@ -16,7 +16,7 @@ const copy: Record<Event, [string, string, string, string, string]> = {
   membership_cancelled: ["Membership", "Membership cancelled", "Your gym recorded this cancellation. Contact reception if you did not request it.", "View membership", "/me/pass"],
   renewal: ["Membership", "Membership renewal reminder", "Contact reception to renew and keep your access active.", "View my pass", "/me/pass"],
   ticket_opened: ["Support", "We received your request", "Your support ticket is open. Sign in to follow the conversation.", "View tickets", "/desk/support"],
-  ticket_reply: ["Support", "You have a new reply", "The GYMOS support team replied to your ticket. Sign in to read the message.", "Read reply", "/desk/support"],
+  ticket_reply: ["Support", "You have a new reply", "The GYMCREST support team replied to your ticket. Sign in to read the message.", "Read reply", "/desk/support"],
   ticket_resolved: ["Support", "Your ticket is closed", "You can still review the conversation in your support history.", "View tickets", "/desk/support"],
 };
 const facts = z.strictObject({
@@ -51,9 +51,9 @@ export async function renderEmail(event: Event, raw: unknown, days?: 1|7) {
   const f = facts.parse(raw);
   const support = event.startsWith("ticket_") || event === "trial";
   const [category, subject, description, action, path] = copy[event];
-  const name = support ? "GYMOS" : f.gym;
+  const name = support ? "GYMCREST" : f.gym;
   const display = name.replace(/[^\p{L}\p{M}\p{N} &'-]/gu," ").replace(/\s+/g," ").trim();
-  const sender = support || !display || display.toUpperCase()==="GYMOS" ? "GYMOS" : display+" via GYMOS";
+  const sender = support || !display || ["GYMOS", "GYMCREST"].includes(display.toUpperCase()) ? "GYMCREST" : display+" via GYMCREST";
   const host = f.host && z.hostname().safeParse(f.host).success && /\.[a-z]{2,}$/i.test(f.host)
     && !/\.(localhost|local)$/i.test(f.host) ? "https://"+f.host : "";
   const url = host && host+path;
@@ -78,7 +78,7 @@ export async function renderEmail(event: Event, raw: unknown, days?: 1|7) {
   const prefs = event==="trial" ? "To unsubscribe, open Email settings in your gym desk." : event==="renewal" || event==="dues" ? "To stop reminders, open Preferences in your member app." : "";
   const prefLink = prefs && host ? host+(event==="trial" ? "/desk/email" : "/me/preferences") : "";
   const text = [name, title,body,...rows.map(([k,v])=>k+": "+v),url && action+" — "+url,
-    reply && "Contact "+reply,prefs,prefLink,"GYMOS"].filter(Boolean).join("\n\n");
+    reply && "Contact "+reply,prefs,prefLink,"GYMCREST"].filter(Boolean).join("\n\n");
   const html=`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title>${subject}</title><style>
@@ -102,6 +102,6 @@ ${url?`<a href="${url}" class="btn" style="display:inline-block;background:#115e
 ${reply?`<p>Contact <a class="accent" style="color:#115e59" href="mailto:${escape(reply)}">${escape(reply)}</a></p>`:""}
 <div class="sub" style="border-top:1px solid #94a3b8;margin-top:28px;padding-top:18px;color:#435465;font-size:14px">
 ${prefs?`<p style="margin:0 0 16px">${prefLink?`<a class="accent" href="${prefLink}" style="color:#115e59">Manage reminders or unsubscribe</a>.`:prefs}</p>`:""}
-<strong style="letter-spacing:2px">GYMOS</strong></div></td></tr></table></td></tr></table></body></html>`;
+<strong style="letter-spacing:2px">GYMCREST</strong></div></td></tr></table></td></tr></table></body></html>`;
   return {sender,subject,html,text,...(reply?{reply_to:reply}:{}),...(image?{attachments:[image]}:{})};
 }

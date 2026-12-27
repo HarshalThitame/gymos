@@ -1,0 +1,315 @@
+.gd {
+  container-type: inline-size;
+  min-width: 0;
+}
+.gd .mg-cards {
+  margin-bottom: var(--gap);
+}
+.gd .mg-filters {
+  display: grid;
+  grid-template-columns: minmax(170px, 1fr) auto auto auto auto;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.gd .field {
+  margin: 0;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.ops .gd .mg-filters :is(input, select) {
+  background: var(--card);
+  border: var(--border);
+  height: 44px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.gd .mg-filters label,
+.gd .mg-meta {
+  font-size: var(--small);
+  color: var(--muted);
+}
+.gd-meta,
+.gd-pager,
+.gd-tools,
+.gd-identity,
+.gd-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.gd-meta {
+  border-top: var(--border);
+  padding: 14px 0;
+  font-size: var(--small);
+  color: var(--muted);
+}
+.gd-meta p {
+  font-weight: 650;
+  color: var(--ink);
+}
+.gd-list table {
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.gd-list :is(th, td) {
+  padding: 12px 8px;
+  text-align: left;
+}
+.gd-list th {
+  background: var(--canvas);
+  font-size: var(--small);
+}
+.gd-list th:first-child {
+  width: 22%;
+}
+.gd-list th:nth-child(3) {
+  width: 115px;
+}
+.gd-list th:last-child {
+  width: 174px;
+  text-align: right;
+}
+.gd-list small {
+  display: block;
+  font-size: var(--small);
+  color: var(--muted);
+  margin-top: 4px;
+}
+.gd-list strong,
+.gd-sections strong {
+  font-weight: 650;
+}
+.gd .gd-actions .btn {
+  padding: 6px 10px;
+  font-size: var(--body);
+  flex: 1;
+}
+.gd-actions .mg-menu > button {
+  width: 38px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.gd-actions .mg-menu > button svg:first-child {
+  display: block;
+}
+.gd-actions .mg-menu > button svg:last-child {
+  display: none;
+}
+.gd-actions .mg-menu-content {
+  padding: 6px;
+  width: 170px;
+}
+.gd-actions .mg-menu-content button {
+  width: 100%;
+  font-weight: 600;
+  color: var(--ink);
+}
+.gd-actions button:hover {
+  background: var(--hover);
+}
+.gd-pager {
+  border-top: var(--border);
+  padding-top: 16px;
+  color: var(--muted);
+  font-size: var(--small);
+}
+.gd-loading {
+  min-height: 240px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.gd-loading:after {
+  content: "";
+  height: 185px;
+  background: repeating-linear-gradient(
+    var(--canvas) 0 48px,
+    transparent 48px 64px
+  );
+}
+.gd-identity,
+.gd-confirm {
+  border-radius: 10px;
+  background: var(--canvas);
+  padding: 14px;
+  margin: 16px 0;
+}
+.gd-identity > div {
+  flex: 1;
+}
+.gd h3 {
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.gd .dialog-inner {
+  overflow-wrap: anywhere;
+}
+.gd-tools {
+  flex-wrap: wrap;
+}
+.gd-sections {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.gd-sections section {
+  border-top: var(--border);
+  padding-top: 15px;
+}
+.gd-sections h3 {
+  margin-bottom: 8px;
+}
+.gd-sections dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 9px 12px;
+}
+.gd-sections dt {
+  color: var(--muted);
+}
+.gd-sections dd {
+  text-align: right;
+}
+.gd-history > div {
+  border-left: 3px solid var(--action);
+  padding-left: 12px;
+  margin-top: 12px;
+}
+.gd .btn.gd-danger {
+  background: #ac263f;
+  color: white;
+}
+.gd .dialog-inner form {
+  margin: 18px 0 0;
+}
+.gd .dialog-inner > p + p {
+  margin-top: 10px;
+}
+.gd .mg-detail .drawer {
+  max-width: 100vw;
+}
+@media (min-width: 701px) {
+  .gd .gd-expanded .drawer {
+    width: min(850px, 100vw);
+  }
+  .gd-expanded .gd-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .gd-expanded .gd-history {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 700px) {
+  .gd-expand.btn {
+    display: none;
+  }
+  .gd .dialog-inner {
+    padding: 16px;
+  }
+  .gd .mg-card > div {
+    font-size: 12px;
+  }
+}
+@container (max-width:905px) {
+  .gd .mg-filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .gd .field {
+    grid-column: 1/-1;
+  }
+  .gd-list table,
+  .gd-list tbody {
+    display: block;
+  }
+  .gd-list thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .gd-list tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+    margin-bottom: 16px;
+  }
+  .gd-list tr {
+    display: block;
+    border: var(--border);
+    padding: 10px 14px;
+    border-radius: 10px;
+  }
+  .gd-list td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 0;
+    padding: 6px 0;
+    text-align: right;
+    gap: 8px;
+  }
+  .gd-list td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: var(--small);
+    flex: none;
+  }
+  .gd-list td:first-child,
+  .gd-list td:last-child {
+    display: block;
+    text-align: left;
+  }
+  .gd-list td:first-child {
+    border-bottom: var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 4px;
+    font-size: 15px;
+  }
+  .gd-list small {
+    margin: 0;
+  }
+  .gd-list .gd-actions {
+    margin-top: 4px;
+  }
+}
+@container (max-width:680px) {
+  .gd .mg-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .gd-list tbody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gd .mg-filters select {
+    padding: 4px;
+    font-size: 12px;
+  }
+  .gd-pager .btn {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .gd-pager svg {
+    display: none;
+  }
+  .gd-list tr {
+    padding: 9px;
+  }
+}
+@container (max-width:340px) {
+  .gd .mg-filters label:has(select:nth-child(1)) {
+    font-size: 11px;
+  }
+  .gd .mg-filters select {
+    font-size: 11px;
+    padding: 2px;
+  }
+  .gd .mg-card > div {
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,5 @@
+Local gymos only. Schema-only pg_dump including grants. Ignored comments, random restrict directives, SET lines and blank lines. Fresh replay uses auth.users.email varchar(255).
+Local-only index retained: CREATE INDEX inbox_pending ON gymos.webhook_events USING btree (created_at) WHERE (state = 'pending'::text);
+Fresh matches local after excluding that one index. SHA256: d296275da097fb1bb9fa2d0f6a9a75f8b4f61a1df600a59370a4f3687a76ee61
+Before 38 of 44. Reconciled local versions: 20261224030000, 20261224083000, 20261224120000, 20261224160000, 20261225001000, 20261226120100
+After 44 of 44, no extra versions. gymos schema identical before and after.

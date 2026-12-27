@@ -250,9 +250,21 @@ try:
         op="saveHours", revision=hours["revision"], days=["06:00-20:00"]*7))
     print("All three staff registrations through invoice and manager hours passed", flush=True)
     print("Invitation binding, replay, escalation and live revocation passed",flush=True)
+    def check_platform_shell(authorized):
+        subprocess.run(["node", "scripts/check_shell.mjs"],
+                       input=json.dumps([port, c.cookies.get("gymos"), authorized]),
+                       text=True, check=True)
     assert login(c,2,"admin.localhost")["state"]=="mfa"
+    check_platform_shell(False)
     assert confirm(c,call(c,"enroll",domain="admin.localhost"),"admin.localhost")["state"]=="platform"
-    assert call(c,"dashboard",view="platform",domain="admin.localhost")["metrics"]["gyms"]>=1
+    check_platform_shell(True)
+    snapshot=call(c,"dashboard",view="platform",domain="admin.localhost")
+    assert snapshot["metrics"]["gyms"]==int(sql("select count(*) from gymos.tenants"))
+    assert snapshot["metrics"]["openTickets"]==int(sql("select count(*) from gymos.support_tickets where not closed"))
+    sales=call(c,"operations",domain="admin.localhost",command={"op":"list","tab":"sales","page":0})
+    assert sales["summary"]==json.loads(sql("select coalesce(json_object_agg(stage,n),'null'::json) from (select stage,count(*) n from gymos.sales_leads group by stage) s"))
+    print("Gyms, open tickets and every sales aggregate matched independent SQL",flush=True)
+    call(a,"dashboard",403,view="platform")
     call(a,"operations",403,command={"op":"list","tab":"tenants","page":0})
     overview=call(c,"emailCenter",domain="admin.localhost",audience="platform",command={"op":"read"})
     assert not overview["history"] and "account" not in overview and "capacity" in overview
@@ -275,6 +287,15 @@ try:
     call(a,"reports",403,branch=branch)
     call(a,"dashboard",403,view="owner",branch=branch)
     assert call(a,"subscription",branch=branch,command={"op":"read"})["cap"]==0
+    with subprocess.Popen(["node","scripts/check_revocation.mjs"],stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE,text=True) as browser:
+        print(json.dumps([port,c.cookies.get("gymos")]),file=browser.stdin,flush=True)
+        assert browser.stdout.readline().strip()=="ready"
+        sql(f"delete from gymos.platform_admins where profile_id='{admin}'")
+        print("revoked",file=browser.stdin,flush=True)
+        assert browser.wait(timeout=30)==0
+    print("Live Overview cleared on refresh after database grant revocation",flush=True)
+    check_platform_shell(False)
     print("Platform MFA, support, revocation, entitlement and recovery controls passed")
 finally:
     # Only UUIDs created for this run, never truncate shared tables.

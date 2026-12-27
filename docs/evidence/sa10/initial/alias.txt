@@ -1,0 +1,26 @@
+waiting for server to start.... done
+server started
+Seeded 2000 tenants
+1
+/work/assurance.dump: OK
+Matched row counts and content digests for 77 tables
+0
+0
+0|0
+0
+paused|0|0|0|0|
+0
+Recovered database: tests/db/automation.sql
+Recovered database: tests/db/branch_matrix.sql
+Recovered database: tests/db/commercial.sql
+psql:tests/db/commercial.sql:65: ERROR:  column reference "t.id" is ambiguous
+LINE 2:     join tenants t on t.id=s.tenant_id
+                              ^
+DETAIL:  It could refer to either a PL/pgSQL variable or a table column.
+QUERY:  SELECT 1 from saas_subscriptions s
+    join tenants t on t.id=s.tenant_id
+    where s.id=(c->>'subscription')::uuid and t.active and s.status='trialing'
+    for update of s,t
+CONTEXT:  PL/pgSQL function operations(jsonb) line 54 at PERFORM
+SQL statement "SELECT operations(cmd)"
+PL/pgSQL function inline_code_block line 28 at PERFORM

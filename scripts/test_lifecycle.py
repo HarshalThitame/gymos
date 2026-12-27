@@ -156,6 +156,19 @@ def main():
         local_auth.sql("create role supabase_admin login superuser;")
         for migration in sorted((root / "supabase/migrations").glob("*.sql")):
             local_auth.sql("begin;\n" + migration.read_text() + "\ncommit;")
+            if os.getenv("GYMOS_GO9") == "1":
+                print("Replayed", migration.name, flush=True)
+        if os.getenv("GYMOS_GO9") == "1":
+            # Use the fresh network-isolated database so shared mail usage cannot change assertions.
+            for suite in sorted((root / "tests/db").glob("*.sql")):
+                if suite.name == "automation.sql":
+                    continue  # Includes the deferred provider settlement job.
+                subprocess.run(
+                    ["docker", "exec", "-i", instance, "psql", "-U", "supabase_admin",
+                     "-d", "postgres", "-XqAt", "-v", "ON_ERROR_STOP=1"],
+                    input=suite.read_text(), text=True, check=True,
+                )
+                print("Passed", suite.name, flush=True)
         admin("update mail_budget set daily_cap=10,monthly_cap=10,reviewed_at=now(),expires_at=now()+interval '1 hour';")
         for cancelled in (False, True):
             journey(cancelled)

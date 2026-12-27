@@ -1,4 +1,5 @@
 "use client";
+import { Brand } from "@/components/crest";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, Feedback } from "@/components/ui/primitives";
@@ -195,7 +196,7 @@ export default function MemberPortal({ section }: { section: Section }) {
     <div className="shell member-app" data-theme={dark ? "dark" : "light"}>
       <main>
         <div className="row flex-wrap">
-          <strong>GYMOS</strong>
+          <Brand />
           <Button onClick={() => theme(!dark)}>
             {dark ? "Light" : "Dark"}
           </Button>

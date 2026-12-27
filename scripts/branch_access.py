@@ -27,7 +27,7 @@ def verify_foreign_branch(call, client, sql, role="owner"):
             measure=dict(**fitness_subject, day="2027-01-01", revision=0, metric="weight", unit="kg", value=70),
             log=dict(**fitness_subject, day="2027-01-01", revision=0, plan=subject, position=1, reps=[10])),
         "deskAdmin": dict(staff={}, settings={}, cancel=dict(id=subject), remove=dict(id=subject),
-                          save=dict(name="Test", address="Test Road", revision=0)),
+                          save=dict(expectedName="Test", name="Test", address="Test Road", revision=0)),
         "members": dict(list=lookup, create=dict(**contact, member_no="B2", adult=True),
                         edit=dict(**contact, **version), archive=version, restore=version,
                         preview=upload, export=dict(**lookup, format="csv")),

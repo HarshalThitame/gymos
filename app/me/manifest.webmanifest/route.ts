@@ -4,8 +4,8 @@ export async function GET() {
   return Response.json(
     {
       id: "/me/pass",
-      name: "GYMOS Member",
-      short_name: "Gym pass",
+      name: "GYMCREST Member",
+      short_name: "GYMCREST",
       scope: "/me/",
       start_url: "/me/pass",
       display: "standalone",

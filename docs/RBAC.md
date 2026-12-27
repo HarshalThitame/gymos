@@ -92,3 +92,22 @@ Only a database operator manages capacity. Runtime, mail, receipt and monitor ro
 
 ### Scheduler wake-up
 The mail worker can consume a valid unexpired nonce once. Only the staging scheduler issues nonces. No direct grants on limits were added. The signed request supplies no recipient or job selector.
+
+## SA-4 · Platform directory
+
+Both gymDirectory and gymDetail require admin origin, live platform grant, confirmed identity and AAL2. Owner contacts are limited to verified active owner emails. Membership usage is aggregate only. No gym role gains platform visibility. Existing revision and audit requirements apply to status changes. [Scope](SA4.md).
+
+## SA-5 · Subscription reads
+
+The filtered read enforces platform host and calls the existing tenant list gate before returning data. Live grant, elevated assurance, tenant list audit and operations throttling remain in effect. Catalog changes retain the existing version lock and audit reason. [SA-5 tests](SA5.md).
+
+SA-6 salesQueue and trialLookup require a live platform admin on the admin host with AAL2. Trial results contain slug, plan code, deadline and subscription ID only. The selector filters eligibility at read time. Existing linkTrial checks lead stage, revision, subscription existence and uniqueness. It does not recheck active trial eligibility. Manual paid advances fail schema and database checks.
+
+SA-7 keeps ticket status selection in the platform UI. The existing list enforces the platform grant or scoped gym owner entitlement on every request. Only the platform inbox offers these filters. The database checks tenant scope, revision and open state on reply and close. No new permission or grant.
+
+SA-8 uses platform AAL2 and existing grants for aggregate email and audit reads. The platform cannot change email consent or reply addresses. The account query parameter confers no access. Logout is scoped to the current session.
+
+SA-9 records requires the platform host, AAL2, a verified, non-deleted and non-banned identity and a current platform_admins grant. The records tab is outside the tenant support exception. Only gym access changes, sales activities, ticket messages and the platform audit fields are exposed. No member, payment or message sender profile lookup is added.
+
+## GO-1 owner desk
+[Branch selection and navigation](GO1.md) use current session grants grouped by branch. Never derive branch actions from another branch. Directory entitlement and subscription recovery are separate. Server policies remain authoritative.

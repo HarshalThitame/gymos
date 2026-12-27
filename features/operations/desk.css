@@ -79,3 +79,101 @@
 .ops :is(form, fieldset, article, details) {
   min-inline-size: 0;
 }
+.sa-funnel {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+}
+.management .ops .sa-funnel button {
+  display: grid;
+  text-align: left;
+  cursor: pointer;
+  padding: 12px;
+}
+.management .ops .sa-funnel button[aria-pressed="true"],
+.management .ops .sa-trial button[aria-pressed="true"] {
+  outline: 2px solid var(--action);
+  color: var(--action);
+}
+.ops form.sa-filters,
+.ops form.sa-create {
+  margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  align-items: end;
+}
+.ops form.sa-filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+}
+.ops .sa-filters .sa-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.ops .sa-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--action);
+}
+
+.management .ops .support-thread header {
+  padding: 0;
+  margin-bottom: 16px;
+}
+.support-thread blockquote {
+  border-radius: 0 var(--control-radius) var(--control-radius) 0;
+}
+.support-thread blockquote[data-staff="true"] {
+  background: var(--tint);
+  margin-left: min(5%, 36px);
+}
+.support-thread blockquote strong {
+  font-size: var(--small);
+}
+.support-thread form .btn {
+  justify-self: start;
+}
+.support-thread textarea {
+  min-height: 84px;
+}
+
+.sa-monitor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--gap);
+}
+.sa-monitor progress {
+  accent-color: var(--action);
+  height: 10px;
+}
+
+.ops form.sa-records {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: end;
+}
+.ops form.sa-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  flex: 1 1 400px;
+  margin: 0;
+}
+.sa-search label {
+  flex: 1 1 220px;
+}
+.sa-history {
+  margin-block: 12px;
+}
+.sa-history section {
+  margin-top: 10px;
+}
+.sa-history blockquote {
+  overflow-wrap: anywhere;
+}
+
+/* Replace the preview while reading the complete record. */
+.gd-history > .sa-history[data-expanded="true"] ~ *,
+.support-thread > .sa-history[data-expanded="true"] ~ blockquote,
+.sa-history[data-expanded="true"] + .sa-recent {
+  display: none;
+}

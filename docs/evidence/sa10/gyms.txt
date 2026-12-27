@@ -1,0 +1,22 @@
+1440 light directory, drawer, geometry, keyboard, axe passed
+1440 dark directory, drawer, geometry, keyboard, axe passed
+1280 light directory, drawer, geometry, keyboard, axe passed
+1280 dark directory, drawer, geometry, keyboard, axe passed
+1024 light directory, drawer, geometry, keyboard, axe passed
+1024 dark directory, drawer, geometry, keyboard, axe passed
+768 light directory, drawer, geometry, keyboard, axe passed
+768 dark directory, drawer, geometry, keyboard, axe passed
+390 light directory, drawer, geometry, keyboard, axe passed
+390 dark directory, drawer, geometry, keyboard, axe passed
+320 light directory, drawer, geometry, keyboard, axe passed
+320 dark directory, drawer, geometry, keyboard, axe passed
+Pagination, debounced global slug and name search, no matches and combined filters passed
+suspended
+Running mandate and subscription unchanged during suspension
+Cancel, required reason, double submit, dashboard refresh, all drill-downs and access history passed
+Retry passed
+Drawer cancellation and simulated revision conflict recovery passed
+revoke
+Revoked grant removed all directory data
+Pre-MFA, malformed request and revoked detail denied. Exactly one suspension and one restoration.
+Disposable identities and 23 directory records removed.

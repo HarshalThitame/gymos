@@ -8,6 +8,9 @@ insert into auth.users(id,email,email_confirmed_at) values
 insert into profiles(id) select id from auth.users where email in ('owner14@example.invalid','operator14@example.invalid');
 insert into platform_admins(profile_id) values('22222222-2222-4222-8222-222222222222');
 insert into tenants(slug) values('ops-a'),('ops-b');
+-- Midnight IST belongs to the following day.
+insert into tenants(slug,created_at) values
+ ('ops-before','2005-12-31 18:29:59.999+00'),('ops-after','2005-12-31 18:30:00+00');
 insert into tenant_domains(tenant_id,normalized_host,verified) select id,slug||'.localhost',true from tenants where slug in ('ops-a','ops-b');
 insert into branches(tenant_id,code) select id,'HQ' from tenants where slug in ('ops-a','ops-b');
 insert into tenant_users(tenant_id,profile_id,role_id)
@@ -45,11 +48,13 @@ set local gymos.actor='11111111-1111-4111-8111-111111111111';
 set local gymos.host='ops-a.localhost';
 set local gymos.aal='aal2';
 do $$
-declare a uuid:=scope(); k uuid; x jsonb; change jsonb; dashboard jsonb:='{"op":"list","tab":"tenants"}';
+declare fixture_name text:='Fixture-'||gen_random_uuid(); fixture jsonb; page_no int;
+ a uuid:=scope(); k uuid; x jsonb; change jsonb; dashboard jsonb:='{"op":"list","tab":"tenants"}';
 begin
  assert a is not null;
  assert exists(select from members where name='Private member');
  begin perform operations(dashboard); assert false; exception when insufficient_privilege then null; end;
+ begin perform gymos.dashboard('platform',null,null,null,null,null); assert false; exception when insufficient_privilege then null; end;
  x:=operations('{"op":"open","tab":"support","subject":"Question","body":"Private issue"}');
  k:=(x#>>'{rows,0,id}')::uuid;
  assert k is not null;
@@ -63,11 +68,14 @@ begin
  assert operations('{"op":"list","tab":"support"}')->'rows'='[]';
  change:=jsonb_build_object('op','reply','tab','support','id',k,'revision',1,'body','Answered');
  begin perform operations(change); assert false; exception when sqlstate 'P0409' then null; end;
+ begin perform operations((change-'body')||'{"op":"close"}'); assert false; exception when sqlstate 'P0409' then null; end;
  perform set_config('gymos.host','@platform',true);
  begin perform operations(dashboard); assert false; exception when insufficient_privilege then null; end;
+ begin perform gymos.dashboard('platform',null,null,null,null,null); assert false; exception when insufficient_privilege then null; end;
  perform set_config('gymos.actor','22222222-2222-4222-8222-222222222222',true);
  perform set_config('gymos.aal','aal1',true);
  begin perform operations(dashboard); assert false; exception when insufficient_privilege then null; end;
+ begin perform gymos.dashboard('platform',null,null,null,null,null); assert false; exception when insufficient_privilege then null; end;
  perform set_config('gymos.aal','aal2',true);
  assert email_center('platform','read',null)->'history'='[]'::jsonb;
  assert not exists(select from members);
@@ -77,9 +85,20 @@ begin
  assert (gymos.dashboard('platform',null,null,null,null,null)->'metrics') - 'observedFailedInvoices'
    =current_setting('test.platform_expected')::jsonb;
  assert gymos.dashboard('platform',null,null,null,null,null)#>>'{metrics,observedFailedInvoices}'='1';
+ declare snapshot jsonb:=gymos.dashboard('platform',null,'2005-12-31','2006-01-29',null,null);
+ begin
+ assert jsonb_array_length(snapshot->'days')=30;
+ assert snapshot#>>'{days,0,registrations}'='1' and snapshot#>>'{days,1,registrations}'='1';
+ assert snapshot#>>'{metrics,registrations}'='2' and snapshot#>'{metrics,observedFailedInvoices}'='null'::jsonb;
+ assert (snapshot->'metrics')-array['registrations','conversions','observedFailedInvoices']=
+  current_setting('test.platform_expected')::jsonb-array['registrations','conversions'];
+ end;
  assert x::text not like '%Private issue%' and x::text not like '%Private member%';
  perform operations(change);
+ begin perform operations(change); assert false; exception when sqlstate 'P0409' then null; end;
  perform operations(jsonb_build_object('op','close','tab','support','id',k,'revision',2));
+ begin perform operations((change-'body')||'{"op":"close","revision":3}'); assert false; exception when sqlstate 'P0409' then null; end;
+ raise notice 'SA7 foreign reply and close, stale reply and repeated closure denied';
  begin perform operations(change||'{"revision":3}'); assert false; exception when sqlstate 'P0409' then null; end;
  change:=jsonb_build_object('op','status','tab','tenants','id',a,'revision',1,'active',false,'reason','Manual review');
  perform operations(change);
@@ -89,11 +108,28 @@ begin
  assert resolve_host('ops-a.localhost')=a;
  x:=operations('{"op":"list","tab":"audit"}');
  assert x::text like '%tenants.restore%' and x::text like '%Manual review%';
- x:=operations(jsonb_build_object('op','lead','tab','sales','gym','Fixture','source','call','city','Pune','contact','+919000000000','due',now()+interval '1 day'));
- change:=jsonb_build_object('op','advance','tab','sales','id',x#>>'{rows,0,id}','revision',1,'stage','paid','outcome','Call');
- begin perform operations(change); assert false; exception when sqlstate 'P0409' then null; end;
- x:=operations(change||jsonb_build_object('stage','conversation','due',now()+interval '2 days'));
- assert x#>>'{rows,0,history,0,outcome}'='Call';
+ x:=operations(jsonb_build_object('op','lead','tab','sales','gym',fixture_name,'source','call','city','Pune','contact','+919000000000','due',now()+interval '1 day'));
+ -- Follow-up order can change on advance. Select our own lead on both reads.
+ for step in 1..2 loop
+  page_no:=0;
+  loop
+   select row_data into fixture from jsonb_array_elements(x->'rows') row_data
+    where row_data->>'gym'=fixture_name;
+   exit when fixture is not null or jsonb_array_length(x->'rows')<=20;
+   page_no:=page_no+1;
+   x:=operations(jsonb_build_object('op','list','tab','sales','page',page_no));
+  end loop;
+  assert fixture is not null;
+  if step=1 then
+   assert fixture->>'stage'='qualified';
+   change:=jsonb_build_object('op','advance','tab','sales','id',fixture->>'id','revision',1,'stage','paid','outcome','Call');
+   begin perform operations(change); assert false; exception when sqlstate 'P0409' then null; end;
+   x:=operations(change||jsonb_build_object('stage','conversation','due',now()+interval '2 days'));
+  else
+   assert fixture->>'id'=change->>'id' and fixture->>'stage'='conversation';
+   assert fixture#>>'{history,0,outcome}'='Call';
+  end if;
+ end loop;
 end $$;
 reset role;
 do $$ begin

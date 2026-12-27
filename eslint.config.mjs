@@ -5,7 +5,7 @@ import hooks from "eslint-plugin-react-hooks";
 import ts from "typescript-eslint";
 
 export default defineConfig([
-  globalIgnores([".next/**", "out/**", "next-env.d.ts", "coverage/**", "playwright-report/**", "test-results/**"]),
+  globalIgnores(["design/sa1/*.{js,cjs}", "design/sa1.5/*.{js,cjs}", ".next/**", "out/**", "next-env.d.ts", "coverage/**", "playwright-report/**", "test-results/**"]),
   js.configs.recommended,
   ...ts.configs.recommended,
   {

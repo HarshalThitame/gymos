@@ -1,0 +1,90 @@
+Replayed 20261221000100_identity.sql
+Replayed 20261221000200_sessions.sql
+Replayed 20261221000300_onboarding.sql
+Replayed 20261221000400_trial_gates.sql
+Replayed 20261221000500_members.sql
+Replayed 20261221000600_member_previews.sql
+Replayed 20261221000700_memberships.sql
+Replayed 20261221000800_finance.sql
+Replayed 20261221000900_attendance.sql
+Replayed 20261221001000_reports.sql
+Replayed 20261221001100_website.sql
+Replayed 20261221001200_member_portal.sql
+Replayed 20261221001300_engagement.sql
+Replayed 20261221001400_saas.sql
+Replayed 20261221001500_preview_hosts.sql
+Replayed 20261221001600_operations.sql
+Replayed 20261221001700_marketing.sql
+Replayed 20261221001800_session_guards.sql
+Replayed 20261221001900_desk.sql
+Replayed 20261221002000_tax_snapshot.sql
+Replayed 20261221002100_function_paths.sql
+Replayed 20261221002200_access_boundaries.sql
+Replayed 20261221002300_branch_trials.sql
+Replayed 20261221002400_periods.sql
+Replayed 20261222002500_fitness.sql
+Replayed 20261222002600_subscription_boundaries.sql
+Replayed 20261222002700_catalog_and_conversion.sql
+Replayed 20261222002800_contiguous_renewal.sql
+Replayed 20261222040351_automation.sql
+Replayed 20261222045503_dashboards.sql
+Replayed 20261222210115_email_outbox.sql
+Replayed 20261222210121_email_brand.sql
+Replayed 20261222210123_email_receipts.sql
+Replayed 20261222210124_email_scheduler.sql
+Replayed 20261222210126_email_center.sql
+Replayed 20261222210426_mail_budget.sql
+Replayed 20261222210849_mail_claim_guard.sql
+Replayed 20261222220500_mail_tick_nonce.sql
+Replayed 20261224030000_platform_gyms.sql
+Replayed 20261224083000_subscription_filters.sql
+Replayed 20261224120000_sales_queue.sql
+Replayed 20261224160000_platform_records.sql
+Replayed 20261225001000_trial_link_eligibility.sql
+Replayed 20261226120100_owner_directory.sql
+Passed branch_matrix.sql
+
+
+Passed commercial.sql
+Passed desk.sql
+Passed email_center.sql
+t
+Passed email_outbox.sql
+Passed grants.sql
+Passed identity.sql
+Passed mail_scheduler.sql
+Passed mail_snapshot.sql
+Passed marketing.sql
+NOTICE:  SA8 paused, ready, daily and monthly 80 percent, exhaustion, rolling release and expiry passed
+Passed monitor_capacity.sql
+NOTICE:  SA7 foreign reply and close, stale reply and repeated closure denied
+Passed operations.sql
+NOTICE:  Empty directory passed
+NOTICE:  Single gym directory passed
+{"total": 23, "trials": 2, "enabled": 22, "suspended": 1}
+NOTICE:  23 gyms, global search, combined filters, aggregate counts, detail, denial, duplicate, restore and history passed
+Passed platform_gyms.sql
+NOTICE:  SA9 host, MFA, revocation, tied timestamps, IST boundaries, literal search, isolation and paging passed
+Passed platform_records.sql
+plan
+brand
+plan
+brand
+Passed preview_hosts.sql
+NOTICE:  SA5 paise, version retirement, audit, stale write denial, MRR and mandate preservation passed
+Passed pricing.sql
+Passed revocation.sql
+NOTICE:  SA6 queue, lookup, duplicate, manual paid, host, MFA and revocation passed
+Passed sales_queue.sql
+Passed session_guards.sql
+22
+NOTICE:  SA5 status, cycle, count, page boundary, snapshot, host, MFA and revocation passed
+Passed subscription_filters.sql
+
+NOTICE:  PASS sa10-expired denied
+NOTICE:  PASS sa10-disabled denied
+NOTICE:  PASS sa10-ended denied
+NOTICE:  PASS sa10-during denied
+Passed trial_eligibility.sql
+Delivered and renewed journey passed
+Cancelled and refunded journey passed

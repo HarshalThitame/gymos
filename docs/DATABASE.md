@@ -280,3 +280,25 @@ Migration 38 adds consume_mail_tick(uuid) for gymos_mail. Only the staging wake-
 
 ### Staging verification infrastructure
 [Installer](../scripts/staging/verify-billing.sql) creates gymos_verify.runs outside gymos with RLS, a scoped worker login and fixed-search-path functions. Only verification history and automation_status are written during checks. The application migration count stays at 38. This is separate from billing_completed and reconcile_settlement. Do not run concurrent writers for the same task. See [runbook](PHASE_F_VERIFICATION.md).
+
+## Platform gym reads
+
+[20261224030000_platform_gyms.sql](../supabase/migrations/20261224030000_platform_gyms.sql) adds the runtime-only platform_gyms(jsonb) projection and platform_access_history partial index. List reads cap at 20 rows. Details limit owner emails and access events to ten each. [Mapping and rollback](SA4.md).
+
+## SA-5 subscription filters
+
+[20261224083000_subscription_filters.sql](../supabase/migrations/20261224083000_subscription_filters.sql) adds only gymos.platform_subscriptions(jsonb), executable by the runtime role. It returns a global summary, exact filtered count and 21 ordered records at most. [Scope and rollback](SA5.md).
+
+## SA-6 · Local sales projection
+
+20261224120000_sales_queue.sql adds gymos.platform_sales(jsonb), restricted to gymos_runtime. Fixed search path, platform host and existing operations authorization. Source and slug use literal case-insensitive substrings. Queue pages show 20 records with one lookahead, ordered by followup_at then ID. Due includes open leads at or before database now. Activities are limited to the latest ten per visible lead. Lookup excludes disabled gyms, expired or non-trialing subscriptions and existing links. No writer, table or RLS changes. Counts and substring searches can scan large sets. Revert consumers before removing the function.
+
+## SA-9 · Local platform records
+
+20261224160000_platform_records.sql adds gymos.platform_records(jsonb) with a fixed search path and execute permission for gymos_runtime. Three indexes support ticket state ordering, lead history and tenant-bound message history. The existing partial audit index supports gym history. Ticket messages join on tenant and ticket IDs. Each history read records the operator and target. The audit list logs first-page reads only. No search text is written to the audit trail. Date bounds use IST midnight through the exclusive midnight following the selected end date. Literal substring matching and exact counts can scan large sets. Consumers must be reverted before removing this function and its three indexes.
+
+## SA-10 · Local trial attribution
+The approved [migration](../supabase/migrations/20261225001000_trial_link_eligibility.sql) was applied in a single transaction to supabase_db_gymos only. Hosted migration history was untouched. The guarded function replacement requires one match in the previous dispatcher and preserves its signature, owner and ACL. linkTrial locks the trialing subscription and active gym, then the lead, before evaluating trial_end against clock_timestamp(). A mismatch raises P0409. Existing unique attribution, revision, stage and manual paid restrictions remain. Contending writes may wait. Review lock contention under hosted workload before rollout. Reverting the guard reopens stale attribution, so prefer a reviewed forward correction.
+
+### GO-3 · Local owner directory
+[20261226120100](../supabase/migrations/20261226120100_owner_directory.sql) adds gymos.owner_directory(uuid,text,text,text,text,text,boolean). The function requires a live owner reports grant and directory access on the selected branch. It returns up to 26 rows for a page or 1,001 for the export overflow check. The API exports only the four existing spreadsheet fields. Local only. See [verification and release limits](GO3.md).

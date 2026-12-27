@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GYMOS • SA-3 review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#102035;font:15px/1.55 system-ui}header{background:#10223a;color:white;padding:26px 4vw}b{color:#78efda;letter-spacing:.12em;font-size:13px}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.04em;margin:8px 0}p{max-width:80ch;margin:0}main{padding:20px 4vw}nav{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label{font-size:13px;font-weight:600;display:grid;gap:5px}select,a{font:inherit;color:#00665b}select{background:white;padding:10px;border:1px solid #c0ccda;border-radius:8px}section{display:grid;grid-template-columns:1fr 1fr;gap:20px}figure{margin:18px 0;text-align:center}figcaption{font-weight:650;margin:0 0 8px}img{max-width:100%;border:1px solid #dfe5eb;border-radius:10px;vertical-align:top}footer{border-top:1px solid #dfe5eb;padding:18px 0;display:flex;gap:16px;flex-wrap:wrap}@media(max-width:760px){section{grid-template-columns:1fr}}
+</style>
+<header><b>GYMOS &nbsp; / &nbsp; SA-3</b><h1>Platform Overview</h1><p>Authenticated local build with disposable Supabase accounts. Concept D uses illustrative figures. Open any image at its original size.</p></header>
+<main><nav>
+<label>Width<select id="size"><option>1440</option><option>1280</option><option>1024</option><option>768</option><option>390</option><option>320</option></select></label>
+<label>Appearance<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Compare<select id="mode"><option>Concept D and application</option><option>Application in both themes</option><option>Viewport and full page</option><option>MRR and quick actions · 390</option><option>Daily data and compact rail · 1440</option><option>Profile and mobile drawer</option></select></label>
+</nav><section aria-live="polite"></section>
+<footer><a href="auth.txt">Authenticated checks</a><a href="db.txt">Database restore</a><a href="unit.txt">Unit tests</a><a href="browser.txt">Playwright</a><a href="build.txt">Build</a><a href="seven-days.png">7-day view</a></footer>
+<p>The app keeps current billing separate from period evidence. The attention counts have no destination filters. Only supported actions appear. Full-page captures expand the height to show the entire dashboard. Viewport captures preserve the reviewed device height.</p></main>
+<script>
+const [size,theme,mode]=document.querySelectorAll("select")
+function render(){
+const w=size.value,t=theme.value,file=w+"-"+t
+size.disabled=mode.selectedIndex>=3
+theme.disabled=mode.selectedIndex===1
+const pair=[
+[["Concept D · reference","reference/"+file],["SA-3 · local application",file]],
+[["Light",w+"-light"],["Dark",w+"-dark"]],
+[["Viewport","viewport-"+file],["Full page",file]],
+[["MRR calculation","mrr-"+t],["Quick actions","actions-"+t]],
+[["All daily data","daily-"+t],["Compact sidebar","compact-"+t]],
+[["Profile · 1440","profile-"+t],["Navigation · 390","drawer-"+t]]][mode.selectedIndex]
+document.querySelector("section").innerHTML=pair.map(([title,path])=>'<figure><figcaption>'+title+'</figcaption><a href="'+path+'.png"><img alt="'+title+'" src="'+path+'.png"></a></figure>').join("")
+}
+document.addEventListener("change",render);render()
+</script></html>

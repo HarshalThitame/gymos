@@ -1,0 +1,100 @@
+.gc-admin {
+  overflow-wrap: anywhere;
+}
+.gc-admin .gc-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.owner-desk .gc-admin .gc-banner {
+  background: #c1fa42;
+  color: #101608;
+  border-color: #526800;
+}
+.gc-banner strong {
+  font-size: 1.4rem;
+  letter-spacing: -0.035em;
+}
+.gc-admin .gc-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.gc-person p {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.gc-person strong {
+  min-width: 100px;
+}
+.gc-admin code {
+  word-break: break-all;
+}
+.gc-admin .gc-hours form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.gc-day {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  min-height: 66px;
+}
+.gc-day label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.gc-day label:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+}
+.gc-day span {
+  color: var(--muted);
+}
+.gc-admin .gc-day input[type="checkbox"] {
+  width: 21px;
+  height: 21px;
+  min-height: 0;
+  accent-color: var(--action);
+}
+.gc-admin .gc-hours button {
+  justify-self: start;
+  margin-top: 14px;
+}
+.gc-admin .gc-coaching form {
+  margin-block: 16px;
+}
+.gc-coaching select {
+  text-overflow: ellipsis;
+}
+@media (max-width: 640px) {
+  .gc-day {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .gc-day label:first-child {
+    grid-column: 1/-1;
+  }
+  .gc-day span {
+    grid-column: 1/-1;
+    padding-left: 31px;
+  }
+  .gc-day input[type="time"] {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 480px) {
+  .gc-admin form > label {
+    flex-basis: 100%;
+  }
+}

@@ -1,4 +1,4 @@
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { canonicalHost } from "@/lib/host";
 import { resolveHost } from "@/server/access";
@@ -10,5 +10,6 @@ export default async function Page() {
     process.env.APP_ENV === "staging",
   );
   if (!host || (await resolveHost(host))?.host !== "@platform") notFound();
-  return <Operations platform />;
+  const dark = (await cookies()).get("gymos-theme")?.value === "dark";
+  return <Operations platform initialDark={dark} />;
 }

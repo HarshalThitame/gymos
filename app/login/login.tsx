@@ -1,5 +1,6 @@
 "use client";
 
+import { Brand } from "@/components/crest";
 import Link from "next/link";
 import { useState } from "react";
 import { Button, Field } from "@/components/ui/primitives";
@@ -45,8 +46,10 @@ export default function Login({
   memberSignup?: boolean;
   memberRegistration?: string;
 }) {
+  const [dark, setDark] = useState(true);
   const [role, setRole] = useState("reception");
   const [signup, setSignup] = useState(register);
+  const [recovery, setRecovery] = useState<"request" | "reset" | null>(null);
   const [address, setAddress] = useState("");
   const [notice, setNotice] = useState("");
   const [session, setSession] = useState<Access>({ state: "signedOut" });
@@ -66,7 +69,13 @@ export default function Login({
         const conflict =
           result.status === 409 ? (await result.json()).error : "";
         setError(
-          result.status === 409
+          action === "resetPassword" && [400,401,403,422].includes(result.status)
+            ? "Reset unsuccessful. Request a fresh code, check your authenticator and choose a different password."
+            : action === "confirm" && [400,401,403].includes(result.status)
+            ? "This code is invalid or expired. Use the latest email or choose Resend email."
+            : action === "verify" && [400,401,403].includes(result.status)
+              ? "Check the selected device and enter a fresh authenticator code."
+            : result.status === 409
             ? conflict === "Preview capacity"
               ? "All preview gym addresses are in use. Contact the preview operator."
               : conflict === "slug"
@@ -91,6 +100,14 @@ export default function Login({
         return;
       }
       const next = await result.json();
+      if (action === "recover") {
+        setRecovery("reset");
+        setNotice("If your email is registered, check your inbox for a reset code.");
+      }
+      if (action === "resetPassword") {
+        setRecovery(null);
+        setNotice("Password updated. Sign in again with your new password.");
+      }
       if (action === "logout") setRole("reception");
       if (action === "confirm") {
         setSignup(false);
@@ -106,7 +123,7 @@ export default function Login({
         setAddress("");
       }
       if (
-        ["logout", "login", "verify", "accept"].includes(action) &&
+        ["logout", "login", "verify", "accept", "resetPassword"].includes(action) &&
         typeof BroadcastChannel !== "undefined"
       ) {
         const channel = new BroadcastChannel("gymos-session");
@@ -123,20 +140,29 @@ export default function Login({
   const branches =
     session.grants?.filter((g) => g.invite && g.role === "owner") ?? [];
   const factors = session.factor ? [session.factor] : (session.factors ?? []);
+  const owner = session.grants?.some(g => g.role === "owner");
+  const setupPage = Boolean(base && !memberSignup);
+  const step = session.setup?.step;
+  const progress = step === "details" ? 2 : step === "plan" ? 3 : step === "brand" ? 4 : step ? 5 : 1;
   return (
-    <div className={"shell auth-shell" + (base ? " accounts" : "")}>
+    <div className={"shell auth-shell" + (base ? " accounts" : "") + (setupPage ? " owner-setup" : "")}
+      data-theme={setupPage ? (dark ? "dark" : "light") : undefined}>
       <main>
         <section className="panel" aria-busy={busy}>
           <div className="flex items-center gap-3">
-            <span className="brand" aria-hidden>
-              <i />
-              <i />
-              <i />
-            </span>
-            GYMOS
+            <Brand />
+            {setupPage && <Button className="link ml-auto" onClick={() => setDark(!dark)}>
+              {dark ? "Light" : "Dark"}
+            </Button>}
           </div>
+          {setupPage && step !== "expired" && (signup || session.setup || session.state === "mfa" || session.state === "confirmation") && (
+            <div className="setup-progress">
+              <span>Owner setup · {progress} of 5</span>
+              <progress aria-label="Owner setup" value={progress} max={5} />
+            </div>
+          )}
           <h1>
-            {session.setup
+            {recovery ? "Reset password" : session.setup
               ? headings[session.setup.step]
               : session.state === "confirmation"
                 ? "Verify your email"
@@ -152,7 +178,7 @@ export default function Login({
                       ? "Owner workspace"
                       : "Account access"}
           </h1>
-          {memberRegistration && session.state === "signedOut" && (
+          {!recovery && memberRegistration && session.state === "signedOut" && (
             <p>
               Invited member?{" "}
               <a
@@ -166,10 +192,10 @@ export default function Login({
               , then sign in here and accept your code.
             </p>
           )}
-          {base && !memberSignup && session.state === "signedOut" && (
+          {!recovery && base && !memberSignup && session.state === "signedOut" && (
             <p className="intro">
               {signup
-                ? "Set up your first branch and try GYMOS free for 14 days. No payment details needed."
+                ? "Set up your first branch and try GYMCREST free for 14 days. No payment details needed."
                 : "Continue your gym setup or open your owner workspace."}
             </p>
           )}
@@ -180,7 +206,43 @@ export default function Login({
           )}
           {notice && <p role="status">{notice}</p>}
           <fieldset disabled={busy}>
-            {session.state === "confirmation" ? (
+            {recovery ? (
+              <>
+                <form key={recovery} onSubmit={event => {
+                  event.preventDefault();
+                  const fields = Object.fromEntries(new FormData(event.currentTarget));
+                  if (recovery === "request") {
+                    setAddress(String(fields.email));
+                    void send("recover", fields);
+                  } else {
+                    void send("resetPassword", {...fields, email: address});
+                  }
+                }}>
+                  {recovery === "request" ? (
+                    <Field id="reset-email" name="email" type="email" autoComplete="username"
+                      label="Registered email" defaultValue={address} required />
+                  ) : (
+                    <>
+                      <Field id="reset-code" label="Email reset code" name="code" autoComplete="one-time-code"
+                        inputMode="numeric" pattern="[0-9]{6,10}" required />
+                      <Field id="new-password" label="New password (12 characters minimum)" type="password"
+                        name="password" minLength={12} maxLength={128} autoComplete="new-password" required />
+                      <details>
+                        <summary>Use a backup authenticator</summary>
+                        <label>Authenticator device
+                          <select name="device"><option value="1">Device 1</option><option value="2">Device 2</option></select>
+                        </label>
+                      </details>
+                      <Field id="reset-mfa" name="authenticator" inputMode="numeric" pattern="[0-9]{6}"
+                        label="Authenticator code (required if enrolled)" autoComplete="off" />
+                    </>
+                  )}
+                  <Button type="submit" className="primary">{recovery === "request" ? "Send reset code" : "Update password"}</Button>
+                </form>
+                {recovery === "reset" && <Button className="link" onClick={() => send("recover", {email:address})}>Resend reset code</Button>}
+                <Button className="link" onClick={() => {setRecovery(null);setNotice("");setError("");}}>Back to sign in</Button>
+              </>
+            ) : session.state === "confirmation" ? (
               <>
                 <p>
                   Check {address}. If you receive a verification link, open it,
@@ -286,6 +348,9 @@ export default function Login({
                         {signup ? "Send verification email" : "Sign in"}
                       </Button>
                     </form>
+                    {!signup && <Button className="link" onClick={() => {
+                      setRecovery("request"); setNotice(""); setError("");
+                    }}>Forgot password?</Button>}
                     {base && !memberSignup && (
                       <Button
                         className="link"
@@ -390,8 +455,7 @@ export default function Login({
                           </>
                         )}
                         <p>
-                          Lost your device? Use a second enrolled authenticator
-                          or contact your administrator.
+                          Lost your device? Select another enrolled authenticator above. If none is available, contact your administrator for identity verification. Never send a code to support.
                         </p>
                       </>
                     ) : (
@@ -454,7 +518,7 @@ export default function Login({
                                 )}
                               </div>
                             )}
-                            {branches.length > 0 && (
+                            {owner && (
                               <div className="desk-shortcuts owner-tools">
                                 <Link className="btn" href="/desk/subscription">
                                   Manage subscription
@@ -581,6 +645,7 @@ export default function Login({
                             </details>
                           </>
                         )}
+                        {owner && <p>Keep a backup authenticator on a separate device. At sign-in, select that device if your usual one is unavailable. Never share its setup key or code.</p>}
                         <Button className="link" onClick={() => send("enroll")}>
                           Add authenticator
                         </Button>

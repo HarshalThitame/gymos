@@ -2,6 +2,7 @@
 import { DeskShell } from "@/components/ui/desk-shell";
 import { useEffect, useState } from "react";
 import { Button, Field } from "@/components/ui/primitives";
+import { Coverage, tail } from "./coverage";
 import type { Desk, Plan } from "./schema";
 
 async function request(branch: string, command: object) {
@@ -54,6 +55,7 @@ function Workspace({ branch }: { branch: string }) {
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
+  const [lookup, setLookup] = useState("");
   const [code, setCode] = useState("");
   const current = data?.plans.find((p) => p.code === code);
   useEffect(() => {
@@ -80,6 +82,7 @@ function Workspace({ branch }: { branch: string }) {
     try {
       if (command) {
         await request(branch, command);
+        if ("op" in command && command.op === "plan") setCode("");
         setNote("Saved. Refresh to confirm the latest schedule.");
       }
       setData(undefined);
@@ -96,7 +99,7 @@ function Workspace({ branch }: { branch: string }) {
   }
   const target = { member: data?.member, revision: data?.revision };
   const periods = data?.periods ?? [];
-  const latest = periods.find((p) => p.status !== "cancelled");
+  const latest = tail(periods);
   return (
     <>
       <div aria-live="polite">{busy ? "Loading…" : note}</div>
@@ -109,6 +112,14 @@ function Workspace({ branch }: { branch: string }) {
         </div>
       )}
       <fieldset disabled={busy} className="grid gap-5 min-w-0">
+        <div className="gc-feature">
+          <strong>New membership & renewals</strong>
+          {data && (
+            <span>
+              {data.plans.length} branch plans · {data.today}
+            </span>
+          )}
+        </div>
         <form
           className="panel"
           onSubmit={(e) => {
@@ -127,6 +138,8 @@ function Workspace({ branch }: { branch: string }) {
             required
             maxLength={32}
             placeholder="M-001"
+            value={lookup}
+            onChange={(e) => setLookup(e.target.value.toUpperCase())}
           />
           <Button className="primary" type="submit">
             Find member
@@ -134,14 +147,22 @@ function Workspace({ branch }: { branch: string }) {
         </form>
         {data && (
           <>
-            {data.member && (
+            {data.member && lookup.trim() === number && (
               <section className="panel">
                 <h2>
                   {data.name} · {number}
                 </h2>
+                <Coverage periods={periods} />
                 <p>
-                  Only paid or credit-approved periods allow access. Open
-                  Finance to issue an invoice and record payment.
+                  Only paid or credit-approved periods allow access. Open{" "}
+                  <a
+                    className="underline"
+                    href="/desk/finance"
+                    aria-label="Finance for invoices and payments"
+                  >
+                    Finance
+                  </a>{" "}
+                  to issue an invoice and record payment.
                 </p>
                 {!periods.length && (
                   <p>No periods yet. Choose a plan to begin.</p>
@@ -160,6 +181,11 @@ function Workspace({ branch }: { branch: string }) {
                       });
                     }}
                   >
+                    {latest && latest.status !== "expired" && (
+                      <p className="w-full">
+                        Renewal follows the last covered day, {latest.last_day}.
+                      </p>
+                    )}
                     <label>
                       Plan
                       <select name="plan">
@@ -187,7 +213,7 @@ function Workspace({ branch }: { branch: string }) {
                 {periods.map((p) => (
                   <article key={p.id}>
                     <div className="row flex-wrap">
-                      <h3>{describe(p.terms)}</h3>
+                      <h3>{p.terms.unit ? describe(p.terms) : p.terms.code}</h3>
                       <strong>{p.status}</strong>
                     </div>
                     <p>
@@ -195,13 +221,19 @@ function Workspace({ branch }: { branch: string }) {
                       {p.cancelled_on ? " · Cancelled " + p.cancelled_on : ""}
                       {p.status === "frozen" ? " · Resumes " + p.resumes : ""}
                     </p>
-                    <p>History · {p.events.join(" → ")}</p>
+                    <p>
+                      History · {p.events?.join(" → ") ?? "No events recorded"}
+                    </p>
                     {p.status !== "cancelled" &&
                       p.status !== "expired" &&
                       (latest === p ||
                         ["active", "frozen"].includes(p.status)) && (
-                        <details>
+                        <details key={p.status + data.revision}>
                           <summary>Manage period</summary>
+                          <p>
+                            Freezes extend coverage and shift later periods.
+                            Cancellation ends the latest period immediately.
+                          </p>
                           <form
                             onSubmit={(e) => {
                               e.preventDefault();
@@ -260,7 +292,7 @@ function Workspace({ branch }: { branch: string }) {
               </section>
             )}
             <section className="panel">
-              <h2>Branch plans</h2>
+              <h2>Membership plans</h2>
               {!data.plans.length && (
                 <p>
                   {data.manage
@@ -268,15 +300,28 @@ function Workspace({ branch }: { branch: string }) {
                     : "Ask the owner to create a plan."}
                 </p>
               )}
-              {data.plans.map((p) => (
-                <p key={p.id}>{describe(p)}</p>
-              ))}
+              <div className="gc-plans">
+                {data.plans.map((p) => (
+                  <div key={p.id} className="gc-plan">
+                    {p.code} · v{p.revision}
+                    <strong>{money.format(p.price / 100)}</strong>
+                    {p.duration}{" "}
+                    {p.duration === 1 ? p.unit.slice(0, -1) : p.unit}
+                  </div>
+                ))}
+              </div>
+              {data.manage && (
+                <p>
+                  Use an existing code to publish new terms. Earlier memberships
+                  keep their original price.
+                </p>
+              )}
               {data.manage && (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
                     const fields = new FormData(e.currentTarget);
-                    run(number, {
+                    run(lookup.trim() === number ? number : "", {
                       op: "plan",
                       code,
                       revision: current?.revision ?? 0,

@@ -37,3 +37,40 @@
 .finance summary {
   font-weight: 650;
 }
+.owner-desk .finance .totals .panel:first-child {
+  background: #c1fa42;
+  color: #101608;
+}
+.finance .gc-period form {
+  margin-block: 16px;
+}
+.finance .gc-period dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.finance .gc-period dl div {
+  border-radius: 14px;
+  background: var(--canvas);
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.finance .gc-period dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.finance .gc-period dd {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.finance .gc-period input {
+  max-width: 100%;
+}
+.finance label.confirmation {
+  flex-basis: 100%;
+}
+.finance .confirmation input {
+  flex: none;
+}

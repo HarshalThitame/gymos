@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { paise, financeAction } from "../features/finance/schema";
+import { paise, financeAction, splitReceipt } from "../features/finance/schema";
 const id = "9cedcddb-4ef9-4f47-89b3-05444f51ebf9";
 const valid = (command: object) =>
   financeAction.safeParse({ action: "finance", branch: id, command }).success;
@@ -72,9 +72,37 @@ it("separates period reads from branch-wide close and payment dates", () => {
   expect(valid({ op: "close", month })).toBe(true);
   expect(valid({ op: "close", month, invoice: id })).toBe(false);
   expect(valid({ op: "close", month: "2026-02-02" })).toBe(false);
-  expect(valid({ op: "payExpense", expense: id, paidOn: "2026-02-29" })).toBe(false);
+  expect(valid({ op: "payExpense", expense: id, paidOn: "2026-02-29" })).toBe(
+    false,
+  );
 });
 
-it.each(["advance", "discount", "reverse", "taxPolicy"])("rejects unsupported %s postings", (op) => {
-  expect(valid({ op, amount: 100 })).toBe(false);
+it.each(["advance", "discount", "reverse", "taxPolicy"])(
+  "rejects unsupported %s postings",
+  (op) => {
+    expect(valid({ op, amount: 100 })).toBe(false);
+  },
+);
+
+it("balances split receipts by invoice revision in integer paise", () => {
+  const invoices = [
+    { id: "a", revision: 2, due: 100 },
+    { id: "b", revision: 7, due: 250 },
+  ];
+  expect(splitReceipt(invoices, { amount: "3.01", a: "1", b: "2.01" })).toEqual(
+    {
+      amount: 301,
+      allocations: [
+        { invoice: "a", revision: 2, amount: 100 },
+        { invoice: "b", revision: 7, amount: 201 },
+      ],
+    },
+  );
+  expect(() =>
+    splitReceipt(invoices, { amount: "3", a: "1", b: "2.01" }),
+  ).toThrow();
+  expect(() =>
+    splitReceipt(invoices, { amount: "3", a: "1.01", b: "1.99" }),
+  ).toThrow();
+  expect(() => splitReceipt(invoices, { amount: "1", a: "1" })).toThrow();
 });

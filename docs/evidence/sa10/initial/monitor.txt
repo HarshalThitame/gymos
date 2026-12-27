@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/tmp/tmp.SJYYrmuXPk/scripts/test_monitor.py", line 43, in <module>
+    post("operations",403,command=cmd)
+  File "/tmp/tmp.SJYYrmuXPk/scripts/test_monitor.py", line 31, in post
+    assert res.status_code == expected, (action,res.status_code)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('operations', 429)

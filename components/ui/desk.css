@@ -68,3 +68,138 @@
   color: var(--ink);
   transition: none;
 }
+
+/* Keep owner tokens local to the verified owner branch. */
+.shell.owner-desk {
+  --canvas: #f4f5f2;
+  --card: #fff;
+  --ink: #131412;
+  --muted: #585b54;
+  --line: #dedfd9;
+  --action: #426500;
+  --on-action: white;
+  --series: #426500;
+  --trend: #426500;
+  --danger: #a51b2a;
+}
+.shell.owner-desk[data-theme="dark"] {
+  --canvas: #000;
+  --card: #070707;
+  --ink: #fff;
+  --muted: #aaa;
+  --line: #262626;
+  --action: #c1fa42;
+  --on-action: #101608;
+  --series: #c1fa42;
+  --trend: #c1fa42;
+  --danger: #ff9999;
+}
+.desk-frame.shell {
+  display: block;
+  background: var(--canvas);
+}
+.desk-frame .desk-bar,
+.desk-tools,
+.desk-bar nav,
+.desk-bar nav a,
+.desk-title,
+.desk-title label,
+.desk-more a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.desk-frame .desk-bar {
+  justify-content: space-between;
+  height: auto;
+  min-height: 72px;
+  padding: 14px max(4%, (100% - 1280px) / 2);
+  flex-wrap: wrap;
+  background: var(--card);
+  color: var(--ink);
+}
+.desk-frame .desk-bar .btn,
+.desk-title select {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.desk-title select {
+  width: auto;
+  max-width: 190px;
+  padding-inline: 12px;
+  background: var(--card);
+  color: var(--ink);
+}
+.desk-bar nav a,
+.desk-more a {
+  min-height: 44px;
+  padding: 0 9px;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 10px;
+}
+.desk-frame nav a:is(:hover,[aria-current]) {
+  color: var(--action);
+  background: color-mix(in srgb, var(--action) 9%, transparent);
+}
+.desk-frame nav [aria-current] {
+  box-shadow: inset 0 -2px var(--action);
+}
+.desk-frame .desk-more {
+  display: grid;
+  gap: 6px;
+}
+.desk-frame main {
+  width: min(92%,1280px);
+  padding: 26px 0;
+  gap: 18px;
+}
+.desk-title {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.desk-title label {
+  color: var(--muted);
+  font-size: 13px;
+}
+.desk-title h1 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 42px);
+  letter-spacing: -.05em;
+  font-weight: 700;
+}
+.owner-desk .panel {
+  border-radius: 20px;
+  box-shadow: none;
+}
+.owner-desk .btn.primary {
+  background: #c1fa42;
+  color: #101608;
+  border: 1px solid #526800;
+}
+.owner-desk :focus-visible {outline-color: var(--action)}
+.owner-desk :is(select, input:not([type=checkbox]), textarea) {
+  border-color: #818181;
+}
+@media(max-width: 1210px) {
+  .desk-bar nav {order: 3; width: 100%; justify-content: space-between}
+}
+@media(max-width: 850px) {
+  .desk-bar nav {display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3px}
+  .desk-bar nav a {justify-content: center; padding: 0 2px; font-size: 13px}
+  .desk-frame .desk-bar {padding-block: 10px}
+  .desk-frame main {padding-block: 18px}
+}
+@media(max-width: 520px) {
+  .desk-frame .desk-bar nav svg {display: none}
+  .desk-bar .gymcrest {font-size: 14px; gap: 5px}
+  .desk-bar .gymcrest svg {width: 23px}
+  .desk-tools {gap: 4px}
+  .desk-tools .btn:not(.icon) {padding-inline: 9px}
+  .desk-bar nav a {font-size: 12px}
+}
+
+.contracts form.site-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+}

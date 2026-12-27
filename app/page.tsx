@@ -20,7 +20,7 @@ async function sample() {
 }
 export async function generateMetadata() {
   if (await isMarketing()) return marketingMeta;
-  if (await accountPreview()) return { title: "GYMOS · Owner access" };
+  if (await accountPreview()) return { title: "GYMCREST · Owner access" };
   return (await sample()) ? {} : metadataForSite();
 }
 export default async function Home() {

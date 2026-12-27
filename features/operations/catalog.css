@@ -1,0 +1,140 @@
+.pc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--gap);
+  margin: var(--gap) 0;
+}
+.pc-row,
+.pc h2,
+.pc-terms > div,
+.pc-terms strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pc-row,
+.pc-terms > div {
+  justify-content: space-between;
+}
+.pc-price {
+  color: var(--muted);
+  margin-top: 22px;
+}
+.pc-price strong {
+  font-size: 30px;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+.pc-terms {
+  margin: 16px 0;
+}
+.pc-terms > div {
+  padding: 10px 0;
+  border-top: var(--border);
+}
+.pc-terms dt,
+.pc-empty {
+  color: var(--muted);
+}
+.pc-terms dd {
+  font-weight: 650;
+  text-align: right;
+}
+.pc-terms strong {
+  color: var(--action);
+}
+.pc-grid .btn {
+  width: 100%;
+  justify-content: space-between;
+}
+.pc-empty,
+.pc details {
+  border-top: var(--border);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.pc .dialog-inner {
+  overflow-wrap: anywhere;
+}
+.pc .dialog-inner > .row {
+  margin-bottom: 12px;
+}
+.pc-warning {
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  margin: 16px 0;
+}
+.pc .mg-detail .drawer {
+  max-width: 100vw;
+}
+@media (min-width: 720px) and (max-width: 1200px) {
+  .pc-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.pc-link {
+  color: var(--action);
+  font-weight: 650;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.pc-link:hover {
+  text-decoration: underline;
+}
+.pc-terms dd {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.pc-subs td,
+.pc-subs th {
+  padding: 10px 6px;
+}
+.pc-subs td:last-child,
+.pc-subs th:last-child {
+  text-align: right;
+}
+@media (max-width: 700px) {
+  .pc-subs td {
+    padding: 5px 0;
+    text-align: right;
+  }
+  .pc-subs td:before {
+    flex: none;
+  }
+  .pc-link {
+    text-align: right;
+  }
+}
+.pc-filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.pc-filters label {
+  color: var(--muted);
+  font-size: var(--small);
+  flex: 1 0 165px;
+}
+.ops .pc-filters select {
+  height: 44px;
+  border: var(--border);
+  color: var(--ink);
+  background: var(--card);
+}
+.pc-filters p {
+  align-self: center;
+  max-width: 210px;
+}
+@media (max-width: 700px) {
+  .pc-filters p {
+    max-width: none;
+    flex: 1;
+  }
+  .pc-filters label {
+    flex-basis: 100%;
+  }
+}

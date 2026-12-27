@@ -1,5 +1,6 @@
 "use client";
 
+import { Crest } from "@/components/crest";
 import { useRef, useState } from "react";
 import {
   CalendarDays,
@@ -110,12 +111,8 @@ export function Preview() {
       </a>
       <aside>
         <div className="wordmark">
-          <span className="brand" aria-hidden>
-            <i />
-            <i />
-            <i />
-          </span>
-          <span>GYMOS</span>
+          <Crest />
+          <span>GYMCREST</span>
         </div>
         <div className="club">
           <Dumbbell />
@@ -309,7 +306,7 @@ export function Preview() {
       </div>
       {modal && (
         <Modal
-          title={modal === "menu" ? "GYMOS" : "Add member"}
+          title={modal === "menu" ? "GYMCREST" : "Add member"}
           drawer={modal === "menu"}
           close={() => setModal(null)}
         >

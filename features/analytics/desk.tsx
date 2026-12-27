@@ -21,6 +21,8 @@ import {
   type Report,
   type Metric,
 } from "./schema";
+import type { DeskBranch } from "@/components/ui/desk-access";
+import OwnerToday from "../dashboard/owner";
 import "./reports.css";
 
 const money = new Intl.NumberFormat("en-IN", {
@@ -47,12 +49,19 @@ export default function Reports() {
 export function Overview() {
   return <DeskShell title="Overview" Workspace={Summary} />;
 }
-function Summary({ branch }: { branch: string }) {
+function Summary({ branch, access }: { branch: string; access: DeskBranch }) {
+  if (access.roles.includes("owner")) return <OwnerToday branch={branch} />;
   return <Workspace branch={branch} overview />;
 }
 type Filter = { from: string; to: string };
 function Workspace({ branch, overview }: { branch: string; overview?: boolean }) {
-  const [query, setQuery] = useState<{ range?: Filter }>({});
+  const [query, setQuery] = useState<{ range?: Filter }>(() => {
+    if (overview || typeof window === "undefined") return {};
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("branch") !== branch) return {};
+    const parsed = range.safeParse({ from: params.get("from"), to: params.get("to") });
+    return parsed.success ? { range: parsed.data } : {};
+  });
   const [result, setResult] = useState<{ report?: Report; error?: string }>({});
   const [invalid, setInvalid] = useState(false);
   const [metric, setMetric] = useState<Metric>("net");
@@ -149,7 +158,7 @@ function Workspace({ branch, overview }: { branch: string; overview?: boolean })
         <p>
           {first} – {last} · {report.zone} · Both dates included
         </p>
-        <form
+        <form key={first + last}
           onSubmit={(e) => {
             e.preventDefault();
             const data = new FormData(e.currentTarget);

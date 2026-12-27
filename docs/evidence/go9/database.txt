@@ -1,0 +1,16 @@
+files 44 ledger 38 ledger only []
+missing ledger entry 20261224030000_platform_gyms.sql
+missing ledger entry 20261224083000_subscription_filters.sql
+missing ledger entry 20261224120000_sales_queue.sql
+missing ledger entry 20261224160000_platform_records.sql
+missing ledger entry 20261225001000_trial_link_eligibility.sql
+missing ledger entry 20261226120100_owner_directory.sql
+ordinary gymos tables | RLS enabled 77|77
+function | trial guard marker | runtime EXECUTE | anon EXECUTE | authenticated EXECUTE
+desk_admin|-|t|f|f
+operations|true|t|f|f
+owner_directory|-|t|f|f
+platform_gyms|-|t|f|f
+platform_records|-|t|f|f
+platform_sales|-|t|f|f
+platform_subscriptions|-|t|f|f

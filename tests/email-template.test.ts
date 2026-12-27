@@ -13,11 +13,11 @@ it.each(events)("renders %s in both formats", async event => {
   expect(mail.text).toContain(mail.subject);
   expect(mail.html).toContain("https://gym.example.org/");
   if (event.startsWith("ticket_") || event==="trial") {
-    expect(mail.sender).toBe("GYMOS");
+    expect(mail.sender).toBe("GYMCREST");
     expect(mail.reply_to).toBeUndefined();
     expect(mail.html).not.toContain(facts.gym);
   } else {
-    expect(mail.sender).toBe("Lift & Move via GYMOS");
+    expect(mail.sender).toBe("Lift & Move via GYMCREST");
     expect(mail.reply_to).toBe(facts.reply);
     expect(mail.html).toContain("Lift &amp; Move");
   }

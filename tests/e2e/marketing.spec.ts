@@ -11,6 +11,9 @@ test("marketing desk, calculator, pricing and owner signup", async ({
     await page.setViewportSize({ width: 320, height: 760 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(url.href);
+  const brand = page.getByRole("link", { name: "GYMCREST", exact: true });
+  await expect(brand.locator("svg")).toBeVisible();
+  await expect(page).toHaveTitle(/GYMCREST/);
   await page.getByRole("button", { name: "Renewals" }).click();
   await expect(page.getByText("See who expires next")).toBeVisible();
   await page.getByLabel(/Extra renewals/).fill("0");

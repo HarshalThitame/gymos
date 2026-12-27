@@ -44,6 +44,7 @@ const action = z.discriminatedUnion("action", [
       }),
       z.strictObject({
         op: z.literal("save"),
+        expectedName: z.string().min(1).max(80),
         revision: z.int().nonnegative(),
         name: setupActions[0].shape.name,
         address: setupActions[0].shape.address,
@@ -71,6 +72,15 @@ const action = z.discriminatedUnion("action", [
     code: z.string().regex(/^\d{6,10}$/),
   }),
   z.strictObject({ action: z.literal("resend"), email }),
+  z.strictObject({ action: z.literal("recover"), email }),
+  z.strictObject({
+    action: z.literal("resetPassword"),
+    email,
+    code: z.string().regex(/^\d{6,10}$/),
+    password: z.string().min(12).max(128),
+    authenticator: z.union([z.literal(""), z.string().regex(/^\d{6}$/)]).optional(),
+    device: z.enum(["1", "2"]).optional(),
+  }),
   z.strictObject({
     action: z.literal("login"),
     email,
@@ -212,7 +222,7 @@ export async function access(req: NextRequest) {
       "email" in input &&
       !(await limits(
         "email:" + input.email,
-        input.action === "signup" || input.action === "resend" ? 3 : 10,
+        ["signup", "resend", "recover"].includes(input.action) ? 3 : input.action === "resetPassword" ? 5 : 10,
       ))
     )
       return deny(429);
@@ -227,14 +237,14 @@ export async function access(req: NextRequest) {
     await sql`select gymos.website_enquire(${host},${input.revision},${"+91" + input.phone},${input.message})`;
     return reply({ received: true });
   }
-  async function provider(path: string, body?: object) {
+  async function provider(path: string, body?: object, method = body ? "POST" : "GET") {
     const unavailable = () => {
       throw Object.assign(new Error("Auth unavailable"), { code: "AUTH_UNAVAILABLE" });
     };
     const response = await fetch(
       env.NEXT_PUBLIC_SUPABASE_URL + "/auth/v1/" + path,
       {
-        method: body ? "POST" : "GET",
+        method,
         cache: "no-store",
         redirect: "error",
         signal: AbortSignal.timeout(8000),
@@ -247,6 +257,8 @@ export async function access(req: NextRequest) {
       },
     ).catch(unavailable);
     if (response.status >= 500) unavailable();
+    // Recovery requests always return the same acknowledgement for known and unknown emails.
+    if (path === "recover") return null;
     if (!response.ok) throw new Error("Auth denied");
     return response.status === 204 ? null : response.json();
   }
@@ -303,6 +315,45 @@ export async function access(req: NextRequest) {
     return out;
   }
   const authResult = z.object({ access_token: z.string() });
+  if (input.action === "recover") {
+    token = undefined;
+    await provider("recover", { email: input.email });
+    return reply({ state: "signedOut" });
+  }
+  if (input.action === "resetPassword") {
+    token = undefined;
+    if (staging) {
+      const verdict = await passwordScreen(input.password);
+      if (verdict !== "clear") return deny(verdict === "blocked" ? 422 : 503);
+    }
+    // Never issue a desk cookie for a recovery session or accept an existing login as proof.
+    token = authResult.parse(await provider("verify", {
+      type: "recovery", email: input.email, token: input.code,
+    })).access_token;
+    let changed = false;
+    try {
+      const original = await identity(token);
+      const enrolled = original.user.factors?.filter(f => f.status === "verified") ?? [];
+      if (enrolled.length) {
+        const factor = enrolled.filter(f => f.factor_type === "totp")[Number(input.device ?? "1")-1];
+        if (!factor || !input.authenticator) return deny();
+        const path = "factors/" + factor.id;
+        const challenge = z.object({id:z.uuid()}).parse(await provider(path+"/challenge", {}));
+        token = authResult.parse(await provider(path+"/verify", {
+          challenge_id: challenge.id, code: input.authenticator,
+        })).access_token;
+        const elevated = await identity(token);
+        if (elevated.user.id !== original.user.id || elevated.claims.aal !== "aal2") return deny();
+      }
+      await provider("user", { password: input.password }, "PUT");
+      changed = true;
+    } finally {
+      await provider(changed ? "logout?scope=global" : "logout?scope=local", {});
+    }
+    const out = reply({state:"signedOut"});
+    out.cookies.set(cookie, "", {path:"/", secure:staging, httpOnly:true, sameSite:"strict", maxAge:0});
+    return out;
+  }
   if (input.action === "login") {
     token = undefined;
     token = authResult.parse(
@@ -372,7 +423,7 @@ export async function access(req: NextRequest) {
         .parse(
           await provider("factors", {
             factor_type: "totp",
-            friendly_name: "GYMOS " + randomBytes(4).toString("hex"),
+            friendly_name: "GYMCREST " + randomBytes(4).toString("hex"),
           }),
         );
       return reply({
@@ -448,7 +499,15 @@ export async function access(req: NextRequest) {
     if (!(await limits("operations:" + verified.user.id, 80))) return deny(429);
     return scoped(async (tx) => {
       const [row] =
-        await tx`select gymos.operations(${tx.json(input.command)}) as result`;
+        input.command.tab === "records"
+          ? await tx`select gymos.platform_records(${tx.json(input.command)}) as result`
+          : input.command.op === "salesQueue" || input.command.op === "trialLookup"
+          ? await tx`select gymos.platform_sales(${tx.json(input.command)}) as result`
+          : input.command.tab === "gyms"
+          ? await tx`select gymos.platform_gyms(${tx.json(input.command)}) as result`
+          : input.command.op === "subscriptions"
+            ? await tx`select gymos.platform_subscriptions(${tx.json(input.command)}) as result`
+            : await tx`select gymos.operations(${tx.json(input.command)}) as result`;
       return reply(row!.result);
     });
   }
@@ -533,6 +592,12 @@ export async function access(req: NextRequest) {
     if (host.startsWith("@") || verified.claims.aal !== "aal2") return deny();
     if (!(await limits("desk:" + verified.user.id, 40))) return deny(429);
     return scoped(async (tx) => {
+      if (input.command.op === "save") {
+        // Serialize profile writers across branches of the server-resolved tenant.
+        await tx`select pg_advisory_xact_lock(hashtextextended(gymos.scope()::text, 9))`;
+        const [current] = await tx`select gymos.desk_admin(${input.branch},'{"op":"settings"}'::jsonb)->>'name' as name`;
+        if (current?.name !== input.command.expectedName) return deny(409);
+      }
       const [row] =
         await tx`select gymos.desk_admin(${input.branch},${tx.json(input.command)}) as result`;
       return reply(row!.result);
@@ -706,9 +771,18 @@ export async function access(req: NextRequest) {
       throw new Error("Grant required");
     if (state !== "gym") return { state, factors };
     const grants =
-      await tx`select distinct b.id,b.code,g.role_code as role,gymos.allowed(b.id,'staff.invite') as invite,gymos.directory_access(b.id) as directory,
-      (gymos.allowed(b.id,'reports.read') or gymos.allowed(b.id,'reports.branch')) as reports,gymos.website_access(b.id) as website, (gymos.portal_branch()=b.id) as portal,gymos.lead_access(b.id) as leads
-      from gymos.branches b join gymos.grants_for_actor() g on g.branch=b.id order by b.code`;
+      await tx`with roles as materialized (
+        select distinct branch,role_code from gymos.grants_for_actor()
+      ), rights as materialized (
+        select b.id,b.code,gymos.allowed(b.id,'staff.invite') as invite,
+          gymos.directory_access(b.id) as directory,
+          (gymos.allowed(b.id,'reports.read') or gymos.allowed(b.id,'reports.branch')) as reports,
+          gymos.website_access(b.id) as website,
+          case when gymos.allowed(b.id,'self.read') then (select gymos.portal_branch())=b.id end as portal,
+          gymos.lead_access(b.id) as leads
+        from gymos.branches b where b.id in (select branch from roles)
+      )
+      select r.*,g.role_code as role from rights r join roles g on g.branch=r.id order by r.code,g.role_code`;
     if (input.action === "invite") {
       const secret = randomBytes(32).toString("hex");
       if (input.role === "member") {

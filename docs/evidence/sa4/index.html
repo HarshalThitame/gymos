@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GYMOS • Gym Directory review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#102035;font:15px/1.5 system-ui}header{background:#10223a;color:white;padding:24px 4vw}header b{letter-spacing:.16em;color:#78efda;font-size:12px}h1{font-size:clamp(24px,3vw,34px);margin:4px 0;letter-spacing:-.04em}p{margin:0;max-width:80ch}main{padding:22px 4vw}nav,footer{display:flex;flex-wrap:wrap;align-items:center;gap:12px}button,select{font:inherit;border:1px solid #c8d6de;background:white;border-radius:8px;padding:10px 14px;cursor:pointer;color:#102035}button[aria-pressed=true]{background:#007469;color:white}a{color:#00665b}figure{margin:18px 0;text-align:center}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}figcaption{margin-bottom:10px;font-weight:600}img{max-width:100%;border:1px solid #dfe5eb;border-radius:12px}footer{border-top:1px solid #dfe5eb;padding:16px 0}select{max-width:100%}@media(max-width:800px){section{grid-template-columns:1fr;gap:0}}
+</style>
+<header><b>GYMOS &nbsp; / &nbsp; SA-4</b><h1>Gym Directory</h1><p>Authenticated local application · synthetic gym accounts · IST. Open an image to inspect the original screenshot.</p></header>
+<main><nav><select aria-label="Review section" id="scene"><option>Directory and details</option><option>Directory in both themes</option><option>Details in both themes</option><option>Tablet and phone cards</option><option>Expanded details</option><option>Search and filters</option><option>Confirm access changes</option><option>History and missing fields</option><option>No matches and retry</option></select>
+<select id="width" aria-label="Viewport width"></select>
+<button aria-pressed="true">Light</button><button aria-pressed="false">Dark</button></nav>
+<section aria-live="polite"></section>
+<footer><a href="auth.txt">Gym interactions</a><a href="regression.txt">SA-2 and SA-3</a><a href="db.txt">SQL suites</a><a href="empty.txt">Empty and single gym</a><a href="test.txt">Unit tests</a><a href="test-e2e.txt">Browser tests</a><a href="build.txt">Build</a></footer>
+<p>The error preview uses an intercepted HTTP 503 in the browser test. All other views read the local application API. Suspension changes access only. Restoration leaves subscription restrictions in force.</p></main>
+<script>
+const [scene,size]=document.querySelectorAll('select'),buttons=document.querySelectorAll('button')
+let theme='light'
+function options(){
+ const n=scene.selectedIndex,old=size.value
+ const values=n===3?[768,390,320]:n===5||n===6?[1440,390]:n<=2?[1440,1280,1024,768,390,320]:[]
+ size.hidden=!values.length
+ size.innerHTML=values.map(w=>'<option value="'+w+'">'+w+' px</option>').join('')
+ if(values.includes(+old))size.value=old
+ buttons.forEach(b=>b.hidden=[1,2,4,7,8].includes(n))
+ render()
+}
+function render(){
+const w=size.value,t=theme,n=scene.selectedIndex,key=w+'-'+t
+buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.textContent.toLowerCase()===t)))
+const pair=[
+ [['Directory',key],['Gym details','detail-'+key]],
+ [['Light',w+'-light'],['Dark',w+'-dark']],
+ [['Light','detail-'+w+'-light'],['Dark','detail-'+w+'-dark']],
+ [['Gym cards','cards-'+key],['Details','detail-'+key]],
+ [['Light','full-light'],['Dark','full-dark']],
+ [['Filtered directory','filter-'+key],['No results','no-results']],
+ [['Suspension','suspend-'+key],['Restoration','restore-'+key]],
+ [['Access history','audit'],['Unavailable data','missing']],
+ [['No matches','no-results'],['Read failure','error']]
+][n]
+document.querySelector('section').innerHTML=pair.map(([label,path])=>'<figure><figcaption>'+label+'</figcaption><a href="'+path+'.png"><img src="'+path+'.png" alt="'+label+'"></a></figure>').join('')
+}
+buttons.forEach(b=>b.onclick=()=>{theme=b.textContent.toLowerCase();render()})
+scene.onchange=options;size.onchange=render;options()
+</script></html>

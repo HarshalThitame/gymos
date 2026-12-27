@@ -1,0 +1,12 @@
+test exit 0
+typecheck exit 0
+lint exit 0
+test:e2e exit 0
+Final lint exit 0
+Clean install and isolated restore exit 0
+Final typecheck exit 0
+Final test:e2e exit 0
+Authenticated gym harness exit 0
+SA-2 and SA-3 Auth regression exit 0
+Production build exit 0
+Git diff whitespace exit 0

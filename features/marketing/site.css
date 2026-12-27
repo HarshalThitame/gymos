@@ -23,9 +23,11 @@
   font-size: 15px;
 }
 .market .mBrand {
-  font-weight: 900;
-  letter-spacing: -1px;
-  font-size: 22px;
+  font-family: Georgia, serif;
+  flex-wrap: nowrap;
+  font-weight: bold;
+  letter-spacing: .03em;
+  font-size: 20px;
   margin-right: auto;
   gap: 7px;
 }
@@ -349,7 +351,7 @@
     display: none;
   }
   .market .mBrand {
-    font-size: 18px;
+    font-size: 15px;
     gap: 4px;
   }
   .market header .mCta {

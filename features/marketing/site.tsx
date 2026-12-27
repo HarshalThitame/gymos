@@ -1,15 +1,16 @@
 "use client";
 
+import { Crest } from "@/components/crest";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { ArrowUpRight, Check, Sun, Moon, Activity } from "lucide-react";
+import { ArrowUpRight, Check, Sun, Moon } from "lucide-react";
 import { estimate, type MarketingPlan } from "./model";
 import "./site.css";
 
 const notices = {
   privacy: [
     "Privacy notice",
-    "The demo and contact forms collect your gym name, city, phone number, request and consent time. GYMOS operators use them to respond and track follow-up. Please leave out member details. Use Contact to ask for correction, deletion or an end to calls.",
+    "The demo and contact forms collect your gym name, city, phone number, request and consent time. GYMCREST operators use them to respond and track follow-up. Please leave out member details. Use Contact to ask for correction, deletion or an end to calls.",
   ],
   terms: [
     "Trial terms",
@@ -235,7 +236,7 @@ function Enquiry({ channel }: { channel: "demo" | "contact" }) {
   return (
     <section className="mSplit">
       <div>
-        <small>{channel === "demo" ? "Guided demo" : "Contact GYMOS"}</small>
+        <small>{channel === "demo" ? "Guided demo" : "Contact GYMCREST"}</small>
         <h2>
           {channel === "demo"
             ? "See your gym’s workflow in action."
@@ -329,8 +330,8 @@ export default function Site({
       </a>
       <header>
         <Link href="/" className="mBrand">
-          <Activity aria-hidden />
-          GYMOS
+          <Crest />
+          GYMCREST
         </Link>
         <nav aria-label="Main">
           <Link href="/tour">Tour</Link>
@@ -508,7 +509,7 @@ export default function Site({
             <small>Preview policy · Pending approval</small>
             <p>{notice[1]}</p>
             <Link href="/contact" className="mLink">
-              Contact GYMOS
+              Contact GYMCREST
             </Link>
           </section>
         )}

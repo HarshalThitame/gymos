@@ -1,0 +1,6 @@
+waiting for server to start.... done
+server started
+psql:tests/db/platform_gyms.sql:22: NOTICE:  Empty directory passed
+psql:tests/db/platform_gyms.sql:33: NOTICE:  Single gym directory passed
+{"total": 23, "trials": 2, "enabled": 22, "suspended": 1}
+psql:tests/db/platform_gyms.sql:86: NOTICE:  23 gyms, global search, combined filters, aggregate counts, detail, denial, duplicate, restore and history passed

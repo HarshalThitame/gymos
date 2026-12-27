@@ -1,10 +1,11 @@
 "use client";
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ArrowLeft, Download, Plus, Upload, RefreshCw } from "lucide-react";
+import type { DeskBranch } from "@/components/ui/desk-access";
+import { DeskShell } from "@/components/ui/desk-shell";
+import { useEffect, useRef, useState } from "react";
+import { Download, Plus, Upload, RefreshCw } from "lucide-react";
 import { Button, Modal, DataTable, Feedback } from "@/components/ui/primitives";
 import { MemberForm, type Dialog } from "./forms";
-import { branches, list, message, request, type Branch } from "./client";
+import { list, message, request } from "./client";
 import type { Directory, Member } from "./schema";
 import "./directory.css";
 
@@ -16,96 +17,43 @@ const titles = {
   import: "Import members",
 };
 export default function Members() {
-  const [locations, setLocations] = useState<Branch[]>();
-  const [branch, setBranch] = useState("");
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    branches()
-      .then((rows) => {
-        if (active) {
-          setLocations(rows);
-          setBranch(rows[0]?.id ?? "");
-        }
-      })
-      .catch(() => {
-        if (active) setLocations([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
-  return (
-    <div className="shell members-shell">
-      <header className="row flex-wrap">
-        <strong>GYMOS</strong>
-        {locations?.some((r) => r.leads) && (
-          <Link className="btn" href="/desk/leads">
-            Leads
-          </Link>
-        )}
-        {locations?.some((r) => r.website) && (
-          <Link className="btn" href="/desk/website">
-            Website
-          </Link>
-        )}
-        <Link className="btn" href="/desk/memberships">
-          Memberships
-        </Link>
-        <Link className="btn" href="/desk/finance">
-          Finance
-        </Link>
-        <Link className="btn" href="/desk/attendance">
-          Attendance
-        </Link>
-        {locations?.some((r) => r.reports) && (
-          <>
-            <Link className="btn" href="/desk/overview">Overview</Link>
-            <Link className="btn" href="/desk/reports">
-              Reports
-            </Link>
-          </>
-        )}
-        <Link className="btn" href="/login">
-          <ArrowLeft />
-          Account
-        </Link>
-      </header>
-      <main>
-        {!locations ? (
-          <Feedback state="Loading" />
-        ) : branch ? (
-          <DirectoryView
-            key={branch}
-            branch={branch}
-            locations={locations}
-            select={setBranch}
-          />
-        ) : (
-          <Feedback state="Forbidden">
-            <p>Sign in with an active gym staff account and trial.</p>
-            <Link className="btn primary" href="/login">
-              Sign in
-            </Link>
-            <Button onClick={() => setAttempt(attempt + 1)}>Retry</Button>
-          </Feedback>
-        )}
-      </main>
-    </div>
-  );
+  return <DeskShell title="Members" Workspace={DirectoryView} />;
 }
 
+const rupees = (value?: number) =>
+  value === undefined
+    ? "Unavailable"
+    : (value / 100).toLocaleString("en-IN", {
+        style: "currency",
+        currency: "INR",
+      });
 function DirectoryView({
   branch,
-  locations,
-  select,
+  access,
 }: {
   branch: string;
-  locations: Branch[];
-  select: (id: string) => void;
+  access: DeskBranch;
 }) {
+  const owner = access.roles.includes("owner");
+  const [detail, show] = useState<Member>();
+  const [options, choose] = useState(() => {
+    const params = new URLSearchParams(
+      typeof window === "undefined" ? "" : window.location.search,
+    );
+    const dues =
+      owner &&
+      params.get("branch") === branch &&
+      params.get("filter") === "dues";
+    return dues
+      ? { filter: "dues", sort: "dues" }
+      : { filter: "all", sort: "number" };
+  });
+  const view = owner ? options : undefined;
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState({ query: "", status: "active" });
+  const [filter, setFilter] = useState({
+    query: "",
+    status: options.filter === "dues" ? "all" : "active",
+  });
   const [pages, setPages] = useState<string[]>([]);
   const [data, setData] = useState<Directory>();
   const [error, setError] = useState("");
@@ -114,6 +62,15 @@ function DirectoryView({
   const [format, setFormat] = useState("csv");
   const [downloading, setDownloading] = useState(false);
   const [dialog, setDialog] = useState<{ op: Dialog; member?: Member }>();
+  const moveFocus = useRef(false);
+  const matches = useRef<HTMLDivElement>(null);
+  const transfer = useRef<AbortController | null>(null);
+  useEffect(() => {
+    if (data && moveFocus.current) {
+      matches.current?.focus();
+      moveFocus.current = false;
+    }
+  }, [data]);
   const after = pages.at(-1);
   function reload() {
     setError("");
@@ -121,34 +78,44 @@ function DirectoryView({
     setRetry((v) => v + 1);
   }
   useEffect(() => {
-    let active = true;
-    list(branch, { ...filter, after })
+    const controller = new AbortController();
+    list(branch, { ...filter, after, owner: view }, controller.signal)
       .then((result) => {
-        if (active) setData(result);
+        if (!controller.signal.aborted) setData(result);
       })
       .catch((e) => {
-        if (active) setError(message(e));
+        if (!controller.signal.aborted) setError(message(e));
       });
     return () => {
-      active = false;
+      controller.abort();
+      transfer.current?.abort();
     };
-  }, [branch, filter, after, retry]);
+  }, [branch, filter, after, retry, view]);
   async function download() {
+    const controller = new AbortController();
+    transfer.current = controller;
     setDownloading(true);
     setNote("");
     try {
-      const response = await request(branch, {
-        op: "export",
-        format,
-        ...filter,
-      });
+      const response = await request(
+        branch,
+        {
+          op: "export",
+          format,
+          owner: view,
+          ...filter,
+        },
+        controller.signal,
+      );
+      const file = await response.blob();
+      if (controller.signal.aborted) return;
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(await response.blob());
+      link.href = URL.createObjectURL(file);
       link.download = "members." + format;
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     } catch (e) {
-      setNote(message(e));
+      if (!controller.signal.aborted) setNote(message(e));
     } finally {
       setDownloading(false);
     }
@@ -159,23 +126,27 @@ function DirectoryView({
     setNote("");
     reload();
   }
+  function refine(next: typeof options) {
+    choose(next);
+    update(search, filter.status);
+  }
+  function reset() {
+    choose({ filter: "all", sort: "number" });
+    setSearch("");
+    update("", "active");
+  }
   const full = data && data.used >= data.cap;
   return (
     <>
-      <div className="directory-head">
-        <div>
-          <h1>Members</h1>
-          <label>
-            Branch{" "}
-            <select value={branch} onChange={(e) => select(e.target.value)}>
-              {locations.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.code}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+      <div className="directory-head" ref={matches} tabIndex={-1}>
+        {owner && data && (
+          <div role="status">
+            <strong>{data.total} matching</strong>
+            <small>
+              {access.code} · {data.today} · {data.zone}
+            </small>
+          </div>
+        )}
         {data && (
           <div>
             <strong>
@@ -222,6 +193,34 @@ function DirectoryView({
             <option value="archived">Archived</option>
             <option value="all">All statuses</option>
           </select>
+          {owner && (
+            <>
+              <select
+                aria-label="Filter members"
+                value={options.filter}
+                onChange={(e) => refine({ ...options, filter: e.target.value })}
+              >
+                <option value="all">All plans</option>
+                <option value="eligible">Eligible</option>
+                <option value="ending">Ends in 7 days</option>
+                <option value="expired">Expired</option>
+                <option value="dues">Dues pending</option>
+                <option value="visited">Checked in today</option>
+                <option value="ready">Awaiting check-in</option>
+              </select>
+              <select
+                aria-label="Sort by"
+                value={options.sort}
+                onChange={(e) => refine({ ...options, sort: e.target.value })}
+              >
+                <option value="number">Member ID</option>
+                <option value="name">Name</option>
+                <option value="end">Plan end</option>
+                <option value="dues">Highest dues</option>
+              </select>
+              <Button onClick={reset}>Reset</Button>
+            </>
+          )}
           <Button
             className="icon"
             aria-label="Refresh directory"
@@ -240,6 +239,11 @@ function DirectoryView({
             </Button>
           )}
         </div>
+        {owner && data?.transfer && (
+          <a className="member-template" href="#member-transfer">
+            Import or export
+          </a>
+        )}
         {note && <p role="status">{note}</p>}
         {filter.query && (
           <p>
@@ -258,7 +262,14 @@ function DirectoryView({
         {error ? (
           <Feedback state="Error">
             <p>{error}</p>
-            <Button onClick={reload}>Retry</Button>
+            <Button
+              onClick={() => {
+                setPages([]);
+                reload();
+              }}
+            >
+              Retry
+            </Button>
           </Feedback>
         ) : !data ? (
           <Feedback state="Loading" />
@@ -267,14 +278,42 @@ function DirectoryView({
             {data.rows.length ? (
               <DataTable
                 label="Members"
-                headers={["Number", "Member", "Phone", "Status", "Actions"]}
+                headers={
+                  owner
+                    ? ["Member", "Plan ends", "Today", "Balance", "Actions"]
+                    : ["Number", "Member", "Phone", "Status", "Actions"]
+                }
                 rows={data.rows.map((m) => [
-                  m.member_no,
-                  m.name,
-                  m.phone,
-                  <span key="status" className="badge capitalize">
-                    {m.status}
-                  </span>,
+                  ...(owner
+                    ? [
+                        <button
+                          type="button"
+                          className="member-open"
+                          key="person"
+                          onClick={() => show(m)}
+                        >
+                          {m.name}
+                          <small>
+                            {m.member_no} · {m.status}
+                          </small>
+                        </button>,
+                        <span key="period">
+                          {m.last_day ?? "—"}
+                          <small>{m.phase ?? "No committed plan"}</small>
+                        </span>,
+                        m.visits
+                          ? m.visits + " check-in" + (m.visits === 1 ? "" : "s")
+                          : "No visits",
+                        rupees(m.due),
+                      ]
+                    : [
+                        m.member_no,
+                        m.name,
+                        m.phone,
+                        <span key="status" className="badge capitalize">
+                          {m.status}
+                        </span>,
+                      ]),
                   <div className="actions" key="actions">
                     {m.status === "active" ? (
                       <>
@@ -306,11 +345,13 @@ function DirectoryView({
             ) : (
               <Feedback state="Empty">
                 <p>
-                  {filter.query
-                    ? "Try another name or number."
-                    : filter.status === "all"
-                      ? "No records in this branch."
-                      : "No " + filter.status + " records in this branch."}
+                  {owner
+                    ? "No matching members. Change the search or reset filters."
+                    : filter.query
+                      ? "Try another name or number."
+                      : filter.status === "all"
+                        ? "No records in this branch."
+                        : "No " + filter.status + " records in this branch."}
                 </p>
               </Feedback>
             )}
@@ -319,6 +360,7 @@ function DirectoryView({
                 <Button
                   disabled={!pages.length}
                   onClick={() => {
+                    moveFocus.current = true;
                     setPages(pages.slice(0, -1));
                     reload();
                   }}
@@ -326,9 +368,11 @@ function DirectoryView({
                   Previous
                 </Button>
                 Page {pages.length + 1}
+                {data.total ? " of " + Math.ceil(data.total / 25) : ""}
                 <Button
                   disabled={!data.next}
                   onClick={() => {
+                    moveFocus.current = true;
                     setPages([...pages, data.next!]);
                     reload();
                   }}
@@ -338,7 +382,11 @@ function DirectoryView({
               </div>
             )}
             {data.transfer && (
-              <div className="toolbar transfer">
+              <div
+                className="toolbar transfer"
+                id="member-transfer"
+                tabIndex={-1}
+              >
                 <Button onClick={() => setDialog({ op: "import" })}>
                   <Upload />
                   Import
@@ -356,14 +404,59 @@ function DirectoryView({
                   Export results
                 </Button>
                 <small>
-                  All matching records, up to 1,000. Export an empty result for
-                  a template.
+                  All matching records, up to 1,000. Includes phone numbers.
+                  Keep downloads private.
+                  <a
+                    className="member-template"
+                    href="data:text/csv;charset=utf-8,member_no%2Cname%2Cphone%2Cstatus%0D%0A"
+                    download="members-template.csv"
+                  >
+                    CSV template
+                  </a>
                 </small>
               </div>
             )}
           </>
         )}
       </section>
+      {owner && detail && (
+        <Modal title="Member details" close={() => show(undefined)}>
+          <h3 className="member-name">{detail.name}</h3>
+          <p>
+            {detail.member_no} · {detail.status} · {access.code}
+          </p>
+          <dl className="member-facts">
+            <dt>Phone</dt>
+            <dd>{detail.phone}</dd>
+            <dt>Plan</dt>
+            <dd>
+              {detail.plan ?? "—"} · {detail.phase ?? "No committed plan"}
+            </dd>
+            <dt>Last valid day</dt>
+            <dd>{detail.last_day ?? "—"}</dd>
+            <dt>Check-ins today</dt>
+            <dd>{detail.visits}</dd>
+            <dt>Outstanding dues</dt>
+            <dd>{rupees(detail.due)}</dd>
+          </dl>
+          <p>
+            {data?.today} · {data?.zone}
+          </p>
+          <Button
+            className="primary"
+            disabled={detail.status === "archived" && full}
+            onClick={() => {
+              show(undefined);
+              setDialog({
+                op: detail.status === "active" ? "edit" : "restore",
+                member: detail,
+              });
+            }}
+          >
+            {detail.status === "active" ? "Edit member" : "Restore member"}
+          </Button>
+        </Modal>
+      )}
       {dialog && (
         <Modal title={titles[dialog.op]} close={() => setDialog(undefined)}>
           <MemberForm

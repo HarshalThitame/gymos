@@ -25,17 +25,29 @@ export async function directory(
   if (c.op === "list" || c.op === "export") {
     if (c.op === "export") await change([]);
     const after = c.op === "list" ? (c.after ?? "") : "";
-    const rows = await tx<
-      Member[]
-    >`select id,member_no,name,normalized_phone as phone,status,revision from gymos.members
+    let summary:
+      | { today: string; zone: string; total: number; rows: Member[] }
+      | undefined;
+    if (c.owner) {
+      const [result] = await tx`select gymos.owner_directory(
+        ${branch},${c.query},${c.status},${c.owner.filter},${c.owner.sort},
+        ${after || null},${c.op === "export"}) as page`;
+      summary = result!.page;
+    }
+    const rows =
+      summary?.rows ??
+      (await tx<
+        Member[]
+      >`select id,member_no,name,normalized_phone as phone,status,revision from gymos.members
    where tenant_id=gymos.scope() and branch_id=${branch} and member_no>${after}
    and (${c.status}='all' or status=${c.status})
    and (strpos(lower(name),lower(${c.query}))>0 or strpos(member_no,upper(${c.query}))>0
    or strpos(normalized_phone,${c.query.replace(/[ ()-]/g, "") || c.query})>0)
-   order by member_no limit ${c.op === "list" ? 26 : 1001}`;
+   order by member_no limit ${c.op === "list" ? 26 : 1001}`);
     if (c.op === "list")
       return json({
         ...info,
+        ...summary,
         rows: rows.slice(0, 25),
         next: rows.length > 25 ? rows[24]!.member_no : null,
       });

@@ -1,0 +1,5 @@
+Anonymous denial axe []
+Sign in axe []
+TOTP enrollment axe []
+Verified platform session axe []
+Security headers, password login, TOTP setup and verification, admin link and logout passed

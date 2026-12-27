@@ -1,0 +1,16 @@
+waiting for server to start.... done
+server started
+Seeded 2000 tenants
+1
+/work/assurance.dump: OK
+Matched row counts and content digests for 77 tables
+0
+0
+0|0
+0
+paused|0|0|0|0|
+0
+Recovered database: tests/db/trial-contract.sql
+psql:tests/db/trial-contract.sql:50: NOTICE:  FAIL expired trial accepted
+psql:tests/db/trial-contract.sql:50: NOTICE:  FAIL suspended gym trial accepted
+Restore and verification elapsed seconds: 1

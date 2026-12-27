@@ -1,0 +1,27 @@
+Unique  (cost=38.16..38.29 rows=5 width=58) (actual time=796.242..796.254 rows=2 loops=1)
+  Buffers: shared hit=74828
+  ->  Sort  (cost=38.16..38.18 rows=5 width=58) (actual time=796.242..796.245 rows=36 loops=1)
+        Sort Key: b.code, b.id, g.role_code, (allowed(b.id, 'staff.invite'::text)), (directory_access(b.id)), ((allowed(b.id, 'reports.read'::text) OR allowed(b.id, 'reports.branch'::text))), (website_access(b.id)), ((portal_branch() = b.id)), (lead_access(b.id))
+        Sort Method: quicksort  Memory: 26kB
+        Buffers: shared hit=74828
+        ->  Hash Join  (cost=16.66..38.11 rows=5 width=58) (actual time=29.411..796.137 rows=36 loops=1)
+              Hash Cond: (g.branch = b.id)
+              Buffers: shared hit=74820
+              ->  Function Scan on grants_for_actor g  (cost=0.25..10.25 rows=1000 width=48) (actual time=3.848..3.858 rows=36 loops=1)
+                    Buffers: shared hit=488
+              ->  Hash  (cost=16.40..16.40 rows=1 width=20) (actual time=3.492..3.493 rows=2 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=336
+                    ->  Seq Scan on branches b  (cost=12.75..16.40 rows=1 width=20) (actual time=3.382..3.492 rows=2 loops=1)
+                          Filter: ((ANY (id = (hashed SubPlan 1).col1)) AND (tenant_id = scope()))
+                          Rows Removed by Filter: 7
+                          Buffers: shared hit=336
+                          SubPlan 1
+                            ->  Function Scan on grants_for_actor  (cost=0.25..10.25 rows=1000 width=16) (actual time=3.235..3.237 rows=36 loops=1)
+                                  Buffers: shared hit=307
+Planning:
+  Buffers: shared hit=71
+Planning Time: 0.445 ms
+Execution Time: 796.382 ms
+Time: 797.328 ms
+Time: 0.105 ms

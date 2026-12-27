@@ -287,3 +287,147 @@ Reproduce counter drift with a fixed transaction control, independently exercise
 
 ### Phase I · Hosted member and recovery follow-through
 Use a disposable isolated staging member, check session confinement, dashboard output, latency and revocation, remove only the new fixtures. Exercise a private logical restore against staging data in an isolated scratch cluster. Keep Free plan, provider and production settings unchanged. Separate UI planning from release clearance.
+
+### SA-2 · Approved Concept D application shell
+Implement scoped semantic tokens, reusable management controls, and responsive navigation for the five existing operations views. Retain host and MFA gates, use server-readable appearance preferences, and validate against local Auth, Playwright, axe and the production build. Stop before SA-3 analytics. Preserve the isolated design directories, provider configuration and release hold.
+
+SA-2 local implementation and verification complete. See [review evidence](docs/SA2.md). Visual approval received for SA-2.
+
+### SA-3 · Approved Platform Overview
+SA-2 visually approved. Verify local shell and contracts, compose Overview from the platform dashboard and operations summaries, exercise authenticated themes and database isolation, package local evidence in design/sa3 and stop for review before SA-4. No release or migration.
+
+SA-3 implementation and local verification complete. [Review report](docs/SA3.md). Await approval before SA-4. Keep each future review archive under its own design/saX directory.
+
+### SA-4 · Gym Management
+SA-3 approved for progression. Existing operations exposes slug-paged tenants, plan and cycle, platform summary, global audit and revision-checked status changes. Missing global name search, combined filters, matching counts and a bounded detail projection require an additive platform read. Use the existing operations action and limits. Retain the status writer unchanged. Scope owner information to verified active owner email, usage to counts and history to targeted access changes. Verify isolated SQL, authenticated responsive interaction and regressions. Stop before SA-5.
+
+SA-4 local implementation and verification complete. [Review evidence](docs/SA4.md). Stop for SA-4 review before SA-5.
+
+### SA-5 · Subscriptions and pricing
+SA-4 approved for progression. Preserve Overview, Gyms and the existing subscription status writer. Add a current and historical catalog, precise INR input, review and audited successor publication through catalog and revisePlan. No actual commercial rate changes or provider work. The existing list has no status or cycle predicates. A separately scoped read projection would filter before pagination while retaining the existing summary. Verify authenticated layouts, SQL rollback and existing suites. Stop before SA-6.
+
+SA-5 local P0 extension approved. Add only the paged subscription status and running cycle read. Reuse the existing tenant list for the gate, audit and global metrics, including MRR. Keep older migrations, writers, provider and hosted schema untouched.
+
+SA-5 local verification passed. See docs/SA5.md for scope and evidence. Stop for review before SA-6.
+
+## SA-6 · Sales and demos
+
+SA-5 approved. Preserve Concept D and existing writers. Implement stage, source, due queue and authorized trial selection, verify duplicate and paid denial, MFA, responsive themes and regressions. No migration without approval. Stop before SA-7.
+
+The user approved the local read migration only. SA-6 verification and review files are in docs/SA6.md, docs/evidence/sa6 and design/sa6. Stop before SA-7.
+
+## SA-7 · Support inbox
+
+SA-6 approved for progression. Add platform open and closed filters, retain owner scope, Overview focus, replies and closure. Check cross-gym denial, stale and closed writes, themes, keyboard, responsive layout and regression. Stop before SA-8.
+
+SA-7 verified using existing operations without migration. See docs/SA7.md for bounded paging and evidence. Stop before SA-8.
+
+## SA-8 · Platform monitoring and account
+
+SA-7 approved for progression. Reuse platform email read, operations audit, session and sign-out. Check capacity thresholds, platform grant loss, MFA and mobile themes. No delivery controls, audit filters, provider or schema changes. Stop before SA-9.
+
+SA-8 locally verified. See docs/SA8.md for checks and limitations. Stop before SA-9.
+
+## SA-9 · History and search
+
+SA-8 approved for progression. Scope includes gym access, lead and conversation history, audit date/action/operator filters, record search and server-side ticket filters. Preserve Concept D, existing writes and owner scope. Await explicit local migration approval. Stop before SA-10.
+
+Local migration approved and applied. SA-9 verification passed. See docs/SA9.md and design/sa9 for evidence and review. Stop before SA-10.
+
+## SA-10 · Final Super Admin verification
+SA-9 approved. Inventory Concept D requirements and existing changes, replay isolated SQL and local production checks, exercise authenticated workflows and viewport/theme states, correct confirmed defects and repeat affected checks. Record traceability and release gates. No new migration, hosted change, push, deployment or next role. Razorpay and Free plan constraints deferred.
+
+SA-10 outcome · [Local verification and release decision](docs/SA10.md). Approved local-only trial eligibility migration and regression checks completed. Local review GO, production NO-GO. Stop before any new role.
+
+## Enterprise Experience Foundation · planning
+[Multi-session roadmap and checkpoint](docs/ENTERPRISE_EXPERIENCE.md). Preserve Super Admin. Discuss the owner landing experience before UX-0. No implementation started.
+
+Option D approved for design direction across marketing, gym sites, operational dashboards and member experience. Super Admin stays unchanged. Resume visual discussion from the master plan.
+
+Option E approved for visual identity alongside Option D. Dark palette A selected — Pure Black #000000 and Electric Lime #C1FA42. Light preview accepted with white surfaces, black text and Electric Lime. Default mode and gym branding scope remain open.
+
+## GymCrest rebrand
+Update visible identity, email and app icons. Preserve infrastructure identifiers and tenant branding. Verify responsive headers and run project checks.
+
+GymCrest owner visual review · A/B/C with sample metrics in design/owner. Await layout selection. No production changes.
+
+### 26 December 2026 · Owner layout approved
+Option A (Today) selected. [Selected preview](design/owner/Today.html). Keep daily metrics first, weekly trend and follow-up visible, with follow-up before trend on phones. Primary device unspecified. UX-2 design system next. No production change.
+
+## UX-2 · 26 December 2026
+Owner design system and isolated examples complete. See docs/OWNER_UX2.md for observed checks. Await UX-3 approval.
+
+## UX-3 · 26 December 2026
+Owner motion study complete in design/owner/Motion.html. See docs/OWNER_UX3.md for checks and limits. Production unchanged. Stop before UX-4.
+
+## UX-4 · 26 December 2026
+Owner rendering, data freshness, prefetch, pagination and measurement plan complete in docs/OWNER_UX4.md. No dependency or runtime changes. Stop before UX-5.
+
+## UX-5 · 26 December 2026
+Standalone owner prototype and four screenshots in design/owner. See docs/OWNER_UX5.md for checks. Stop before UX-6.
+
+## UX-6 · 26 December 2026
+Owner benchmark results and local evidence in docs/OWNER_UX6.md and design/owner/ux6. No production edits. Stop before GO-0.
+
+## GO-0 · 26 December 2026
+[Owner UI, API, database and permission audit](docs/GO0.md) complete. Reviewed local authenticated route reads and fixture evidence. No application changes. Await GO-1 approval.
+
+## GO-1 · Owner shell and branch context
+Approved after GO-0. Group live grants by branch, revalidate navigation, preserve recovery, apply Today styling only in owner scope and test isolated local roles. No GO-2 metrics, deployment or provider changes.
+
+GO-1 completed locally. [Evidence and limits](docs/GO1.md). Stop before GO-2.
+
+## GO-2 · Live owner Today
+Approved locally. Use the existing owner dashboard and scoped navigation, verify populated and restricted branches, responsive themes, accessibility and regression suites. Keep provider work and deployment deferred. Stop before GO-3.
+
+GO-2 verified locally. [Evidence and limits](docs/GO2.md). Stop before GO-3.
+
+## GO-3 · Member directory, details and transfer
+Approved continuation. Preserve grants and existing writes, implement branch-wide matching and stable paging, owner detail and CSV/XLSX recovery. Verify with disposable data and role, quota, accessibility and regression checks. Seek separate approval for any new migration. Stop before GO-4.
+
+GO-3 verified locally. [Evidence and limits](docs/GO3.md). Local migration only. Stop before GO-4.
+
+## GO-4 · Owner memberships and visits
+Reuse branch commands for plan revisions, pending periods and lifecycle changes. Show validity at lookup, separate visit searches from entry and verify QR, checkout, expiry and regression paths on disposable local data. Stop after GO-4. No provider or deployment work.
+
+GO-4 verified locally. [Evidence and limits](docs/GO4.md). No migration, push or deployment. Stopped here.
+
+## GO-5 · Manual finance and reconciliation
+Use the existing ledger commands for split receipts, expenses, monthly branch and invoice review, and confirmed closure. Verify against local fixtures, including races, access, mobile and prior phases. No provider action or deployment. Stop after GO-5.
+
+GO-5 verified locally. [Evidence and limits](docs/GO5.md). Stop before GO-6.
+
+## GO-6 · Staff and settings
+Use existing deskAdmin and fitness operations for staff invites, removal, gym settings, shared-revision branch hours and trainer assignments. Keep manager hours on Staff and preserve owner profile restrictions. Test conflicts, scope, revocation and private notes with local fixtures. Stop before GO-7.
+
+GO-6 locally verified. [Evidence and limitations](docs/GO6.md). No migration, push or deployment. Stopped before GO-7.
+
+## GO-7 · Owner website, enquiries and email
+
+Use existing website snapshots, lead_command book and convert, and session-bound emailCenter. Keep profile writes separate. Verify local publish isolation, registration, consent and layout, then stop before GO-8. No provider or release work.
+
+### GO-7 · 26 December 2026
+
+[Website publishing, CRM, trial booking, registration and email consent](docs/GO7.md) verified locally. No migration or deployment. The GO-6 shared gym name limitation remains. Stopped before GO-8.
+
+## GO-8 · Owner setup, recovery, subscription and support
+
+Reuse verified signup, MFA and backup enrollment, recover restricted owner navigation, show gym usage and branch export scope, and integrate gym support into the desk. Test expired and suspended hosts independently. Preserve provider boundaries and stop before GO-9.
+
+### GO-8 · 27 December 2026
+
+[Owner setup, recovery, subscription and support](docs/GO8.md) verified locally. Backup authenticator and expired access passed. Suspension denied host access. No migration, provider changes, push or deployment. Stopped before GO-9.
+
+## GO-9 · 27 December 2026
+
+Verify the working tree on loopback. Separate UI, API, SQL and source evidence, measure populated screens, reconcile migration versions read-only, reproduce stale branch saves and inspect password recovery. Record release holds. No provider work, migration, push or deployment.
+
+[GO-9 local verification](docs/GO9.md) completed with release holds for session performance, shared-name conflicts, password recovery and migration history. No production changes. Stop for review.
+
+## GO-9 follow-up · local fixes
+
+Protect branch profile saves against stale shared names, bound repeated grant evaluation, implement Supabase email recovery with MFA enforcement, compare the local ledger with isolated replay and retest. Preserve local data and provider boundaries.
+
+### GO-9 follow-up · 27 December 2026
+
+[Four local findings retested](docs/GO9.md). Stale app saves now conflict across branches. Password recovery with MFA and global logout passed on local Auth. All 30 concurrent-suite navigations at 1,002 members completed. Local ledger reconciled to 44/44. Hosted recovery, device and production load evidence remain open. No new migration, provider billing, push or deployment.

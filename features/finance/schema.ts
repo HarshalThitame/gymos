@@ -148,7 +148,11 @@ export type Ledger = {
   pending: {
     id: string;
     revision: number;
-    terms: { code: string; price: number; inclusiveTax?: { bps: number; paise: number } };
+    terms: {
+      code: string;
+      price: number;
+      inclusiveTax?: { bps: number; paise: number };
+    };
     start: string;
   } | null;
   invoices: Invoice[] | null;
@@ -165,3 +169,38 @@ export type Ledger = {
       }[]
     | null;
 };
+
+export type PeriodTotals = {
+  month: string;
+  closed: boolean;
+  discrepancies: number;
+  opening: number;
+  issued: number;
+  adjusted: number;
+  received: number;
+  refunded: number;
+  closing: number;
+  incurred?: number;
+  paid?: number;
+  netCash?: number;
+};
+
+export function splitReceipt(
+  invoices: Pick<Invoice, "id" | "revision" | "due">[],
+  fields: Record<string, string>,
+) {
+  const allocations = invoices
+    .filter((i) => fields[i.id])
+    .map((i) => {
+      const amount = paise(fields[i.id]!);
+      if (amount <= 0 || amount > i.due)
+        throw Error("Each share must be positive and within the balance.");
+      return { invoice: i.id, revision: i.revision, amount };
+    });
+  if (allocations.length < 2 || allocations.length > 10)
+    throw Error("Select two to ten invoices.");
+  const amount = paise(fields.amount!);
+  if (allocations.reduce((total, a) => total + a.amount, 0) !== amount)
+    throw Error("Invoice shares must match the amount received.");
+  return { amount, allocations };
+}

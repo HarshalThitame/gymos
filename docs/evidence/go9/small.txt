@@ -1,0 +1,9 @@
+Synthetic branch members 52
+overview 390 navigation to visible ms 14109,14034,1873,1865,2380
+overview 1440 navigation to visible ms 2397,2359,1861,1912,2377
+members 390 navigation to visible ms 2434,2417,2392,2416,2380
+members 1440 navigation to visible ms 2897,2933,3438,3488,3421
+reports 390 navigation to visible ms 4097,3479,2978,2904,2947
+reports 1440 navigation to visible ms 2990,2915,2934,2954,2952
+Reports responsive & axe passed, gym login has no Forgot Password control
+Owner shell passed performance-52

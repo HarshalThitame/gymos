@@ -1,0 +1,317 @@
+.sa-home,
+.sa-panels {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.sa-home .mg-title {
+  margin: 0;
+}
+.sa-actions,
+.sa-actions .mg-menu > button,
+.sa-row,
+.sa-row button,
+.sa-bars > div,
+.sa-counts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ops .sa-actions select {
+  background: var(--card);
+  border: var(--border);
+  width: auto;
+  font-weight: 600;
+  height: 44px;
+}
+.sa-actions .mg-menu > button {
+  background: var(--action);
+  color: var(--on-action);
+  border-radius: 8px;
+  padding: 0 14px;
+  font-weight: 600;
+}
+.sa-actions .mg-menu-content button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px;
+  color: var(--action);
+}
+.sa-actions .mg-menu-content button:hover {
+  background: var(--hover);
+}
+.ops .sa-info {
+  min-height: 24px;
+  min-width: 24px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--action);
+}
+.sa-home .mg-card > div {
+  flex-wrap: wrap;
+}
+.sa-home .mg-card .mg-note {
+  margin-top: 5px;
+}
+.sa-panels {
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+}
+.sa-row {
+  justify-content: space-between;
+}
+.ops .sa-row button {
+  color: var(--action);
+  font-weight: 600;
+  min-height: 32px;
+  min-width: 32px;
+  justify-content: center;
+  gap: 4px;
+}
+.sa-counts {
+  margin: 12px 0;
+  gap: 24px;
+  font-size: var(--small);
+  color: var(--muted);
+}
+.sa-counts div + div {
+  border-left: var(--border);
+  padding-left: 24px;
+}
+.sa-counts strong {
+  display: block;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.sa-plot {
+  height: 165px;
+  margin: 22px 18px 35px 34px;
+  position: relative;
+  font-size: 11px;
+  color: var(--muted);
+}
+.sa-plot:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.sa-plot svg,
+.ops .sa-plot input {
+  position: absolute;
+  inset: 0;
+}
+.ops .sa-plot input {
+  opacity: 0;
+  cursor: crosshair;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  touch-action: pan-y;
+}
+.sa-gridline {
+  position: absolute;
+  width: 100%;
+  border-top: 1px dashed var(--line);
+}
+.sa-gridline span {
+  position: absolute;
+  right: calc(100% + 7px);
+  transform: translateY(-50%);
+}
+.sa-date {
+  position: absolute;
+  top: calc(100% + 9px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.sa-dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: var(--action);
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+}
+.sa-plot output {
+  position: absolute;
+  right: 0;
+  top: -8px;
+  max-width: 100%;
+  background: var(--nav);
+  color: white;
+  padding: 6px 9px;
+  border-radius: 6px;
+}
+.sa-bars {
+  display: grid;
+  gap: 10px;
+  height: calc(100% - 60px);
+  min-height: 250px;
+  margin-top: 8px;
+}
+.sa-bars > div > span {
+  width: 90px;
+}
+.sa-bars > div > div {
+  flex: 1;
+  background: var(--line);
+  border-radius: 5px;
+}
+.sa-bars > div > div > div {
+  height: 8px;
+  border-radius: 5px;
+  background: var(--action);
+  transition: width var(--fast);
+}
+.sa-bars b {
+  min-width: 24px;
+  text-align: right;
+}
+.sa-home table {
+  table-layout: fixed;
+  margin-top: 6px;
+}
+.sa-home :is(td, th) {
+  padding: 10px 4px;
+}
+.sa-home :is(td, th):last-child {
+  text-align: right;
+}
+.sa-home table[aria-label="Recently updated tickets"] :is(td, th):last-child {
+  width: 70px;
+}
+@media (max-width: 1100px) {
+  .sa-extra {
+    display: none;
+  }
+  .sa-home .mg-card > div {
+    gap: 4px;
+  }
+}
+@media (max-width: 960px) {
+  .sa-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .sa-home .mg-card > div {
+    font-size: 12px;
+  }
+  .sa-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .sa-actions .mg-menu > button,
+  .ops .sa-actions select,
+  .ops .sa-actions .btn {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .sa-home .mg-title {
+    gap: 12px;
+  }
+  .sa-home table {
+    font-size: 12px;
+  }
+  .sa-home .mg-card .mg-note {
+    font-size: 11px;
+  }
+  .sa-home .mg-card > div {
+    min-height: 42px;
+  }
+  .sa-counts {
+    gap: 14px;
+  }
+  .sa-counts div + div {
+    padding-left: 14px;
+  }
+}
+.ops .sa-ticket {
+  font-weight: 600;
+  text-align: left;
+  min-height: 28px;
+  overflow-wrap: anywhere;
+}
+.sa-ticket:hover {
+  color: var(--action);
+  text-decoration: underline;
+}
+.sa-home table thead,
+.sa-daily thead {
+  position: static;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  overflow: visible;
+}
+.sa-home table tbody,
+.sa-daily tbody {
+  display: table-row-group;
+}
+.sa-home table tr,
+.sa-daily tr {
+  display: table-row;
+  border: 0;
+}
+.sa-home table td,
+.sa-daily td {
+  display: table-cell;
+  border-bottom: var(--border);
+}
+.sa-home table td:before,
+.sa-daily td:before {
+  content: none;
+}
+.sa-home table tr:last-child td,
+.sa-daily tr:last-child td {
+  border: 0;
+}
+.sa-daily :is(td, th):last-child {
+  text-align: right;
+}
+@media (max-width: 700px) {
+  .sa-home .mg-card > div {
+    min-height: 32px;
+  }
+  .sa-home .mg-card:has(.sa-info) {
+    position: relative;
+  }
+  .sa-home .sa-info {
+    position: absolute;
+    right: 6px;
+    bottom: 33px;
+  }
+  .sa-home .mg-card:has(.sa-info) strong {
+    padding-right: 20px;
+  }
+  .sa-home .mg-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .sa-home .mg-card .mg-note {
+    margin-top: auto;
+    padding-top: 5px;
+  }
+  .sa-daily :is(td, th) {
+    padding: 10px 4px;
+  }
+}
+.sa-home .mg-card:has(.mg-drill),
+.sa-home .mg-attention > div:has(.sa-suspended) {
+  position: relative;
+}
+.sa-home button:is(.mg-drill, .sa-suspended) {
+  min-height: 0;
+  text-align: left;
+}
+.sa-home :is(.mg-drill, .sa-suspended)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.sa-home :is(.mg-drill, .sa-suspended):hover {
+  color: var(--action);
+  text-decoration: underline;
+}

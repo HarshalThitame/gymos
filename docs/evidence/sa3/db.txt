@@ -1,0 +1,28 @@
+waiting for server to start.... done
+server started
+Seeded 2000 tenants
+1
+/work/assurance.dump: OK
+Matched row counts and content digests for 77 tables
+0
+0
+0|0
+0
+paused|0|0|0|0|
+0
+Recovered database: tests/db/automation.sql
+Recovered database: tests/db/branch_matrix.sql
+Recovered database: tests/db/commercial.sql
+Recovered database: tests/db/desk.sql
+Recovered database: tests/db/email_center.sql
+Recovered database: tests/db/email_outbox.sql
+Recovered database: tests/db/grants.sql
+Recovered database: tests/db/identity.sql
+Recovered database: tests/db/mail_scheduler.sql
+Recovered database: tests/db/mail_snapshot.sql
+Recovered database: tests/db/marketing.sql
+Recovered database: tests/db/operations.sql
+Recovered database: tests/db/preview_hosts.sql
+Recovered database: tests/db/revocation.sql
+Recovered database: tests/db/session_guards.sql
+Restore and verification elapsed seconds: 7

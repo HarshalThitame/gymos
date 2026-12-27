@@ -1,0 +1,30 @@
+Three 36-row histories passed lookahead and uniqueness checks
+support 1440 light geometry and axe passed
+support 1440 dark geometry and axe passed
+support 1280 light geometry and axe passed
+support 1280 dark geometry and axe passed
+support 1024 light geometry and axe passed
+support 1024 dark geometry and axe passed
+support 768 light geometry and axe passed
+support 768 dark geometry and axe passed
+support 390 light geometry and axe passed
+support 390 dark geometry and axe passed
+support 320 light geometry and axe passed
+support 320 dark geometry and axe passed
+Full conversation older and newer passed
+Full activity history older and newer passed
+Full access history older and newer passed
+audit 1440 light geometry and axe passed
+audit 1440 dark geometry and axe passed
+audit 1280 light geometry and axe passed
+audit 1280 dark geometry and axe passed
+audit 1024 light geometry and axe passed
+audit 1024 dark geometry and axe passed
+audit 768 light geometry and axe passed
+audit 768 dark geometry and axe passed
+audit 390 light geometry and axe passed
+audit 390 dark geometry and axe passed
+audit 320 light geometry and axe passed
+audit 320 dark geometry and axe passed
+Status and search, dates, operator, target, audit page two and reset passed
+Pre-MFA and revoked access denied. Record reads passed.

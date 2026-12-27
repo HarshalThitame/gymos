@@ -47,7 +47,7 @@ try {
       assert.equal(url, "https://api.resend.com/emails");
       assert.equal(init.headers["Idempotency-Key"], key);
       const letter = JSON.parse(init.body);
-      assert.match(letter.from, /GYMOS <desk@example[.]invalid>$/);
+      assert.match(letter.from, /GYMCREST <desk@example[.]invalid>$/);
       assert.match(letter.html, /Last valid date/);
       assert.deepEqual(letter.to, [email]);
       assert.match(letter.text, /7 days/);

@@ -47,7 +47,7 @@ export async function notifyOperator(raw: unknown, config: {
       method: "POST", redirect: "error", signal: AbortSignal.timeout(5000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: Number(chat), protect_content: true,
-        text: "GYMOS staging · " + (channel === "mail" ? "Email · " : channel ? "Automation · " : "") + "#" + event.incident + "\n" + status }),
+        text: "GYMCREST staging · " + (channel === "mail" ? "Email · " : channel ? "Automation · " : "") + "#" + event.incident + "\n" + status }),
     });
     if (!response.ok) throw Error();
     z.object({ ok: z.literal(true), result: z.object({

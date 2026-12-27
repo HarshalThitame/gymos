@@ -1,0 +1,39 @@
+MFA, private field exclusion, SQL capacity parity, write denial and grant revocation passed
+email 1440 light geometry and axe passed
+email 1440 dark geometry and axe passed
+email 1280 light geometry and axe passed
+email 1280 dark geometry and axe passed
+email 1024 light geometry and axe passed
+email 1024 dark geometry and axe passed
+email 768 light geometry and axe passed
+email 768 dark geometry and axe passed
+email 390 light geometry and axe passed
+email 390 dark geometry and axe passed
+email 320 light geometry and axe passed
+email 320 dark geometry and axe passed
+audit 1440 light geometry and axe passed
+audit 1440 dark geometry and axe passed
+audit 1280 light geometry and axe passed
+audit 1280 dark geometry and axe passed
+audit 1024 light geometry and axe passed
+audit 1024 dark geometry and axe passed
+audit 768 light geometry and axe passed
+audit 768 dark geometry and axe passed
+audit 390 light geometry and axe passed
+audit 390 dark geometry and axe passed
+audit 320 light geometry and axe passed
+audit 320 dark geometry and axe passed
+account 1440 light geometry, keyboard and axe passed
+account 1440 dark geometry, keyboard and axe passed
+account 1280 light geometry, keyboard and axe passed
+account 1280 dark geometry, keyboard and axe passed
+account 1024 light geometry, keyboard and axe passed
+account 1024 dark geometry, keyboard and axe passed
+account 768 light geometry, keyboard and axe passed
+account 768 dark geometry, keyboard and axe passed
+account 390 light geometry, keyboard and axe passed
+account 390 dark geometry, keyboard and axe passed
+account 320 light geometry, keyboard and axe passed
+account 320 dark geometry, keyboard and axe passed
+Read-only email, audit detail, logout cancellation, cookie clearing and second tab denial passed
+Previous session denied after sign-out

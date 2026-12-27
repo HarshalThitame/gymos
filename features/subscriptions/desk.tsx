@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { DeskShell } from "@/components/ui/desk-shell";
+import Link from "next/link";
+import type { DeskBranch } from "@/components/ui/desk-access";
 import { Button } from "@/components/ui/primitives";
 type Cycle = "monthly" | "annual";
 type View = {
@@ -32,10 +34,14 @@ async function send(branch: string, command: object) {
     body: JSON.stringify({ action: "subscription", branch, command }),
     cache: "no-store",
   });
-  if (!response.ok) throw Error();
+  if (!response.ok) throw Error(response.status === 429
+    ? "Too many requests. Wait five minutes and refresh."
+    : response.status === 403 || response.status === 404
+      ? "Access unavailable. Check your gym address and sign in again."
+      : "Could not confirm the result. Refresh before trying again.");
   return response.json();
 }
-function Workspace({ branch }: { branch: string }) {
+function Workspace({ branch, access }: { branch: string; access: DeskBranch }) {
   const [view, setView] = useState<View>();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("Loading subscription…");
@@ -92,8 +98,9 @@ function Workspace({ branch }: { branch: string }) {
           ? "Member download prepared."
           : "Billing status updated.",
       );
-    } catch {
-      setNotice("Could not confirm the change. Refresh before trying again.");
+    } catch (error) {
+      setView(undefined);
+      setNotice(error instanceof TypeError ? "Connection lost. Refresh to check access." : (error as Error).message);
     } finally {
       setBusy(false);
     }
@@ -108,14 +115,15 @@ function Workspace({ branch }: { branch: string }) {
       </div>
       {view && (
         <>
-          <section className="card">
-            <h2 className="capitalize">
+          <section className="panel">
+            <h2 className="capitalize text-xl font-bold">
               {view.plan} · {view.status.replace("_", " ")}
             </h2>
             <p>
-              {view.used} active members {view.cap > 0 && `of ${view.cap}`} ·
-              Access boundary{" "}
-              {new Date(view.until).toLocaleDateString("en-IN", {
+              {view.used} active members across the gym {view.cap > 0 && `of ${view.cap}`} ·
+              Plan end{" "}
+              {new Date(view.until).toLocaleString("en-IN", {
+                dateStyle: "medium", timeStyle: "short",
                 timeZone: "Asia/Kolkata",
               })}{" "}
               IST
@@ -126,7 +134,13 @@ function Workspace({ branch }: { branch: string }) {
                 more.
               </p>
             )}
-            <Button disabled={busy} onClick={() => act({ op: "export" })}>
+            {view.cap === 0 && <p>Member operations are restricted. You can still export your branch directory and contact support.</p>}
+            <Link className="btn" href="/desk/support">Contact support</Link>
+          </section>
+          <section className="panel">
+            <h2 className="font-bold">Member export · {access.code}</h2>
+            <p>JSON includes active and archived members in this branch only. Keep the file private. It contains names, phone numbers, member numbers and status.</p>
+            <Button className="primary" disabled={busy} onClick={() => act({ op: "export" })}>
               Download branch members
             </Button>
           </section>
@@ -138,7 +152,7 @@ function Workspace({ branch }: { branch: string }) {
             </p>
             {view.status === "review" ? (
               <p>
-                Payment under review. Contact GYMOS support before retrying.
+                Payment under review. Contact GYMCREST support before retrying.
               </p>
             ) : view.state ? (
               <>

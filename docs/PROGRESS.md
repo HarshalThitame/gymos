@@ -241,7 +241,7 @@ Hosted 02800 verified, 28 of 28 migration pairs match. Catalog and conversion pl
 GET-only Test inventory showed four pending subscriptions, one cancelled, three eligible periods, zero contiguous pairs and three failed attempts with card_mandate_current_cycle_allowed_debit_exceeds. Provider charge_at values fall on 22 January 2027 IST (three) and 23 January IST (one). These timestamps do not guarantee collection. Python evidence regression and 17 billing tests passed. No retries or hosted changes.
 
 ### 2026-12-22 isolated Live pilot
-Approved standalone gymos-live-pilot deployment on Vercel. Live plan [provider-id-redacted] and subscription [provider-id-redacted] created for INR 1 weekly, two cycles, no notification. Checkout expires 23 Dec 2026 13:03 IST if unused. Provider reported created and zero payments. Webhook UF0o5JOLxWMknF active with seven subscription events. Initial deployment had an unsupported Blob import, fixed on redeploy. One transient 500 during probes, then invalid signature 401, unrelated signed payload 204, signed pilot probe and replay 204. No genuine charge event yet. Main app unchanged.
+Approved standalone gymos-live-pilot deployment on Vercel. Live plan plan_UF0lu7gOSCccB6 and subscription sub_UF0mBHzcJoWKKp created for INR 1 weekly, two cycles, no notification. Checkout expires 23 Dec 2026 13:03 IST if unused. Provider reported created and zero payments. Webhook UF0o5JOLxWMknF active with seven subscription events. Initial deployment had an unsupported Blob import, fixed on redeploy. One transient 500 during probes, then invalid signature 401, unrelated signed payload 204, signed pilot probe and replay 204. No genuine charge event yet. Main app unchanged.
 
 ### 2026-12-22 first Live payment verified
 Provider confirmed active card subscription, one of two payments, INR 1 captured without refund and linked paid invoice. Private receipts confirmed authenticated, activated and charged for the matching period. Next charge scheduled 29 December 2026 00:00 IST. Renewal and main ledger reconciliation remain open.
@@ -346,3 +346,103 @@ At 11:00 IST the scheduled billing check returned 503 unavailable, with no recor
 
 ### Phase I · Hosted member and recovery evidence
 [Hosted session, password screening and encrypted recovery](PHASE_I_HOSTED.md). [UI work queue by role](UI_HANDOFF.md). 331 local unit tests and 28 browser cases passed. Production remains NO-GO.
+
+### SA-2 · 24 December 2026 · Management shell ready for review
+[Implementation, component inventory and evidence](SA2.md) · [Application and Concept D comparison](evidence/sa2/index.html). Local build, lint, typecheck, 335 unit tests, 28 browser cases, 12 authenticated Chromium layouts, MFA and support round trip, 324 cross-branch denials and 15 restored database suites passed. Preserved backend contracts and preview assets. SA-3 requires review and approval. No push, deployment or change to the production NO-GO.
+
+### SA-3 · 24 December 2026 · Overview ready for review
+
+[Report and contract map](SA3.md) · [Comparison gallery](evidence/sa3/index.html) · [Review ZIP](../design/sa3/GYMOS-SA3-review.zip). SA-2 visually approved. Local lint, type checking, production build, 341 unit tests, 28 Playwright tests, 12 authenticated theme and viewport combinations, 15 restored SQL suites and the MFA harness with 324 cross-branch denials passed. No deployment. Phase I production hold, Razorpay and Supabase Free deferrals remain. Stop before SA-4.
+
+### SA-4 · 24 December 2026 · Gym Management ready for review
+
+[Backend map and verification](SA4.md) · [48 application screenshots](evidence/sa4/index.html) · [Review archive](../design/sa4/GYMOS-SA4-review.zip). The P0 directory and detail migration was applied locally. The existing status writer remains authoritative. Local checks passed for lint, types, production build, 353 unit cases, 28 Playwright cases, 16 restored database suites, empty and single gym databases, 12 directory and detail layouts, 324 foreign-branch denials, live admin revocation and unchanged billing during suspension. The 23 temporary gym records were removed. No hosted migration, push or deployment. Stop before SA-5. Production remains NO-GO.
+
+### 24 December 2026 · SA-5 local review
+Subscriptions and pricing ready for review. Local read extension only. Lint, type checking, production build, 370 unit tests, 28 browser tests, 18 database suites, 24 pricing layout checks and full authenticated regression passed. Hosted changes and provider checks remain deferred. SA-6 awaits approval.
+
+[Report](SA5.md) · [Gallery](evidence/sa5/index.html) · [ZIP](../design/sa5/GYMOS-SA5-review.zip)
+
+## SA-6 · Sales and demos
+
+[Local verification](SA6.md) passed for the approved read migration, queue filters, trial linking and attribution safeguards. Build, lint, typecheck, 371 unit tests, 28 browser tests, 19 restored database suites, authenticated Sales and full regression passed. No push or deployment. SA-7 awaits approval.
+
+## SA-7 · Support inbox
+
+[Local review](SA7.md) ready. Existing API only. Lint, typecheck, build, 374 unit cases, 28 browser cases, 19 restored SQL suites, 24 layout and theme checks plus closure confirmation and full authenticated regression passed. SA-8 awaits approval.
+
+## SA-8 · Monitoring and account
+
+[Review and evidence](SA8.md). Build, typecheck, lint, 374 unit tests, 28 browser tests, 20 database suites, 36 authenticated layout and theme checks plus sign-out confirmation and full regression passed. No deployment. SA-9 awaits approval.
+
+## SA-9 · History and search
+
+[Local review](SA9.md) ready. Approved platform_records migration applied locally only. 375 unit tests, 28 browser tests, 21 restored SQL suites, 30 authenticated layout scans, build, lint, typecheck and full local auth regression passed. No push or deployment. SA-10 pending approval.
+
+## SA-10 · 25 December 2026
+[Super Admin verification](SA10.md) is ready for local review. Approved trial-link migration applied locally, stale writes denied and sales date handling corrected. 375 unit tests, 28 browser tests and 22 restored SQL suites, 324 foreign-branch denials, isolated price publication, 4,500 workload transactions and 224 gallery images. Production NO-GO. No deployment, push or next role.
+
+## GymCrest · 2026-12-26
+Local rebrand passed lint, typecheck, build, 375 unit tests and 12 desktop/mobile home and marketing checks. Authenticated dashboards and hosted emails were not verified live. No deployment.
+
+[GymCrest owner concept review](ENTERPRISE_EXPERIENCE.md) · 30 local viewport and theme checks. Await direction selection. Device benchmarks pending.
+
+### 26 December 2026 · Owner layout approved
+Option A (Today) selected. [Selected preview](../design/owner/Today.html). Keep daily metrics first, weekly trend and follow-up visible, with follow-up before trend on phones. Primary device unspecified. UX-2 design system next. No production change.
+
+### 26 December 2026 · UX-2
+[Owner design system](OWNER_UX2.md) and [offline examples](../design/owner/System.html) ready for review. Five widths in both themes and four automated accessibility scans passed. No production edits. Hardware benchmarks pending. Next approval covers UX-3 motion and focus rules.
+
+### 26 December 2026 · UX-3
+[Owner motion and focus](OWNER_UX3.md) and [offline study](../design/owner/Motion.html) ready for review. Keyboard, interruption and reduced motion checks passed at five widths. Device benchmarks pending. UX-4 rendering and data planning awaits approval.
+
+### 26 December 2026 · UX-4
+[Owner rendering and data plan](OWNER_UX4.md) ready. Existing local build measured at 349,560 gzip bytes across 13 desk JS chunks. No runtime benchmarks or production changes. UX-5 isolated synthetic prototype awaits approval.
+
+### 26 December 2026 · UX-5
+[Isolated owner prototype](../design/owner/Owner.html) ready. [Review steps and results](OWNER_UX5.md). All 1,000 synthetic members checked across 40 pages. Production untouched. UX-6 benchmarks await approval.
+
+### 26 December 2026 · UX-6
+[Owner lab results](OWNER_UX6.md) ready. 40 completed loads and 60 automated accessibility scans. Paint reporting retries, initial chart reflow and physical-device gaps documented. GO-0 owner audit awaits approval.
+
+### 26 December 2026 · GO-0
+[Owner audit and proposed delivery order](GO0.md) ready for review. Local owner reads on 13 routes, 375 unit tests, six rollback SQL suites and ten fixture scripts passed. Outstanding browser write, mixed-grant and migration-history checks remain. GO-1 branch context and navigation await approval.
+
+### 26 December 2026 · GO-1
+[Owner shell and branch verification](GO1.md) ready for local review. Mixed roles, removed grants, restricted subscription export, logout, full local Auth, 379 unit and 28 browser tests passed. No deployment. GO-2 awaits approval.
+
+### 26 December 2026 · GO-2
+
+[Live owner Today](GO2.md) verified locally with Supabase, five owner stages and regression checks. No provider work or deployment. GO-3 awaits approval.
+
+### 26 December 2026 · GO-3
+
+[Owner directory, details and transfers](GO3.md) verified locally. Local read-only migration, six authenticated owner stages, 380 unit cases and 28 browser cases passed. GO-4 awaits approval.
+
+### 26 December 2026 · GO-4
+
+[Memberships and attendance](GO4.md) verified locally with seven owner stages, Auth and database regression checks. No schema change or deployment. Stopped after GO-4.
+
+### 26 December 2026 · GO-5
+
+[Manual finance and reconciliation](GO5.md) verified locally. Eight owner stages, full Auth and ledger regressions passed. Expense controls cover the latest 25 entries. No provider actions, migration or deployment. Stopped after GO-5.
+
+### 26 December 2026 · GO-6
+
+[Staff, settings, hours and trainer assignments](GO6.md) verified locally. Nine owner stages and Auth passed. Concurrent display-name edits from different branches remain a shared-name limitation. Stopped before GO-7.
+
+### GO-7 · 26 December 2026
+
+[Website publishing, CRM, trial booking, registration and email consent](GO7.md) verified locally. No migration or deployment. The GO-6 shared gym name limitation remains. Stopped before GO-8.
+
+### GO-8 · 27 December 2026
+
+[Owner setup, recovery, subscription and support](GO8.md) verified locally. Backup authenticator and expired access passed. Suspension denied host access. No migration, provider changes, push or deployment. Stopped before GO-9.
+
+## GO-9 · 27 December 2026
+
+[Local regression and release decision](GO9.md) · Production NO-GO. Clean isolated replay passed. Resolve session latency at 1,002 members, the cross-branch name overwrite, password recovery and the six-entry ledger gap before release review. Provider work deferred. No push or deployment.
+
+### GO-9 follow-up · 27 December 2026
+
+[Four local findings retested](GO9.md). Stale app saves now conflict across branches. Password recovery with MFA and global logout passed on local Auth. All 30 concurrent-suite navigations at 1,002 members completed. Local ledger reconciled to 44/44. Hosted recovery, device and production load evidence remain open. No new migration, provider billing, push or deployment.

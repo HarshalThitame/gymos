@@ -1,0 +1,9 @@
+auth 37
+gyms 48
+pricing 32
+sales 15
+support 25
+monitor 37
+records 30
+224 captures, ZIP CRC passed d708bc4a22e23efdf2fc6164681b039375138ef6fa438274e9126b2011508b36
+All linked images decoded 224
