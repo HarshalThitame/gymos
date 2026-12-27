@@ -1,3 +1,4 @@
+import { hosted } from "@/lib/env";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { canonicalHost } from "@/lib/host";
@@ -11,7 +12,7 @@ export default async function Signup({
 }) {
   const base = gymBase();
   if (
-    canonicalHost(await headers(), process.env.APP_ENV === "staging") !==
+    canonicalHost(await headers(), hosted()) !==
     accountsHost()
   )
     notFound();

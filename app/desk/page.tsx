@@ -1,3 +1,4 @@
+import { hosted } from "@/lib/env";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { canonicalHost } from "@/lib/host";
@@ -10,7 +11,7 @@ export default async function Desk({
 }: {
   searchParams: Promise<{ view?: string | string[] }>;
 }) {
-  const host = canonicalHost(await headers(), process.env.APP_ENV === "staging");
+  const host = canonicalHost(await headers(), hosted());
   const context = host && (await resolveHost(host));
   if (!context || context.host.startsWith("@")) notFound();
   const { view } = await searchParams;

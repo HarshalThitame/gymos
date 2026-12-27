@@ -1,3 +1,4 @@
+import { hosted } from "@/lib/env";
 import { createHash } from "node:crypto";
 import { authority } from "@/lib/host";
 import { marketingHost } from "@/server/marketing";
@@ -6,8 +7,8 @@ import { callback } from "@/features/marketing/model";
 const reply = (status: number) =>
   new Response(null, { status, headers: { "Cache-Control": "no-store" } });
 export async function POST(req: Request) {
-  const staging = process.env.APP_ENV === "staging";
-  if (!marketingHost(authority(req.headers, staging))) return reply(403);
+  const secure = hosted();
+  if (!marketingHost(authority(req.headers, secure))) return reply(403);
   const size = Number(req.headers.get("content-length"));
   if (
     !Number.isInteger(size) ||
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
     req.headers.get("content-type")?.split(";")[0] !== "application/json"
   )
     return reply(400);
-  const ip = staging ? req.headers.get("x-vercel-forwarded-for") : "loopback";
+  const ip = secure ? req.headers.get("x-vercel-forwarded-for") : "loopback";
   if (!ip) return reply(403);
   try {
     const sql = runtimePool();

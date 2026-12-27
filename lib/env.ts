@@ -1,3 +1,4 @@
+import { runtimeDatabaseAllowed } from "./runtime-db";
 import { z } from "zod";
 
 type Input = Record<string, string | undefined>;
@@ -24,11 +25,39 @@ const staging = z.object({
   STAGING_SUPABASE_REF: z.string().regex(/^[a-z0-9]{20}$/),
 });
 
-// Called only by Next config. Never forward the process environment to a client.
+export function hosted() {
+  return process.env.APP_ENV === "staging" || process.env.APP_ENV === "production";
+}
+
+const production = staging.omit({ STAGING_SUPABASE_REF: true }).extend({
+  VERCEL_ENV: z.literal("production"),
+  VERCEL_GIT_COMMIT_REF: z.literal("main"),
+  APP_ENV: z.literal("production"),
+  GYMOS_BASE_HOST: z.literal("gymcrest.harshalcreative.site"),
+  PRODUCTION_SUPABASE_REF: z.string().regex(/^[a-z0-9]{20}$/),
+  GYMOS_RUNTIME_URL: z.url(),
+  GYMOS_SUPABASE_CA: z.string().trim().startsWith("-----BEGIN CERTIFICATE-----").endsWith("-----END CERTIFICATE-----"),
+  GYMOS_PLATFORM_HOST: z.string(),
+});
+
+// Validate at build and request time. Never send private configuration to the client.
 export function validateEnvironment(env: Input) {
   const mode = env.APP_ENV ?? "development";
   if (env.VERCEL_ENV === "production" || mode === "production") {
-    throw new Error("Production deployment is disabled during initialization");
+    const parsed = production.safeParse(env);
+    if (!parsed.success || env.GYMOS_PREVIEW_SCOPE || env.GYMOS_TEST_WORKER ||
+        env.STAGING_SUPABASE_REF || Object.keys(env).some(k => k.startsWith("RAZORPAY_") && env[k])) {
+      throw new Error("Missing or mixed production configuration");
+    }
+    const config = parsed.data;
+    const ref = config.PRODUCTION_SUPABASE_REF;
+    if (config.APP_ORIGIN !== "https://accounts." + config.GYMOS_BASE_HOST ||
+        config.GYMOS_PLATFORM_HOST !== "admin." + config.GYMOS_BASE_HOST ||
+        config.NEXT_PUBLIC_SUPABASE_URL !== "https://" + ref + ".supabase.co" ||
+        !runtimeDatabaseAllowed(new URL(config.GYMOS_RUNTIME_URL), true, ref)) {
+      throw new Error("Production host or project mismatch");
+    }
+    return config;
   }
   if (env.VERCEL_ENV === "preview" && mode !== "staging") {
     throw new Error("Preview requires staging configuration");
@@ -54,6 +83,9 @@ export function validateEnvironment(env: Input) {
 
 export function deploymentMode(env: Input) {
   if (env.VERCEL_ENV === "production" && (!env.APP_ENV || env.APP_ENV === "demo")) {
+    if (env.PRODUCTION_SUPABASE_REF || env.GYMOS_RUNTIME_URL || env.GYMOS_PREVIEW_SCOPE) {
+      throw new Error("Refusing a demo build with application credentials");
+    }
     return "demo";
   }
   if (env.GYMOS_PREVIEW_SCOPE === "app" && (

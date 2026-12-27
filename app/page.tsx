@@ -1,3 +1,4 @@
+import { hosted } from "@/lib/env";
 import { Marketing, isMarketing, marketingMeta } from "@/server/marketing";
 import { accountsHost, appPreview } from "@/server/onboarding";
 import { canonicalHost } from "@/lib/host";
@@ -12,7 +13,7 @@ async function accountPreview() {
 }
 async function sample() {
   return (
-    process.env.APP_ENV !== "staging" &&
+    !hosted() &&
     /^(127\.0\.0\.1|localhost)(:\d+)?$/.test(
       (await headers()).get("host") ?? "",
     )

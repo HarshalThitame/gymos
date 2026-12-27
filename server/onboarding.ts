@@ -1,3 +1,4 @@
+import { hosted } from "@/lib/env";
 import "server-only";
 import sharp from "sharp";
 import type postgres from "postgres";
@@ -17,14 +18,14 @@ export function accountsHost() {
 }
 
 export function gymBase() {
-  if (process.env.APP_ENV !== "staging") return "localhost";
+  if (!hosted()) return "localhost";
   const base = process.env.GYMOS_BASE_HOST;
   if (
     !base ||
     !/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(base) ||
     process.env.GYMOS_PLATFORM_HOST !== "admin." + base
   )
-    throw new Error("Invalid staging domain");
+    throw new Error("Invalid gym domain");
   return base;
 }
 

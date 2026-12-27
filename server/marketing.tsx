@@ -1,3 +1,4 @@
+import { hosted } from "@/lib/env";
 import "server-only";
 import { runtimePool } from "./access";
 import { marketingPlans, plans, type MarketingPlan } from "@/features/marketing/model";
@@ -8,11 +9,12 @@ import { gymBase, accountsHost, appPreview } from "./onboarding";
 import Site, { type Section } from "@/features/marketing/site";
 
 export function marketingHost(host?: string) {
-  return !!host && !appPreview() && host === "www." + gymBase();
+  return !!host && !appPreview() && (host === "www." + gymBase() ||
+    (process.env.APP_ENV === "production" && host === gymBase()));
 }
 export async function isMarketing() {
   return marketingHost(
-    canonicalHost(await headers(), process.env.APP_ENV === "staging"),
+    canonicalHost(await headers(), hosted()),
   );
 }
 export const marketingMeta = {
@@ -24,7 +26,7 @@ export async function Marketing({ section = "home" }: { section?: Section }) {
   if (!(await isMarketing())) notFound();
   const port = (await headers()).get("host")?.split(":")[1];
   const origin =
-    (process.env.APP_ENV === "staging" ? "https://" : "http://") +
+    (hosted() ? "https://" : "http://") +
     accountsHost() +
     (port ? ":" + port : "");
   let offers: MarketingPlan[] = [];
@@ -39,7 +41,7 @@ export async function Marketing({ section = "home" }: { section?: Section }) {
       });
     } catch {
       // Keep the offline demo usable without advertising stale prices on hosted pages.
-      if (!process.env.VERCEL_ENV && process.env.APP_ENV !== "staging" && process.env.APP_ENV !== "production")
+      if (!process.env.VERCEL_ENV && !hosted())
         offers = [...plans];
     }
   }

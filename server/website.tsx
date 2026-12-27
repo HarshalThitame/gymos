@@ -1,3 +1,4 @@
+import { hosted } from "@/lib/env";
 import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
@@ -9,7 +10,7 @@ import { Showcase } from "@/features/website-builder/showcase";
 const load = cache(async () => {
   const host = canonicalHost(
     await headers(),
-    process.env.APP_ENV === "staging",
+    hosted(),
   );
   const ctx = host && (await resolveHost(host));
   if (!ctx || ctx.host.startsWith("@")) notFound();

@@ -1,3 +1,4 @@
+import { hosted } from "@/lib/env";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { canonicalHost } from "@/lib/host";
@@ -7,11 +8,11 @@ import Login from "./login";
 
 export default async function LoginPage() {
   const h = await headers();
-  const host = canonicalHost(h, process.env.APP_ENV === "staging");
+  const host = canonicalHost(h, hosted());
   const ctx = host && (await resolveHost(host));
   if (!ctx) notFound();
   const url = new URL(
-    (process.env.APP_ENV === "staging" ? "https://" : "http://") +
+    (hosted() ? "https://" : "http://") +
       h.get("host") +
       "/signup?member=1",
   );

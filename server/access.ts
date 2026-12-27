@@ -3,7 +3,7 @@ import { fitnessAction } from "@/features/fitness/schema";
 import { operationsAction } from "@/features/operations/schema";
 import "server-only";
 import { passwordScreen } from "./password-screen";
-import { testCheckoutConfigured } from "@/lib/env";
+import { hosted, testCheckoutConfigured, validateEnvironment } from "@/lib/env";
 import { runtimeDatabaseAllowed } from "@/lib/runtime-db";
 import { subscriptionAction } from "@/features/subscriptions/schema";
 import { leadsAction, preferencesAction } from "@/features/crm/schema";
@@ -21,12 +21,11 @@ import { directory } from "./members";
 import postgres from "postgres";
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
-import { validateEnvironment } from "@/lib/env";
 import { authority } from "@/lib/host";
 import { NextRequest, NextResponse } from "next/server";
 
 import { setupActions } from "@/lib/onboarding";
-import { accountsHost, appPreview, normalizeLogo, setup } from "./onboarding";
+import { accountsHost, appPreview, gymBase, normalizeLogo, setup } from "./onboarding";
 
 const email = z.email().max(254).toLowerCase();
 const action = z.discriminatedUnion("action", [
@@ -136,18 +135,21 @@ const deny = (status = 403) => reply({ error: "Access unavailable" }, status);
 let pool: ReturnType<typeof postgres> | undefined;
 
 export function runtimePool() {
-  const staging = process.env.APP_ENV === "staging";
+  const secure = hosted();
   const dsn = process.env.GYMOS_RUNTIME_URL;
   if (!dsn) return null;
   const db = new URL(dsn);
-  if (!runtimeDatabaseAllowed(db, staging, process.env.STAGING_SUPABASE_REF))
+  const ref = process.env.APP_ENV === "production"
+    ? process.env.PRODUCTION_SUPABASE_REF : process.env.STAGING_SUPABASE_REF;
+  if (process.env.APP_ENV === "production") validateEnvironment(process.env);
+  if (!runtimeDatabaseAllowed(db, secure, ref))
     return null;
   return (pool ??= postgres(dsn, {
     prepare: false,
-    max: staging ? 2 : 5,
+    max: secure ? 2 : 5,
     connect_timeout: 5,
     idle_timeout: 15,
-    ssl: !staging ? false : process.env.GYMOS_SUPABASE_CA
+    ssl: !secure ? false : process.env.GYMOS_SUPABASE_CA
       ? { ca: process.env.GYMOS_SUPABASE_CA, rejectUnauthorized: true }
       : "verify-full",
     onnotice: () => {},
@@ -155,12 +157,13 @@ export function runtimePool() {
 }
 
 export async function resolveHost(hostname: string) {
-  const staging = process.env.APP_ENV === "staging";
+  const secure = hosted();
+  if (process.env.APP_ENV === "production" && !hostname.endsWith("." + gymBase())) return null;
   const sql = runtimePool();
   if (!sql) return null;
   const platform =
     hostname ===
-    (staging ? process.env.GYMOS_PLATFORM_HOST : "admin.localhost");
+    (secure ? process.env.GYMOS_PLATFORM_HOST : "admin.localhost");
   const accounts = hostname === accountsHost();
   if (appPreview() && !accounts && !hostname.endsWith(".vercel.app")) return null;
   const host = platform ? "@platform" : accounts ? "@accounts" : hostname;
@@ -172,8 +175,8 @@ export async function resolveHost(hostname: string) {
 }
 
 export async function access(req: NextRequest) {
-  const staging = process.env.APP_ENV === "staging";
-  const hostname = authority(req.headers, staging);
+  const secure = hosted();
+  const hostname = authority(req.headers, secure);
   if (
     !hostname ||
     req.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json"
@@ -207,7 +210,7 @@ export async function access(req: NextRequest) {
     return deny(404);
   if (host.startsWith("@") && ["accept", "invite"].includes(input.action))
     return deny();
-  const cookie = staging ? "__Host-gymos" : "gymos";
+  const cookie = secure ? "__Host-gymos" : "gymos";
   let token = req.cookies.get(cookie)?.value;
   const limits = async (id: string, cap: number) => {
     const [result] =
@@ -215,8 +218,8 @@ export async function access(req: NextRequest) {
     return result?.ok === true;
   };
   if (input.action !== "logout") {
-    // Only a trusted ingress may populate the staging client IP header.
-    const ip = staging ? req.headers.get("x-vercel-forwarded-for") : "loopback";
+    // Only a trusted ingress may populate the secure client IP header.
+    const ip = secure ? req.headers.get("x-vercel-forwarded-for") : "loopback";
     if (!ip || !(await limits("ip:" + ip, 120))) return deny(429);
     if (
       "email" in input &&
@@ -268,7 +271,7 @@ export async function access(req: NextRequest) {
     input.action === "confirm"
   ) {
     token = undefined;
-    if (input.action === "signup" && staging) {
+    if (input.action === "signup" && secure) {
       const verdict = await passwordScreen(input.password);
       if (verdict === "blocked") return deny(422);
       if (verdict !== "clear") return deny(503);
@@ -307,7 +310,7 @@ export async function access(req: NextRequest) {
     const out = reply({ state: "signedOut" });
     out.cookies.set(cookie, "", {
       path: "/",
-      secure: staging,
+      secure,
       httpOnly: true,
       sameSite: "strict",
       maxAge: 0,
@@ -322,7 +325,7 @@ export async function access(req: NextRequest) {
   }
   if (input.action === "resetPassword") {
     token = undefined;
-    if (staging) {
+    if (secure) {
       const verdict = await passwordScreen(input.password);
       if (verdict !== "clear") return deny(verdict === "blocked" ? 422 : 503);
     }
@@ -351,7 +354,7 @@ export async function access(req: NextRequest) {
       await provider(changed ? "logout?scope=global" : "logout?scope=local", {});
     }
     const out = reply({state:"signedOut"});
-    out.cookies.set(cookie, "", {path:"/", secure:staging, httpOnly:true, sameSite:"strict", maxAge:0});
+    out.cookies.set(cookie, "", {path:"/", secure, httpOnly:true, sameSite:"strict", maxAge:0});
     return out;
   }
   if (input.action === "login") {
@@ -800,7 +803,7 @@ export async function access(req: NextRequest) {
   if (input.action === "login" || input.action === "verify") {
     out.cookies.set(cookie, token, {
       path: "/",
-      secure: staging,
+      secure,
       httpOnly: true,
       sameSite: "strict",
       expires: new Date(verified.claims.exp * 1000),

@@ -54,3 +54,35 @@ describe("deployment route selection", () => {
     expect(() => deploymentMode({ VERCEL_ENV: "preview" })).toThrow();
   });
 });
+
+describe("GymCrest production", () => {
+  const ref = "p".repeat(20);
+  const base = "gymcrest.harshalcreative.site";
+  const config = {
+    VERCEL_ENV: "production", VERCEL_GIT_COMMIT_REF: "main", APP_ENV: "production",
+    GYMOS_BASE_HOST: base, GYMOS_PLATFORM_HOST: "admin." + base,
+    APP_ORIGIN: "https://accounts." + base,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_fixture",
+    NEXT_PUBLIC_SUPABASE_URL: "https://" + ref + ".supabase.co",
+    PRODUCTION_SUPABASE_REF: ref,
+    GYMOS_RUNTIME_URL: "postgresql://gymos_runtime:fixture@db." + ref + ".supabase.co/postgres",
+    GYMOS_SUPABASE_CA: "-----BEGIN CERTIFICATE-----\nfixture\n-----END CERTIFICATE-----",
+  };
+  it("requires a dedicated main target and restricted DB connection", () => {
+    expect(deploymentMode(config)).toBe("app");
+    expect(() => deploymentMode({...config, APP_ENV:undefined})).toThrow();
+    expect(() => deploymentMode({...config, APP_ENV:"demo"})).toThrow();
+    for (const field of Object.keys(config))
+      expect(() => validateEnvironment({...config, [field]:undefined})).toThrow();
+  });
+  it.each([
+    {VERCEL_ENV:"preview"}, {VERCEL_GIT_COMMIT_REF:"staging-app"},
+    {GYMOS_BASE_HOST:"harshalcreative.site"}, {GYMOS_PLATFORM_HOST:"www."+base},
+    {APP_ORIGIN:"http://accounts."+base}, {STAGING_SUPABASE_REF:ref},
+    {GYMOS_PREVIEW_SCOPE:"app"}, {GYMOS_TEST_WORKER:"enabled"},
+    {GYMOS_RUNTIME_URL:config.GYMOS_RUNTIME_URL.replace("gymos_runtime","postgres")},
+    {PRODUCTION_SUPABASE_REF:"a".repeat(20)}, {RAZORPAY_TEST_ACCOUNT:"fixture"},
+  ])("rejects mixed target %#", changes=>{
+    expect(()=>deploymentMode({...config,...changes})).toThrow();
+  });
+});

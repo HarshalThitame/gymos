@@ -1,3 +1,4 @@
+import { hosted } from "@/lib/env";
 import "server-only";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -6,7 +7,7 @@ import { resolveHost } from "./access";
 export async function requireGym() {
   const host = canonicalHost(
     await headers(),
-    process.env.APP_ENV === "staging",
+    hosted(),
   );
   const ctx = host && (await resolveHost(host));
   if (!ctx || ctx.host.startsWith("@")) notFound();
