@@ -501,3 +501,7 @@ Reconcile the role matrix with UI, API, database and test evidence. Check the re
 
 ## Staging readiness · 28 December 2026
 Prepare a local release branch from verified main, include scoped RU files, add opt-in protected Admin routing and test the clean candidate. Stop before remote changes.
+
+### 28 December 2026 · Staging readiness
+
+[Local candidate 959418e](docs/STAGING_READINESS.md) passed clean and synthetic preview builds, 397 unit tests and 28 browser cases. Protected Admin alias remains opt-in. No push, deployment or hosted verification.

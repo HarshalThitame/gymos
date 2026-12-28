@@ -502,3 +502,7 @@ GitHub main and Vercel match 9733f5e. CI passed. Two hosted onboarding and branc
 ### 28 December 2026 · Local launch audit
 
 [Audit and 43-row review](FINAL_LAUNCH_AUDIT.md) recorded 30 local scenarios, eight partial, two bounded and three deferred. Twenty audit checks passed. Prepare a clean candidate and resolve protected staging Admin access before hosted verification. Production promotion on hold. No release or provider changes.
+
+### 28 December 2026 · Staging readiness
+
+[Local candidate 959418e](STAGING_READINESS.md) passed clean and synthetic preview builds, 397 unit tests and 28 browser cases. Protected Admin alias remains opt-in. No push, deployment or hosted verification.
