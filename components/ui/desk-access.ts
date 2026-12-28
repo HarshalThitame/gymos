@@ -25,12 +25,13 @@ export const primary = [
 export const secondary = [
   "Leads", "Website", "Staff", "Settings", "Subscription", "Email", "Support",
 ] as const;
-export type Destination = (typeof primary)[number] | (typeof secondary)[number];
+export type Destination = "Coach" | "Front desk" | (typeof primary)[number] | (typeof secondary)[number];
 
 // These are navigation hints. The API independently checks every operation.
-export function groupGrants(grants: z.infer<typeof grant>[]) {
+export function groupGrants(grants: z.infer<typeof grant>[], coach = false) {
   const branches = new Map<string, DeskBranch>();
   for (const { role, ...g } of grants) {
+    if (coach && role !== "trainer") continue;
     const branch = branches.get(g.id);
     if (!branch) {
       branches.set(g.id, { ...g, roles: [role] });
@@ -42,16 +43,18 @@ export function groupGrants(grants: z.infer<typeof grant>[]) {
     branch.website ||= g.website;
     branch.leads ||= g.leads;
   }
-  return [...branches.values()].filter(b => b.roles.includes("owner") ||
+  return [...branches.values()].filter(b => coach || b.roles.includes("owner") ||
     (b.directory && b.roles.some(r => r === "manager" || r === "reception")));
 }
 
 export function canVisit(branch: DeskBranch, title: Destination) {
+  if (title === "Coach") return branch.roles.includes("trainer");
   const owner = branch.roles.includes("owner");
   if (title === "Subscription" || title === "Support" || title === "Email") return owner;
   if (!branch.directory) return false;
   switch (title) {
-    case "Overview":
+    case "Front desk": return branch.roles.includes("reception");
+    case "Overview": return branch.roles.includes("reception") || (branch.reports && (owner || branch.roles.includes("manager")));
     case "Reports": return branch.reports && (owner || branch.roles.includes("manager"));
     case "Staff": return owner || branch.roles.includes("manager");
     case "Settings": return owner;

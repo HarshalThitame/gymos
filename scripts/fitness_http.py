@@ -29,6 +29,11 @@ def verify_fitness(call, owner, trainer, email, member, other, branch):
     fitness(owner, "notes", 403, **sub)
     fitness(member, "mine", 400, member="M-002")
     call(trainer, "finance", 403, branch=branch, command={"op": "list", "number": "M-001"})
+    exercise = fitness(trainer, "exercise", name="Box squat", instructions="Use a bench")
+    plan = fitness(trainer, "workout", revision=0, publish=True, effective=str(today),
+                   items=[dict(exercise=exercise["id"], sets=2, reps=10)], **sub)
+    fitness(trainer, "log", revision=0, day=str(today), plan=plan["id"], position=1, reps=[10,9], **sub)
+    fitness(trainer, "measure", revision=0, day=str(today), metric="weight", unit="kg", value=72, **sub)
     fitness(owner, "end", **sub)
     fitness(trainer, "notes", 403, **sub)
     assert not fitness(trainer, "roster")

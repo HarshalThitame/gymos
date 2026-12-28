@@ -91,6 +91,17 @@ it("confines the authenticated app preview to its own branch and origin", async 
     GYMOS_PLATFORM_HOST: "admin.preview.gymos.invalid",
   };
   expect(deploymentMode(env)).toBe("app");
+  const alias = "gymcrest-admin-qa-example.vercel.app";
+  const admin = { ...env, GYMOS_PREVIEW_ADMIN_HOST: alias };
+  expect(deploymentMode(admin)).toBe("app");
+  for (const override of [
+    { VERCEL_BRANCH_URL: alias, APP_ORIGIN: "https://" + alias },
+    { VERCEL_URL: alias }, { VERCEL_PROJECT_PRODUCTION_URL: alias },
+    { GYMOS_PREVIEW_SCOPE: "webhook" }, { VERCEL_GIT_COMMIT_REF: "main" },
+    { VERCEL_ENV: "production" }, { APP_ENV: "production" },
+    ...["", "admin.vercel.app", "*.vercel.app", alias + ".invalid", "https://" + alias,
+      alias + ":443", "gymcrest-admin-qa--.vercel.app"].map(GYMOS_PREVIEW_ADMIN_HOST => ({ GYMOS_PREVIEW_ADMIN_HOST })),
+  ]) expect(() => deploymentMode({ ...admin, ...override })).toThrow(/Admin alias/);
   expect(billingHostAllowed(env.VERCEL_BRANCH_URL, env)).toBe(false);
   expect(() =>
     deploymentMode({ ...env, VERCEL_GIT_COMMIT_REF: "staging" }),
@@ -120,4 +131,34 @@ it("enables split checkout only on the protected staging application", async () 
     expect(testCheckoutConfigured({ ...env, [key]: undefined })).toBe(false);
   expect(testCheckoutConfigured({ ...env, VERCEL_ENV: "production" })).toBe(false);
   expect(testCheckoutConfigured({ RAZORPAY_WEBHOOK_SECRET: "local" })).toBe(true);
+});
+
+it("keeps preview accounts, gym aliases and Admin separate", async () => {
+  const { resolvePreviewHost } = await import("../lib/host");
+  const admin = "gymcrest-admin-qa-example.vercel.app";
+  const gym = "gym-example.vercel.app";
+  const accounts = "accounts-example.vercel.app";
+  const env = {
+    APP_ENV: "staging", VERCEL_ENV: "preview",
+    VERCEL_GIT_COMMIT_REF: "staging-app", GYMOS_PREVIEW_SCOPE: "app",
+    VERCEL_BRANCH_URL: accounts, APP_ORIGIN: "https://" + accounts,
+    GYMOS_PREVIEW_ADMIN_HOST: admin,
+  };
+  const lookup = async (host: string) => host === gym;
+  expect(await resolvePreviewHost(accounts, env, lookup)).toBe("@accounts");
+  expect(await resolvePreviewHost(gym, env, lookup)).toBe(gym);
+  expect(await resolvePreviewHost(admin, env, lookup)).toBe("@platform");
+  expect(await resolvePreviewHost(admin, env, async () => true)).toBeNull();
+  expect(await resolvePreviewHost(admin, { ...env, GYMOS_PREVIEW_ADMIN_HOST: undefined }, lookup)).toBeNull();
+  for (const host of ["other.vercel.app", "admin.preview.gymos.invalid", "admin.localhost", admin + ".invalid"])
+    expect(await resolvePreviewHost(host, env, lookup)).toBeNull();
+  await expect(resolvePreviewHost(admin, env, async () => { throw Error("Database unavailable"); })).rejects.toThrow();
+  expect(billingHostAllowed(admin, env)).toBe(false);
+});
+
+it("rejects misplaced or ambiguous Admin overrides before build", async () => {
+  const { deploymentMode } = await import("../lib/env");
+  const alias = "gymcrest-admin-qa-example.vercel.app";
+  for (const mode of ["production", "development", "demo"])
+    expect(() => deploymentMode({ APP_ENV: mode, GYMOS_PREVIEW_ADMIN_HOST: alias })).toThrow(/Admin alias/);
 });

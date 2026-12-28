@@ -46,3 +46,36 @@ export function billingHostAllowed(
     (env.VERCEL_ENV === "preview" && host === env.VERCEL_BRANCH_URL)
   );
 }
+
+// Optional, operator-assigned alias on the protected staging-app deployment.
+export function previewAdminAlias(env: Record<string, string | undefined>) {
+  const alias = env.GYMOS_PREVIEW_ADMIN_HOST;
+  if (alias === undefined) return;
+  if (
+    env.APP_ENV !== "staging" ||
+    env.VERCEL_ENV !== "preview" ||
+    env.VERCEL_GIT_COMMIT_REF !== "staging-app" ||
+    env.GYMOS_PREVIEW_SCOPE !== "app" ||
+    !env.VERCEL_BRANCH_URL ||
+    env.APP_ORIGIN !== "https://" + env.VERCEL_BRANCH_URL ||
+    !/^gymcrest-admin-qa-[a-z0-9](?:[a-z0-9-]{0,43}[a-z0-9])?\.vercel\.app$/.test(alias) ||
+    alias === env.VERCEL_BRANCH_URL ||
+    alias === env.VERCEL_URL ||
+    alias === env.VERCEL_PROJECT_PRODUCTION_URL
+  ) throw new Error("Invalid protected preview Admin alias");
+  return alias;
+}
+
+export async function resolvePreviewHost(
+  hostname: string,
+  env: Record<string, string | undefined>,
+  isGym: (host: string) => Promise<boolean>,
+) {
+  const admin = previewAdminAlias(env);
+  if (hostname === env.VERCEL_BRANCH_URL && env.APP_ORIGIN === "https://" + hostname)
+    return "@accounts";
+  if (!hostname.endsWith(".vercel.app")) return null;
+  const gym = await isGym(hostname);
+  if (hostname === admin) return gym ? null : "@platform";
+  return gym ? hostname : null;
+}

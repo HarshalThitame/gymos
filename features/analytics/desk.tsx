@@ -22,7 +22,8 @@ import {
   type Metric,
 } from "./schema";
 import type { DeskBranch } from "@/components/ui/desk-access";
-import OwnerToday from "../dashboard/owner";
+import Reception from "../dashboard/reception";
+import BranchToday from "../dashboard/owner";
 import "./reports.css";
 
 const money = new Intl.NumberFormat("en-IN", {
@@ -46,17 +47,19 @@ const label = (date: string) =>
 export default function Reports() {
   return <DeskShell title="Reports" Workspace={Workspace} />;
 }
-export function Overview() {
+export function Overview({frontDesk=false} = {}) {
+  if (frontDesk) return <DeskShell title="Front desk" Workspace={Reception} />;
   return <DeskShell title="Overview" Workspace={Summary} />;
 }
 function Summary({ branch, access }: { branch: string; access: DeskBranch }) {
-  if (access.roles.includes("owner")) return <OwnerToday branch={branch} />;
-  return <Workspace branch={branch} overview />;
+  if (!access.reports || !access.roles.some(r => r === "owner" || r === "manager")) return <Reception branch={branch} access={access} />;
+  const view = access.roles.includes("owner") ? "owner" : "manager";
+  return <BranchToday key={view} branch={branch} view={view} leads={access.leads} />;
 }
 type Filter = { from: string; to: string };
-function Workspace({ branch, overview }: { branch: string; overview?: boolean }) {
+function Workspace({ branch }: { branch: string }) {
   const [query, setQuery] = useState<{ range?: Filter }>(() => {
-    if (overview || typeof window === "undefined") return {};
+    if (typeof window === "undefined") return {};
     const params = new URLSearchParams(window.location.search);
     if (params.get("branch") !== branch) return {};
     const parsed = range.safeParse({ from: params.get("from"), to: params.get("to") });
@@ -117,39 +120,6 @@ function Workspace({ branch, overview }: { branch: string; overview?: boolean })
   const first = days[0]!.day;
   const last = days.at(-1)!.day;
   const aggregate = totals(days);
-  if (overview) {
-    const today = days.find((day) => day.day === report.today);
-    return (
-      <div className="reports grid min-w-0 gap-4">
-        <section className="panel">
-          <h2>Today · {report.today}</h2>
-          <p>{report.zone} · Current branch</p>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              ["Net collections", today ? display("net", today.net) : "Unavailable"],
-              ["Check-ins", today?.visits ?? "Unavailable"],
-              ["Renewal starts", today?.renewals ?? "Unavailable"],
-              ["Eligible members", report.eligible],
-              ["Ending within 7 days", report.ending],
-              ["Outstanding dues", money.format(report.dues / 100)],
-            ].map(([name, value]) => (
-              <article key={name}>
-                <h3>{name}</h3>
-                <strong className="text-2xl break-words">{value}</strong>
-              </article>
-            ))}
-          </div>
-          <p>Memberships and dues reflect the latest balances.</p>
-          <Button onClick={() => change({})}>Refresh</Button>
-        </section>
-        <section className="panel">
-          <h2>Last 7 days</h2>
-          <p>{display("net", aggregate.net)} net · {aggregate.visits} check-ins</p>
-          <Link className="btn primary" href="/desk/reports">View full reports</Link>
-        </section>
-      </div>
-    );
-  }
   const empty = keys.every((k) => aggregate[k] === 0);
   return (
     <div className="reports grid min-w-0 gap-4">

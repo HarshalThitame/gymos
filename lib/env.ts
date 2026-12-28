@@ -1,3 +1,4 @@
+import { previewAdminAlias } from "./host";
 import { runtimeDatabaseAllowed } from "./runtime-db";
 import { z } from "zod";
 
@@ -45,7 +46,7 @@ export function validateEnvironment(env: Input) {
   const mode = env.APP_ENV ?? "development";
   if (env.VERCEL_ENV === "production" || mode === "production") {
     const parsed = production.safeParse(env);
-    if (!parsed.success || env.GYMOS_PREVIEW_SCOPE || env.GYMOS_TEST_WORKER ||
+    if (!parsed.success || env.GYMOS_PREVIEW_SCOPE || env.GYMOS_PREVIEW_ADMIN_HOST !== undefined || env.GYMOS_TEST_WORKER ||
         env.STAGING_SUPABASE_REF || Object.keys(env).some(k => k.startsWith("RAZORPAY_") && env[k])) {
       throw new Error("Missing or mixed production configuration");
     }
@@ -82,6 +83,7 @@ export function validateEnvironment(env: Input) {
 }
 
 export function deploymentMode(env: Input) {
+  previewAdminAlias(env);
   if (env.VERCEL_ENV === "production" && (!env.APP_ENV || env.APP_ENV === "demo")) {
     if (env.PRODUCTION_SUPABASE_REF || env.GYMOS_RUNTIME_URL || env.GYMOS_PREVIEW_SCOPE) {
       throw new Error("Refusing a demo build with application credentials");

@@ -31,7 +31,156 @@ try {
     const result = await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
     expect(result.violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([]);
   };
-  if (stage === "sharedName") {
+  if (stage === "receptionBasic") {
+    await goto("overview");
+    await expect(page.locator(".front-follow")).toContainText("Unavailable");
+    await expect(link("Reports")).toHaveCount(0);
+  } else if (stage === "reception") {
+    await goto("front-desk");
+    await expect(page.locator(".front-follow")).toContainText("1");
+    await expect(link("Reports")).toHaveCount(0);
+    await button("Next renewals").click();
+    await expect(page.locator(".front-row")).toHaveCount(1);
+    await button("Previous").click();
+    await expect(page.locator(".front-row")).toHaveCount(20);
+    const find = async query => {
+      await page.locator("#lookup").fill(query);
+      await button("Search").click();
+    };
+    await find("Asha");
+    await page.getByRole("button",{name:/Asha Patil/}).click();
+    await expect(button("Check in")).toBeDisabled();
+    await branch.selectOption(b);
+    await expect(page.locator(".front-detail")).toHaveCount(0);
+    await expect(page.getByText(/No renewals due/)).toBeVisible();
+    await find("A101");
+    await expect(page.getByText(/No active members/)).toBeVisible();
+    await branch.selectOption(a);
+    await find("Q101");
+    await page.getByRole("button",{name:/Test Member .*Q101/}).press("Enter");
+    await expect(page.getByRole("heading",{name:"Member · Q101"})).toBeFocused();
+    await button("Check eligibility").click();
+    await expect(page.getByText(/Snapshot for/)).toBeVisible();
+    await expect(page.locator("#reason")).toHaveCount(0);
+    for (const width of [1440,390,320]) {
+      await page.setViewportSize({width,height:850});
+      for (const theme of ["light","dark"]) {
+        await page.evaluate(()=>Promise.allSettled(document.getAnimations().map(a=>a.finished)));
+        await check();
+        if(process.env.GO1_SHOTS && width!==320)
+          await page.screenshot({path:process.env.GO1_SHOTS+"/"+width+"-"+theme+".png",fullPage:true});
+        await button(theme==="light"?"Dark":"Light").click();
+      }
+    }
+    await button("Check in").click();
+    await expect(button("Check out Q101")).toBeVisible();
+    await button("Check eligibility").click();
+    await expect(page.getByText(/Snapshot for/)).toBeVisible();
+    await expect(button("Check in")).toBeDisabled();
+    await button("Check out Q101").click();
+    await expect(page.getByText(/Checked out · Q101/)).toBeVisible();
+    await page.locator(".front-columns .front-row").first().click();
+    await expect(button("Request renewal")).toBeVisible();
+    await check();
+    await button("Request renewal").click();
+    await expect(page.getByText("Saved successfully.")).toBeVisible();
+    await button("Billing").click();
+    await expect(button("Issue invoice")).toBeVisible();
+    await check();
+    await button("Issue invoice").click();
+    await page.getByText("Record payment",{exact:true}).click();
+    await page.locator('input[name=amount]').fill("500");
+    await page.locator('input[name=reference]').fill("RU2");
+    await page.getByRole("checkbox").check();
+    await page.route("**/api/access",async route=>{
+      if(route.request().postDataJSON().command?.op!=="receive") return route.continue();
+      const result=await route.fetch();
+      expect(result.ok()).toBe(true);
+      await route.abort();
+      await page.unroute("**/api/access");
+    });
+    await button("Post receipt").click();
+    await expect(button("Retry request")).toBeVisible();
+    expect(requests.filter(r=>r.command?.op==="receive")).toHaveLength(1);
+    await button("Retry request").click();
+    await expect(page.getByText(/Receipt #.*posted/)).toBeVisible();
+    await expect(page.getByText(/Branch totals/)).toHaveCount(0);
+    expect(requests.some(r=>r.action==="reports")).toBe(false);
+    await goto("reports");
+    await expect(page.getByText("Access restricted")).toBeVisible();
+  } else if (stage === "manager") {
+    const field = label => page.getByLabel(label,{exact:true});
+    await goto("overview");
+    await expect(page.locator(".manager-today")).toBeVisible();
+    await branch.selectOption(a);
+    await expect(page.locator(".renewal")).toHaveCount(5);
+    await expect(page.locator(".manager-summary")).toContainText("149.75");
+    await expect(page.locator(".manager-summary")).toContainText("150.25");
+    for (const width of [1440,390,320]) {
+      await page.setViewportSize({width,height:900});
+      for (const theme of ["dark","light"]) {
+        await check();
+        if(process.env.RU1_SHOTS && width!==320)
+          await page.screenshot({path:process.env.RU1_SHOTS+"/"+width+"-"+theme+".png",fullPage:true});
+        await button(theme==="dark"?"Light":"Dark").click();
+      }
+    }
+    await button("Show all 20 on this page").click();
+    await expect(page.locator(".renewal")).toHaveCount(20);
+    await page.locator(".renewal").first().click();
+    await expect(page.getByRole("dialog")).toContainText("Test Member");
+    await page.keyboard.press("Escape");
+    await button("Next page").click();
+    await expect(page.locator(".renewal")).toHaveCount(1);
+    await button("Previous page").click();
+    await expect(page.locator(".renewal")).toHaveCount(5);
+    await branch.selectOption(b);
+    await expect(page.getByText("No open renewals on this page.")).toBeVisible();
+    await expect(page.locator(".renewal")).toHaveCount(0);
+    await branch.selectOption(a);
+    await link("Staff & hours").click();
+    await expect(page.getByText("Invite staff")).toHaveCount(0);
+    await field("Monday").check();
+    await field("Monday opens").fill("06:15");
+    await field("Monday closes").fill("21:30");
+    await button("Save hours").click();
+    await expect(page.getByText("Working hours saved.")).toBeVisible();
+    await field("Member number").fill("A101");
+    await button("Check assignment").click();
+    await page.getByRole("combobox",{name:"Branch trainer",exact:true}).selectOption({index:1});
+    await field("Start date").fill(new Date(Date.now()+86400000*2).toISOString().slice(0,10));
+    await field("End date (exclusive)").fill(new Date(Date.now()+86400000*32).toISOString().slice(0,10));
+    await button("Assign trainer").click();
+    await expect(button("End assignment")).toBeVisible();
+    await check();
+    await goto("members");
+    await expect(page.getByText("Asha Patil",{exact:true}).first()).toBeVisible();
+    await expect(button("Download branch members")).toHaveCount(0);
+    await goto("memberships");
+    await expect(page.getByText(/1 branch plans/)).toBeVisible();
+    await expect(button("Create plan")).toHaveCount(0);
+    await field("Member number").fill("A101");
+    await button("Find member").click();
+    await expect(page.getByText(/Asha Patil/).first()).toBeVisible();
+    await goto("attendance");
+    await field("Member number").fill("A101");
+    await button("Check eligibility").click();
+    await expect(page.locator(".gc-validity")).toBeVisible();
+    await goto("finance");
+    await expect(field("Ledger month")).toBeVisible();
+    await expect(page.getByText("New expense")).toHaveCount(0);
+    await goto("reports");
+    await expect(page.getByText("Branch performance")).toBeVisible();
+    await goto("website");
+    await expect(page.getByText(/Ask an owner to publish/)).toBeVisible();
+    await goto("leads");
+    await expect(page.getByText("Record activity").first()).toBeVisible();
+    for(const view of ["settings","subscription","support","email"]){
+      await goto(view);
+      await expect(page.getByText("Access restricted")).toBeVisible();
+    }
+    expect(requests.filter(r=>r.action==="dashboard").every(r=>r.view==="manager")).toBe(true);
+  } else if (stage === "sharedName") {
     await goto("settings");
     await expect(button("Save settings")).toBeEnabled();
     const other = await context.newPage();
@@ -331,6 +480,18 @@ try {
     await button("Check in").click();
     await expect(button("Check out Q101")).toBeVisible();
     await layouts("visits");
+    await expect(button("Check out Q101")).toBeVisible();
+    // The standalone owner desk resets its entry form after a successful check-in.
+    await expect(number).toHaveValue("");
+    await number.fill("Q101");
+    await button("Check eligibility").click();
+    await expect(page.getByText(/Snapshot for/)).toBeVisible();
+    const duplicate = page.waitForResponse(r => r.url().endsWith("/api/access") &&
+      r.request().postDataJSON()?.command?.op === "manual");
+    await button("Check in").click();
+    expect((await duplicate).status()).toBe(409);
+    await expect(page.locator("main [role=alert]")).toContainText("already changed");
+    await expect(button("Check out Q101")).toHaveCount(1);
     await button("Check out Q101").click();
     await expect(page.getByText("Checked out · Q101")).toBeVisible();
     await button("Start QR display").click();
@@ -569,6 +730,7 @@ try {
     await page.addInitScript(id=>sessionStorage.setItem("gymcrest.desk.branch",id),b);
     await goto("members");
     await expect(branch).toHaveValue("");
+    if (process.env.RU5_SHOTS) await page.screenshot({path:process.env.RU5_SHOTS+"/removed.png"});
     expect(requests.some(r=>r.action==="members")).toBe(false);
     await branch.selectOption(a);
     await expect(page.getByText("Asha Patil")).toBeVisible();
@@ -619,6 +781,7 @@ try {
     await goto("overview");
     await expect(page.getByText("Access restricted")).toBeVisible();
     await expect(link("Support")).toBeVisible();
+    if (process.env.RU5_SHOTS) await page.screenshot({path:process.env.RU5_SHOTS+"/expired.png"});
     expect(requests.some(r=>["reports","dashboard"].includes(r.action))).toBe(false);
     await link("Subscription").click();
     await expect(page.getByText(/Growth · restricted/i)).toBeVisible();

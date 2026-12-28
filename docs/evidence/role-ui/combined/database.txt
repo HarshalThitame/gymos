@@ -1,0 +1,13 @@
+revocation · ROLLBACK
+trial_eligibility · ROLLBACK
+platform_gyms · ROLLBACK
+platform_records · ROLLBACK
+grants · ROLLBACK
+branch_matrix · 2 gyms × 2 branches × 5 roles
+RESET
+UPDATE 1
+DO
+SET
+NOTICE:  PASS elapsed trial: 10 dashboard denials, 2 portal and 2 roster denials, 10 active controls
+DO
+ROLLBACK

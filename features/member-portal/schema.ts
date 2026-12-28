@@ -16,6 +16,8 @@ export const invitation = z
   .refine((v) => (v.role === "member") === Boolean(v.number));
 export const tokenPattern = /^[a-f0-9]{64}$/;
 export const sections = [
+  "home",
+  "fitness",
   "pass",
   "scan",
   "attendance",

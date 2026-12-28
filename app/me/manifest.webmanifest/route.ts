@@ -7,7 +7,7 @@ export async function GET() {
       name: "GYMCREST Member",
       short_name: "GYMCREST",
       scope: "/me/",
-      start_url: "/me/pass",
+      start_url: "/me/home",
       display: "standalone",
       background_color: "#f5f7fa",
       theme_color: "#103c39",

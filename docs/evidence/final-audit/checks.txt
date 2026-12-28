@@ -1,0 +1,100 @@
+Local run · 28 Dec 2026 · exit codes
+core 0
+core_branches 0
+dbpilot 0
+e2e 0
+finance 0
+fitness 0
+growth 0
+journey 0
+lifecycle 0
+mail 0
+marketing 0
+onboarding 0
+pilot 0
+replay 0
+reports 0
+reset 0
+restore 0
+scan 0
+settings 0
+website 0
+
+[replay]
+78111f4957dbf422989446b9aca17cc39137fc62 12 normalized requests matched and tenant overrides rejected in both versions
+[scan]
+Files considered 1592
+[dbpilot]
+psql:scripts/assurance/pilot.sql:92: NOTICE:  starter | imported 2 | net paise 50000 | visits 1 | support closed
+psql:scripts/assurance/pilot.sql:92: NOTICE:  growth | imported 3 | net paise 100000 | visits 2 | support closed
+psql:scripts/assurance/pilot.sql:92: NOTICE:  professional | imported 4 | net paise 150000 | visits 3 | support closed
+Pilot simulation passed. Zero tenants retained.
+[e2e]
+  28 passed (23.7s)
+[onboarding]
+Parallel slug collision, duplicate activation, MFA, scope, branch cap and expiry passed
+[journey]
+Email verification, MFA, saved draft and resume passed
+Expired OTP, resend, gym sign-in and first manually paid membership passed
+Backup authenticator and expired owner handoff passed
+Trial retry, single provisioning, logo, workspace and gym login host passed
+[reset]
+Member email verification without owner setup passed
+Identical recovery acknowledgement, expired OTP denied, reset without enrolled MFA and request quota passed
+[settings]
+Owner shell passed sharedName
+Missing authenticator denied and password unchanged
+320px axe, Mailpit reset, OTP replay denial, old password denied, new login requires MFA
+Concurrent branch rename returned one 200 and one 409. Both branches show the winner.
+Original authenticated session revoked
+[core]
+Hours, enquiry, booking, registration, receipts, visit, close, settlement and cancellation passed
+[core_branches]
+Concurrent two-branch membership starts, scoped QR and manual admission passed
+[growth]
+Owner shell passed growth
+[finance]
+Reports reconcile split payments, refunds, sales, adjustments, dues, roles and midnight
+Finance replay, rollback, partial, split, refund race, credit, debt and reconciliation passed
+[reports]
+Empty windows, scope, limits, eligibility, repeat visits, renewals, expiry and plans passed
+[lifecycle]
+Delivered and renewed journey passed
+Cancelled and refunded journey passed
+[website]
+Website isolation, grants, stale writes, enquiries, rollback and expiry passed
+[fitness]
+Fitness invitations, scope, publication race, history, corrections and revocation passed
+[marketing]
+Cold local mobile homepage subresource transfer bytes 396550
+Catalog, mobile demo, qualified lead, consent, duplicate and throttle passed
+[mail]
+Verified 160 unique claims and 32 deferred jobs at capacity
+[restore]
+Seeded 2000 tenants
+/work/assurance.dump: OK
+Matched row counts and content digests for 77 tables
+Recovered database: tests/db/automation.sql
+Recovered database: tests/db/branch_matrix.sql
+psql:tests/db/branch_matrix.sql:242: NOTICE:  PASS elapsed trial: 10 dashboard denials, 2 portal and 2 roster denials, 10 active controls
+Recovered database: tests/db/commercial.sql
+Recovered database: tests/db/desk.sql
+Recovered database: tests/db/email_center.sql
+Recovered database: tests/db/email_outbox.sql
+Recovered database: tests/db/grants.sql
+Recovered database: tests/db/identity.sql
+Recovered database: tests/db/mail_scheduler.sql
+Recovered database: tests/db/mail_snapshot.sql
+Recovered database: tests/db/marketing.sql
+Recovered database: tests/db/monitor_capacity.sql
+Recovered database: tests/db/operations.sql
+Recovered database: tests/db/platform_gyms.sql
+Recovered database: tests/db/platform_records.sql
+Recovered database: tests/db/preview_hosts.sql
+Recovered database: tests/db/pricing.sql
+Recovered database: tests/db/revocation.sql
+Recovered database: tests/db/sales_queue.sql
+Recovered database: tests/db/session_guards.sql
+Recovered database: tests/db/subscription_filters.sql
+Recovered database: tests/db/trial_eligibility.sql
+Restore and verification elapsed seconds: 16

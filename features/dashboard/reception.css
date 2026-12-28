@@ -1,0 +1,45 @@
+.front-desk {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  & .front-columns {
+    display: grid;
+    gap: 20px;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & .front-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 15px 4px;
+    text-align: left;
+    color: inherit;
+    background: transparent;
+    border-top: 1px solid var(--line);
+    cursor: pointer;
+  }
+  & .front-row:hover strong {
+    text-decoration: underline;
+  }
+  & .front-follow {
+    padding: 14px 0;
+    font-weight: 600;
+  }
+  & h2 {
+    scroll-margin-top: 105px;
+  }
+  @media (min-width: 1000px) {
+    & .front-columns:has(.front-detail) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+    & .front-detail {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+}

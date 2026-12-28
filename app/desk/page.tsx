@@ -17,6 +17,7 @@ export default async function Desk({
   const { view } = await searchParams;
   if (view === "staff" || view === "settings")
     return <Administration key={view} view={view} />;
+  if (view === "front-desk") return <Overview frontDesk />;
   if (view && view !== "overview") notFound();
   return <Overview />;
 }

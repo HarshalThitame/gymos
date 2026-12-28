@@ -1,0 +1,41 @@
+Local HEAD c66226bcb61a9c98f5dc1a924e26fed9e6c7c962
+Local main 9733f5e2d4b5b82a527297f09c397dab6b0a1e74
+1	0
+Tracked changes relative to local main
+M	app/desk/page.tsx
+M	app/login/login.tsx
+M	app/me/manifest.webmanifest/route.ts
+M	components/ui/desk-access.ts
+M	components/ui/desk-shell.tsx
+M	features/analytics/desk.tsx
+M	features/attendance/desk.tsx
+M	features/dashboard/owner.tsx
+M	features/finance/desk.tsx
+M	features/member-portal/portal.css
+M	features/member-portal/portal.tsx
+M	features/member-portal/schema.ts
+M	features/memberships/desk.tsx
+M	next.config.ts
+M	scripts/check_owner_shell.mjs
+M	scripts/check_portal.mjs
+M	scripts/fitness_http.py
+M	scripts/test_auth.py
+M	scripts/test_owner_shell.py
+M	server/access.ts
+M	tests/db/branch_matrix.sql
+M	tests/desk-access.test.ts
+Untracked source and tests
+app/coach/page.tsx
+features/dashboard/manager.css
+features/dashboard/manager.tsx
+features/dashboard/reception.css
+features/dashboard/reception.tsx
+features/fitness/client.ts
+features/fitness/coach.css
+features/fitness/coach.tsx
+features/fitness/editor.tsx
+features/member-portal/details.tsx
+features/memberships/request.ts
+scripts/assurance/production-hosts.mjs
+scripts/check_coach.mjs
+scripts/check_member_home.mjs

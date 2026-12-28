@@ -1,0 +1,17 @@
+A dashboard owner 200
+A dashboard reception 200
+B dashboard reception 200
+B dashboard owner 403
+B deskAdmin settings 403
+B members create 200
+Removed branch B grant in the same session
+B dashboard reception 403
+B members create 403
+A dashboard owner 200
+Owner shell passed removed
+Trial elapsed while status remained trialing
+A dashboard owner 403
+A dashboard reception 403
+A members create 403
+SQL confirmed only the authorized creation persisted
+Owner shell passed expired

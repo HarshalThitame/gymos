@@ -5,6 +5,7 @@ import { Feedback } from "@/components/ui/primitives";
 import { totals } from "../analytics/schema";
 import type { Dashboard } from "./schema";
 import "./owner.css";
+import ManagerToday from "./manager";
 
 type Home = Extract<Dashboard, { view: "owner" | "manager" }>;
 type Query = {
@@ -27,7 +28,7 @@ const date = (day: string) =>
 const shift = (day: string, n: number) =>
   new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
 
-export default function OwnerToday({ branch }: { branch: string }) {
+export default function BranchToday({ branch, view, leads }: { branch: string; view: "owner" | "manager"; leads: boolean }) {
   const [query, request] = useState<Query>({});
   const [result, set] = useState<{ home?: Home; error?: string }>({});
   const { home, error } = result;
@@ -59,7 +60,7 @@ export default function OwnerToday({ branch }: { branch: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "dashboard",
-          view: "owner",
+          view,
           branch,
           range,
           cursor: cursors?.at(-1),
@@ -75,7 +76,7 @@ export default function OwnerToday({ branch }: { branch: string }) {
         );
       const data: Home = await response.json();
       if (controller.signal.aborted) return;
-      if (data.view !== "owner" || data.branch !== branch)
+      if (data.view !== view || data.branch !== branch)
         throw Error("Branch unavailable.");
       if (anchor && anchor !== data.today) {
         request({});
@@ -93,7 +94,7 @@ export default function OwnerToday({ branch }: { branch: string }) {
         });
     });
     return () => controller.abort();
-  }, [branch, query]);
+  }, [branch, query, view]);
   if (error)
     return (
       <div role="alert">
@@ -105,6 +106,11 @@ export default function OwnerToday({ branch }: { branch: string }) {
     );
   if (!home) return <Feedback state="Loading" />;
   const { today, days, metrics: m, rows, next } = home;
+  if (view === "manager") return (
+    <ManagerToday home={home} leads={leads} money={money} date={date}
+      refresh={() => load({})} cursors={cursors}
+      page={stack => load({ anchor: today, cursors: stack }, "#renewals")} />
+  );
   const current = days.at(-1)!;
   const week = days.slice(0, 7);
   const total = totals(week);

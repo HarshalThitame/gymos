@@ -80,3 +80,11 @@ Run scripts/assurance/health.sql via psql only on an approved target with comple
 
 ### Staging mail scheduling
 Use the [E5 activation and rollback procedure](EMAIL_FOUNDATION.md). Do not run the Node timer alongside Supabase Cron. Local check via bash scripts/assurance/check-mail-cron.sh.
+
+### Optional protected staging Admin origin
+
+Leave GYMOS_PREVIEW_ADMIN_HOST unset to keep Admin disabled in app previews. For Admin QA, reserve a dedicated alias of the form `gymcrest-admin-qa-<unique-label>.vercel.app` on the protected staging-app deployment. Verify project ownership, target SHA and deployment protection before setting the variable for that branch only. Use a bare lowercase hostname. Keep the existing GYMOS_PLATFORM_HOST internal placeholder. Never reuse the webhook, accounts, deployment, production or gym aliases.
+
+Before binding, check both gymos.preview_hosts and gymos.tenant_domains for the exact requested hostname, including unassigned and inactive entries. Any match disqualifies that alias. The restricted runtime can only detect active, verified tenant conflicts. Do not add the Admin alias to the allocation pool. A dedicated host keeps cookies separate. A shared origin with path selection would mix account and operator sessions.
+
+After an approved preview deployment, confirm anonymous deployment protection, the intended operator login and MFA, a denied gym owner, no cross-host session reuse, revocation, and continued accounts and gym access. Remove the optional variable and redeploy the prior protected configuration to roll back. No new database permission is required.

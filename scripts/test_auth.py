@@ -178,6 +178,20 @@ try:
     def rotate():
         return gate(a,"rotate",device=device)["token"]
     subprocess.run(["node","scripts/check_portal.mjs"],input=json.dumps([port,host,one.cookies.get("gymos"),two.cookies.get("gymos"),rotate()]),text=True,check=True)
+    def check_member_home(visit_state):
+        stale = {"X-Member-Session":first_pass["session"]}
+        call(two,"dashboard",403,branch=branch,view="member",extra_headers=stale)
+        call(two,"fitness",403,branch=branch,command={"op":"mine"},extra_headers=stale)
+        subprocess.run(["node","scripts/check_member_home.mjs"],
+            input=json.dumps([port, host, one.cookies.get("gymos"), two.cookies.get("gymos"), visit_state]),
+            text=True, check=True)
+
+    if sys.argv[2:] == ["member"]:
+        trainer = requests.Session()
+        login(trainer, 5)
+        verify_fitness(call, a, trainer, emails[5], one, two, branch)
+        check_member_home("Checked in")
+        raise SystemExit(0)
     open_visits=[v for v in gate(a,"list")["visits"] if not v["out_at"]]
     assert len(open_visits)==1 and open_visits[0]["number"]=="M-002"
     gate(a,"checkout",visit=open_visits[0]["id"])
@@ -276,6 +290,9 @@ try:
     login(trainer, 5)
     verify_fitness(call, a, trainer, emails[5], one, two, branch)
     verify_foreign_branch(call, trainer, sql, "trainer")
+    if sys.argv[2:] == ["ru5"]:
+        # Both scans have now been checked out. The browser signs out account two.
+        check_member_home("Completed")
     call(c,"invite",403,domain="admin.localhost",branch=branch,email=emails[1],role="manager")
     call(c,"members",403,domain="admin.localhost",branch=branch,command=lookup)
     call(a,"session",403,domain="admin.localhost",extra_headers={"Cookie":"gymos="+a.cookies.get("gymos")})
@@ -306,6 +323,9 @@ finally:
          delete from email_schedule_consents where tenant_id='{tenant}';
          delete from email_reply_addresses where tenant_id='{tenant}';
          delete from trainer_notes where tenant_id='{tenant}';
+         delete from fitness_entries where tenant_id='{tenant}';
+         delete from workout_items where tenant_id='{tenant}';
+         delete from exercises where tenant_id='{tenant}';
          delete from fitness_plans where tenant_id='{tenant}';
          delete from trainer_assignments where tenant_id='{tenant}';
          delete from attendance_logs where tenant_id='{tenant}';

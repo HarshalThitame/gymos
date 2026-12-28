@@ -20,9 +20,10 @@ const money = (n: number) => formatter.format(n / 100);
 const stamp = (at: string) =>
   new Date(at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST";
 class Rejected extends Error {}
-async function request(branch: string, command: Command, key?: string) {
+async function request(branch: string, command: Command, key?: string, signal?: AbortSignal) {
   const response = await fetch("/api/access", {
     method: "POST",
+    signal,
     cache: "no-store",
     headers: {
       "Content-Type": "application/json",
@@ -52,9 +53,9 @@ export default function Finance() {
 type Write = Exclude<Command, { op: "list" | "period" }>;
 type Post = (c: Write) => void;
 type Search = { number?: string; before?: number };
-function Workspace({ branch }: { branch: string }) {
+export function Workspace({ branch, selected }: { branch: string; selected?: string }) {
   const [data, setData] = useState<Ledger>();
-  const [search, setSearch] = useState<Search>({});
+  const [search, setSearch] = useState<Search>({number:selected});
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -62,7 +63,8 @@ function Workspace({ branch }: { branch: string }) {
   const sending = useRef(false);
   useEffect(() => {
     let active = true;
-    request(branch, { op: "list" })
+    const controller = new AbortController();
+    request(branch, { op: "list", number: selected }, undefined, controller.signal)
       .then((r) => {
         if (active) setData(r);
       })
@@ -79,8 +81,9 @@ function Workspace({ branch }: { branch: string }) {
       });
     return () => {
       active = false;
+      controller.abort();
     };
-  }, [branch]);
+  }, [branch, selected]);
   async function refresh(next: Search) {
     setSearch(next);
     setBusy(true);
@@ -124,9 +127,11 @@ function Workspace({ branch }: { branch: string }) {
       await refresh(search);
     } catch (e) {
       if (e instanceof Rejected) {
+        if (selected) await refresh(search);
         setRetry(undefined);
         setError(e.message);
       } else {
+        if (selected) await refresh(search);
         setRetry({ command, key });
         setError(
           "Could not confirm the result. Retry the same request to check it safely.",
@@ -159,7 +164,7 @@ function Workspace({ branch }: { branch: string }) {
         className="finance grid gap-5 min-w-0"
         disabled={busy || !!retry}
       >
-        {data?.summary && (
+        {!selected && data?.summary && (
           <section>
             <h2>Branch totals · all time</h2>
             <div className="totals">
@@ -176,10 +181,10 @@ function Workspace({ branch }: { branch: string }) {
             </div>
           </section>
         )}
-        {data?.summary && (
+        {!selected && data?.summary && (
           <Reconciliation branch={branch} ledger={data} post={post} />
         )}
-        <form
+        {!selected && <form
           className="panel"
           onSubmit={(e) => {
             e.preventDefault();
@@ -202,7 +207,7 @@ function Workspace({ branch }: { branch: string }) {
           <Button type="submit" className="primary">
             Find account
           </Button>
-        </form>
+        </form>}
         {data?.member && (
           <section className="panel">
             <div className="row flex-wrap">
@@ -257,7 +262,7 @@ function Workspace({ branch }: { branch: string }) {
             )}
             <SplitPayment ledger={data} post={post} />
             {invoices.map((i) => (
-              <InvoiceCard key={i.id} ledger={data} invoice={i} post={post} />
+              <InvoiceCard key={i.id} ledger={selected ? {...data, owner:false} : data} invoice={i} post={post} />
             ))}
             <div className="row flex-wrap">
               {search.before && (
@@ -277,7 +282,7 @@ function Workspace({ branch }: { branch: string }) {
             </div>
           </section>
         )}
-        {data?.owner && (
+        {!selected && data?.owner && (
           <section className="panel">
             <h2>Expenses</h2>
             <details>

@@ -5,27 +5,7 @@ import { Button, Field } from "@/components/ui/primitives";
 import { Coverage, tail } from "./coverage";
 import type { Desk, Plan } from "./schema";
 
-async function request(branch: string, command: object) {
-  const response = await fetch("/api/access", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    cache: "no-store",
-    body: JSON.stringify({ action: "contracts", branch, command }),
-  });
-  if (!response.ok)
-    throw Error(
-      response.status === 409
-        ? "Schedule changed or start date conflicts. Refresh and check the latest period."
-        : response.status === 404
-          ? "No active member found for this number."
-          : response.status === 400
-            ? "Check the plan, dates and required fields."
-            : response.status === 429
-              ? "Too many requests. Please try later."
-              : "Check your sign-in, branch access and trial.",
-    );
-  return response.json();
-}
+import { request } from "./request";
 const money = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
@@ -42,25 +22,26 @@ const describe = (p: Plan) =>
   money.format(p.price / 100);
 const problem = (e: unknown) =>
   e instanceof TypeError
-    ? "Check your connection and retry."
+    ? "Connection interrupted. Check the latest schedule before retrying."
     : e instanceof Error
       ? e.message
       : "Request failed.";
 export default function Memberships() {
   return <DeskShell title="Memberships" Workspace={Workspace} />;
 }
-function Workspace({ branch }: { branch: string }) {
+export function Workspace({ branch, selected }: { branch: string; selected?: string }) {
   const [data, setData] = useState<Desk>();
-  const [number, setNumber] = useState("");
+  const [number, setNumber] = useState(selected ?? "");
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
-  const [lookup, setLookup] = useState("");
+  const [lookup, setLookup] = useState(selected ?? "");
   const [code, setCode] = useState("");
   const current = data?.plans.find((p) => p.code === code);
   useEffect(() => {
     let active = true;
-    request(branch, { op: "list" })
+    const controller = new AbortController();
+    request(branch, { op: "list", number: selected }, controller.signal)
       .then((result) => {
         if (active) setData(result);
       })
@@ -72,8 +53,9 @@ function Workspace({ branch }: { branch: string }) {
       });
     return () => {
       active = false;
+      controller.abort();
     };
-  }, [branch]);
+  }, [branch, selected]);
   async function run(search: string, command?: object) {
     if (busy) return;
     setBusy(true);
@@ -92,6 +74,15 @@ function Workspace({ branch }: { branch: string }) {
       );
       if (command) setNote("Saved successfully.");
     } catch (e) {
+      if (command && selected) {
+        setData(undefined);
+        try {
+          setData(await request(branch, {op:"list", number:selected}));
+        } catch {
+          setError("Could not verify the schedule. Refresh before continuing.");
+          return;
+        }
+      }
       setError(problem(e));
     } finally {
       setBusy(false);
@@ -120,7 +111,7 @@ function Workspace({ branch }: { branch: string }) {
             </span>
           )}
         </div>
-        <form
+        {!selected && <form
           className="panel"
           onSubmit={(e) => {
             e.preventDefault();
@@ -144,7 +135,7 @@ function Workspace({ branch }: { branch: string }) {
           <Button className="primary" type="submit">
             Find member
           </Button>
-        </form>
+        </form>}
         {data && (
           <>
             {data.member && lookup.trim() === number && (
@@ -155,13 +146,13 @@ function Workspace({ branch }: { branch: string }) {
                 <Coverage periods={periods} />
                 <p>
                   Only paid or credit-approved periods allow access. Open{" "}
-                  <a
+                  {selected ? "Billing" : <a
                     className="underline"
                     href="/desk/finance"
                     aria-label="Finance for invoices and payments"
                   >
                     Finance
-                  </a>{" "}
+                  </a>}{" "}
                   to issue an invoice and record payment.
                 </p>
                 {!periods.length && (
@@ -310,13 +301,13 @@ function Workspace({ branch }: { branch: string }) {
                   </div>
                 ))}
               </div>
-              {data.manage && (
+              {!selected && data.manage && (
                 <p>
                   Use an existing code to publish new terms. Earlier memberships
                   keep their original price.
                 </p>
               )}
-              {data.manage && (
+              {!selected && data.manage && (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();

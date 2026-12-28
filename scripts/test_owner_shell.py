@@ -48,8 +48,9 @@ response = client.post(users, headers=headers, json=dict(**credentials, email_co
 response.raise_for_status()
 actor = UUID(response.json()["id"])
 coach = None
+coach_ids = []
 cleanup = ";".join(f"delete from gymos.{table} where tenant_id='{gym}'" for table in
-    ("support_messages","support_tickets","email_schedule_consents","email_reply_addresses","trainer_assignments","invitations","member_previews","membership_freezes","membership_history","lead_followups","leads","website_enquiries","website_versions","gym_websites","attendance_logs","checkin_tokens","attendance_devices","finance_commands","expenses","expense_categories","invoice_credit","invoice_items","refunds","payment_allocations","payments","invoices","memberships","membership_plans")) + ";"
+    ("support_messages","support_tickets","email_schedule_consents","email_reply_addresses","trainer_notes","fitness_entries","workout_items","fitness_plans","exercises","trainer_assignments","invitations","member_previews","membership_freezes","membership_history","lead_followups","leads","website_enquiries","website_versions","gym_websites","attendance_logs","checkin_tokens","attendance_devices","finance_commands","expenses","expense_categories","invoice_credit","invoice_items","refunds","payment_allocations","payments","invoices","memberships","membership_plans")) + ";"
 try:
     sql(f"""begin; set local search_path=gymos,pg_catalog;
     insert into profiles(id) values ('{actor}');
@@ -77,6 +78,58 @@ try:
     offset = digest[-1] & 15
     code = (struct.unpack(">I", digest[offset:offset+4])[0] & 0x7fffffff) % 1000000
     assert len(call("verify", factor=factor["factor"], code=f"{code:06d}")["grants"]) == 3
+    if sys.argv[2:] == ["ru5"]:
+        def probe(location, status, action, **payload):
+            response = client.post(f"http://127.0.0.1:{port}/api/access",
+                headers={"Host": origin, "Origin": "http://" + origin},
+                json=dict(action=action, branch=str(location), **payload), timeout=12)
+            assert response.status_code == status, (action, status, response.status_code)
+            assert "no-store" in response.headers["Cache-Control"]
+            print("A" if location == a else "B", action, payload.get("view") or payload["command"]["op"], status)
+
+        create = dict(op="create", member_no="B102", name="Test User", phone="9000000011",
+                      reviewed=True, adult=True)
+        probe(a, 200, "dashboard", view="owner")
+        probe(a, 200, "dashboard", view="reception")
+        probe(b, 200, "dashboard", view="reception")
+        probe(b, 403, "dashboard", view="owner")
+        probe(b, 403, "deskAdmin", command=dict(op="settings"))
+        probe(b, 200, "members", command=create)
+        assert sql(f"select count(*) from gymos.members where tenant_id='{gym}' and branch_id='{b}' and member_no='B102'") == "1"
+        sql(f"delete from gymos.branch_grants where tenant_id='{gym}' and branch_id='{b}'")
+        print("Removed branch B grant in the same session")
+        probe(b, 403, "dashboard", view="reception")
+        probe(b, 403, "members", command=dict(create, member_no="B103"))
+        probe(a, 200, "dashboard", view="owner")
+        check("removed")
+        sql(f"""update gymos.saas_subscriptions set created_at=now()-interval '15 days',
+            trial_end=now()-interval '1 hour' where tenant_id='{gym}' and status='trialing'""")
+        assert sql(f"select status='trialing' and trial_end<now() from gymos.saas_subscriptions where tenant_id='{gym}'") == "t"
+        print("Trial elapsed while status remained trialing")
+        for role in ("owner", "reception"):
+            probe(a, 403, "dashboard", view=role)
+        probe(a, 403, "members", command=dict(create, member_no="A102"))
+        assert sql(f"select string_agg(member_no,',' order by member_no) from gymos.members where tenant_id='{gym}'") == "A101,B101,B102"
+        print("SQL confirmed only the authorized creation persisted")
+        check("expired")
+        raise SystemExit(0)
+    if sys.argv[2:] == ["coach"]:
+        accounts = []
+        for i in range(2):
+            creds = dict(email=f"coach-{i}-{suffix}@example.org", password=secrets.token_urlsafe(24))
+            response = client.post(users, headers=headers, json=dict(**creds,email_confirm=True), timeout=10)
+            response.raise_for_status()
+            coach_ids.append(UUID(response.json()["id"]))
+            token = call("invite",role="trainer",email=creds["email"],branch=str(a))["secret"]
+            accounts.append(dict(**creds,token=token))
+        today = call("dashboard",view="owner",branch=str(a))["today"]
+        subprocess.run(["node","scripts/check_coach.mjs"],check=True,text=True,
+            input=json.dumps([port,host,client.cookies.get("gymos"),str(a),today,accounts]))
+        assert sql(f"select count(*) from gymos.trainer_notes where tenant_id='{gym}'") == "1"
+        assert sql(f"select count(*) from gymos.fitness_plans where tenant_id='{gym}' and published") == "2"
+        assert sql(f"select count(*) from gymos.fitness_entries where tenant_id='{gym}'") == "2"
+        print("SQL verified two publications, two entries and one private note")
+        raise SystemExit(0)
     if sys.argv[2:] == ["go9-fixes"]:
         sql(f"""insert into gymos.branch_grants(tenant_id,grant_id,branch_id)
            select u.tenant_id,u.id,'{b}' from gymos.tenant_users u join gymos.roles r on r.id=u.role_id
@@ -134,7 +187,8 @@ try:
             select '{gym}','{a}','Z'||n,'Load Member','+919000000003' from generate_series(1,{size-1}) n""")
         check(f"performance-{size}")
         raise SystemExit(0)
-    check("mixed")
+    if sys.argv[2:] not in (["manager"], ["reception"]):
+        check("mixed")
     today = call("dashboard", view="owner", branch=str(a))["today"]
     sql(f"""begin; set local search_path=gymos,pg_catalog;
     insert into members(tenant_id,branch_id,member_no,name,normalized_phone)
@@ -169,9 +223,47 @@ try:
     assert data["days"][-1]["net"] == -5025 and data["days"][-2]["gross"] == 20000
     for k, v in dict(net=14975, dues=15025, eligible=22, ending=22, renewals=1, visits=1, followupsDue=1).items():
         assert data["metrics"][k] == v, (k,data["metrics"])
+    if sys.argv[2:] == ["reception"]:
+        sql(f"""delete from gymos.branch_grants bg using gymos.tenant_users u, gymos.roles r
+          where bg.grant_id=u.id and u.role_id=r.id and bg.tenant_id='{gym}' and r.code='owner';
+          update gymos.members set name='Test Member '||repeat('A',80) where tenant_id='{gym}' and member_no='Q101';
+          delete from gymos.attendance_logs where tenant_id='{gym}';""")
+        assert {g["role"] for g in call("session")["grants"]} == {"reception"}
+        check("reception")
+        assert sql(f"select count(*) from gymos.payments where tenant_id='{gym}' and reference='RU2'") == "1"
+        assert sql(f"select count(*) from gymos.attendance_logs where tenant_id='{gym}' and out_at is not null") == "1"
+        sql(f"update gymos.saas_subscriptions set plan_id=(select id from gymos.saas_plans where available and code='starter') where tenant_id='{gym}'")
+        check("receptionBasic")
+        raise SystemExit(0)
+    if sys.argv[2:] == ["manager"]:
+        response = client.post(users, headers=headers, json=dict(email="trainer-"+suffix+"@example.org",
+            password=secrets.token_urlsafe(24), email_confirm=True), timeout=10)
+        response.raise_for_status()
+        coach = UUID(response.json()["id"])
+        sql(f"""begin; set local search_path=gymos,pg_catalog;
+        delete from branch_grants where tenant_id='{gym}';
+        insert into profiles(id) values ('{coach}');
+        insert into tenant_users(tenant_id,profile_id,role_id)
+          select '{gym}',case when code='trainer' then '{coach}'::uuid else '{actor}'::uuid end,id
+          from roles where code in ('trainer','manager');
+        insert into branch_grants(tenant_id,grant_id,branch_id)
+          select u.tenant_id,u.id,case when r.code='trainer' then '{a}'::uuid else '{b}'::uuid end
+          from tenant_users u join roles r on r.id=u.role_id
+          where u.tenant_id='{gym}' and r.code in ('trainer','manager');
+        insert into branch_grants(tenant_id,grant_id,branch_id)
+          select u.tenant_id,u.id,'{a}' from tenant_users u join roles r on r.id=u.role_id
+          where u.tenant_id='{gym}' and r.code='manager';
+        commit;""")
+        assert {g["role"] for g in call("session")["grants"]} == {"manager"}
+        check("manager")
+        assert call("deskAdmin", branch=str(a), command={"op":"hours"})["days"][0] == "06:15-21:30"
+        assert sql(f"select count(*) from gymos.trainer_assignments where tenant_id='{gym}'") == "1"
+        raise SystemExit(0)
     check("today")
     sql(f"update gymos.saas_subscriptions set plan_id=(select id from gymos.saas_plans where available and code='starter') where tenant_id='{gym}'")
     check("noCRM")
+    if sys.argv[2:] == ["overview"]:
+        raise SystemExit(0)
     # A second page with tied names, one expired period and the only debtor
     # outside the first page when ordered by name.
     sql(f"""begin; set local search_path=gymos,pg_catalog;
@@ -269,6 +361,9 @@ finally:
     delete from tenants where id='{gym}';
     delete from profiles where id='{actor}';
     commit;""")
+    for person in coach_ids:
+        sql(f"delete from gymos.profiles where id='{person}'")
+        client.delete(users + "/" + str(person), headers=headers, timeout=10).raise_for_status()
     if coach:
         sql(f"delete from gymos.profiles where id='{coach}'")
         client.delete(users + "/" + str(coach), headers=headers, timeout=10).raise_for_status()

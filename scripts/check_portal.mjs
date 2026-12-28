@@ -66,6 +66,7 @@ try {
     await ctx.request.get(url + "/me/manifest.webmanifest")
   ).json();
   expect(manifest.scope).toBe("/me/");
+  expect(manifest.start_url).toBe("/me/home");
   for (const icon of manifest.icons)
     expect((await ctx.request.get(url + icon.src)).status()).toBe(200);
   expect(

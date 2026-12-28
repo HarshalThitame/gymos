@@ -1,0 +1,25 @@
+Local RU-2 Chromium and SQL assertions
+Owner shell passed reception
+Owner shell passed receptionBasic
+Final production build, lint and typecheck passed
+ Test Files  34 passed (34)
+      Tests  394 passed (394)
+Attendance RLS, plans, proof, pending, frozen, expired, override audit, replay and checkout passed
+Contract scope, clock, evidence, race, shift, resume and cancellation passed
+Reports reconcile split payments, refunds, sales, adjustments, dues, roles and midnight
+Finance replay, rollback, partial, split, refund race, credit, debt and reconciliation passed
+Quota race, archive, restore cap, atomic rejection, RLS, stale edit, transfer denial and expiry passed
+Local Auth suite on initial RU-2 build, exit 0
+owner 68 foreign branch HTTP denials passed
+member 64 foreign branch HTTP denials passed
+Two members, QR rotation, wrong branch, replay, expiry, manual race and revocation passed
+reception 64 foreign branch HTTP denials passed
+manager 64 foreign branch HTTP denials passed
+All three staff registrations through invoice and manager hours passed
+Invitation binding, replay, escalation and live revocation passed
+No platform navigation or records before MFA or after revocation
+Rendered KPI and attention values match API {"gyms":8,"suspended":0,"trials":4,"pastDue":1,"recurring":0,"mrr":0,"openTickets":3,"conversions":0,"observedFailedInvoices":null,"registrations":1}
+trainer 64 foreign branch HTTP denials passed
+Live Overview cleared on refresh after database grant revocation
+No platform navigation or records before MFA or after revocation
+Platform MFA, support, revocation, entitlement and recovery controls passed

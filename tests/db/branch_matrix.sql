@@ -205,4 +205,39 @@ begin
  result:=owner_directory(b,'Aaa','active','all','name','Z1025',false);
  assert result#>>'{rows,0,member_no}'='Z1026' and jsonb_array_length(result->'rows')=26;
 end $$;
+reset role;
+-- Expire only A by time. Keep B active as a control for each role and branch.
+update saas_subscriptions set created_at=now()-interval '15 days',trial_end=now()-interval '1 hour'
+ where tenant_id=(select id from tenants where slug='matrix-a') and status='trialing';
+do $$ begin
+ assert exists(select from saas_subscriptions s join tenants t on t.id=s.tenant_id
+  where t.slug='matrix-a' and s.status='trialing' and s.trial_end<now());
+end $$;
+set local role gymos_runtime;
+do $$
+declare who text; loc text; b uuid; result jsonb;
+begin
+ for i in 1..2 loop
+  foreach who in array array['owner','manager','reception','trainer','member'] loop
+   loc:='matrix-a'||i; b:=md5(loc)::uuid;
+   perform set_config('gymos.host','matrix-a.localhost',true);
+   perform set_config('gymos.actor',md5(loc||who)::uuid::text,true);
+   begin perform dashboard(who,b,null,null,null,null); assert false;
+   exception when insufficient_privilege then null; end;
+   if who='member' then
+    begin perform member_portal(); assert false;
+    exception when insufficient_privilege then null; end;
+   elsif who='trainer' then
+    begin perform fitness_command(b,'{"op":"roster"}'); assert false;
+    exception when insufficient_privilege then null; end;
+   end if;
+   loc:='matrix-b'||i; b:=md5(loc)::uuid;
+   perform set_config('gymos.host','matrix-b.localhost',true);
+   perform set_config('gymos.actor',md5(loc||who)::uuid::text,true);
+   result:=dashboard(who,b,null,null,null,null);
+   assert result->>'view'=who and result->>'branch'=b::text;
+  end loop;
+ end loop;
+ raise notice 'PASS elapsed trial: 10 dashboard denials, 2 portal and 2 roster denials, 10 active controls';
+end $$;
 rollback;

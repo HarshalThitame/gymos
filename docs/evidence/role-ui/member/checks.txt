@@ -1,0 +1,10 @@
+RU-4 · Local production build, lint and TypeScript passed
+ Test Files  34 passed (34)
+      Tests  395 passed (395)
+member 64 foreign branch HTTP denials passed
+30 authenticated reads across three sessions, six workers, p95 535.4 ms
+Member and owner consent, cross-role and session checks passed
+Member pass, scoped worker, denied camera, camera QR, switch, offline and axe passed
+Authenticated trainer scope, published plans and private note isolation passed
+Two member homes, fitness isolation, progress, themes, axe and logout passed
+Home and Fitness · 320, 390 and 1440 px · light and dark · receipt and nutrition scroll checks passed

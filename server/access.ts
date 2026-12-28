@@ -21,7 +21,7 @@ import { directory } from "./members";
 import postgres from "postgres";
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
-import { authority } from "@/lib/host";
+import { authority, resolvePreviewHost } from "@/lib/host";
 import { NextRequest, NextResponse } from "next/server";
 
 import { setupActions } from "@/lib/onboarding";
@@ -161,11 +161,17 @@ export async function resolveHost(hostname: string) {
   if (process.env.APP_ENV === "production" && !hostname.endsWith("." + gymBase())) return null;
   const sql = runtimePool();
   if (!sql) return null;
+  if (appPreview()) {
+    const host = await resolvePreviewHost(hostname, process.env, async (candidate) => {
+      const [domain] = await sql`select gymos.resolve_host(${candidate}) as id`;
+      return !!domain?.id;
+    });
+    return host ? { sql, host } : null;
+  }
   const platform =
     hostname ===
     (secure ? process.env.GYMOS_PLATFORM_HOST : "admin.localhost");
   const accounts = hostname === accountsHost();
-  if (appPreview() && !accounts && !hostname.endsWith(".vercel.app")) return null;
   const host = platform ? "@platform" : accounts ? "@accounts" : hostname;
   if (!platform && !accounts) {
     const [domain] = await sql`select gymos.resolve_host(${host}) as id`;
@@ -475,6 +481,12 @@ export async function access(req: NextRequest) {
         ${command.op === "read" ? null : command.enabled}) as result`;
       return reply({ ...row!.result, session: marker });
     });
+  }
+  if ((input.action === "dashboard" && input.view === "member") ||
+      (input.action === "fitness" && input.command.op === "mine")) {
+    const marker = req.headers.get("X-Member-Session");
+    if (marker !== null && marker !== sha("portal:" + verified.claims.session_id))
+      return deny();
   }
   if (input.action === "dashboard") {
     const platform = input.view === "platform";

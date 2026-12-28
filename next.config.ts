@@ -9,7 +9,7 @@ const config: NextConfig = {
         async rewrites() {
           return [
             {
-              source: "/desk/:view(overview|staff|settings)",
+              source: "/desk/:view(overview|front-desk|staff|settings)",
               destination: "/desk?view=:view",
             },
           ];

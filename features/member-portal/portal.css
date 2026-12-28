@@ -93,14 +93,48 @@
   border-radius: 14px;
   margin-bottom: 16px;
 }
-@media (min-width: 480px) {
+.member-app main {
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+}
+.member-app nav {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  font-size: 0.875rem;
+}
+.member-app nav a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  line-height: 1.25;
+  padding: 4px;
+}
+.member-app nav a:last-child {
+  grid-column: span 2;
+}
+.member-app summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 600;
+}
+.member-actions {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 8px;
+}
+@media (max-width: 400px) {
   .member-app nav {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .member-app nav a:last-child {
+    grid-column: span 3;
   }
 }
-
-@media (max-width: 479px) {
-  .member-app nav a:last-child {
-    grid-column: span 2;
-  }
+/* Switch foreground and fill together when changing themes. */
+.member-app .btn.primary {
+  transition-property: transform;
+}
+.member-actions .btn {
+  padding-inline: 8px;
+  text-align: center;
 }

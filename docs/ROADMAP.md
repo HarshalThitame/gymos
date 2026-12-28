@@ -377,3 +377,59 @@ Option A (Today) selected. [Selected preview](../design/owner/Today.html). Keep 
 ### GO-9 follow-up · 27 December 2026
 
 [Four local findings retested](GO9.md). Stale app saves now conflict across branches. Password recovery with MFA and global logout passed on local Auth. All 30 concurrent-suite navigations at 1,002 members completed. Local ledger reconciled to 44/44. Hosted recovery, device and production load evidence remain open. No new migration, provider billing, push or deployment.
+
+### 27 December 2026 · Production preparation
+
+[Local build and host checks](PRODUCTION_SETUP.md) passed with synthetic configuration. Original Vercel team access, separate Free database capacity and DNS verification remain outstanding. No hosted configuration, migration or release.
+
+### 27 December 2026 · Vercel access and domain registration
+
+Original gymos team access confirmed. Both GymCrest domain entries registered in Vercel. External DNS, TLS and a separate Supabase Free project remain unverified. The live application was not promoted. See PRODUCTION_SETUP.md for DNS values.
+
+### 27 December 2026 · Production preflight
+
+Four HTTPS hosts passed on demo. Recheck secondary ACME delegation. Three Vercel host variables added. Supabase rejected creation at the two-project Free limit. Resume with a separate eligible empty project before migrations, activation and hosted E2E. See PRODUCTION_SETUP.md.
+
+### 27 December 2026 · Isolated production build ready
+
+Separate Free database provisioned, 44 migrations matched, 77 tables with RLS, nine production variables set. CLI deployment 9733f5e ready without domain promotion. Public demo retained pending dedicated SMTP, OTP templates, Git release and hosted E2E. See docs/PRODUCTION_SETUP.md.
+
+### GymCrest public launch
+
+Production 9733f5e promoted. Live host checks, mobile signup, inbox delivery and separate Auth API checks passed. See PRODUCTION_SETUP.md for test boundaries and outstanding Git synchronization.
+
+### 27 December 2026 · Main synchronized and live owner checks
+
+GitHub main and Vercel match 9733f5e. CI passed. Two hosted onboarding and branch isolation trials passed and were cleaned up. Bounded HTTP smoke passed 30/30 with peaks above five seconds. Operator identity pending. See PRODUCTION_SETUP.md.
+
+### 27 December 2026 · RU-0 role UI planning
+
+[Role UI master plan](ROLE_UI_MASTER_PLAN.md) maps 13 workflows for Manager, Reception, Trainer and Member against 9733f5e. Six unit suites passed 68 tests. No new browser or database runs. Proposed next step is RU-1 Manager design review. No application or hosted changes.
+
+### 28 December 2026 · RU-1 Manager design review
+
+[Manager Today preview](../design/manager/Manager.html) uses synthetic branch data. Three branch states, theme switching, renewal detail and horizontal fit checked at 320, 390 and 1440 px with Chromium using node design/manager/check.mjs. No API integration or release. Staff hours and assignment flows remain outside this first-screen preview.
+
+### 28 December 2026 · RU-1 local implementation
+
+[Manager Today](RU1.md) uses the existing dashboard and membership APIs. Manager, mixed-role overview and local Auth browser checks passed. No migration, push or deployment.
+
+## RU-2 Reception · 28 December 2026
+
+[Reception Front desk](RU2.md) passed local search, eligibility, entry, exit, renewal, invoice and receipt checks without Reports. The lost-response test verified one payment after explicit retry. No schema change, push or deployment.
+
+## RU-3 Trainer · 28 December 2026
+
+[Coach workspace](RU3.md) passed local invite acceptance, active roster, workout and nutrition publication, logs, measurements, private notes and stale revision checks. Reassignment denied the former trainer’s open-tab write and cleared the detail. Manager and Reception regressions passed. No migration, push or deployment. RU-4 remains pending.
+
+## RU-4 Member · 28 December 2026
+
+[Member Home and Fitness](RU4.md) passed two-account local verification for membership, receipts, visits, preferences, simulated camera scan, published plans, progress, stale session markers and logout. No migration, push or deployment. RU-5 remains pending.
+
+## RU-5 Joint verification · 28 December 2026
+
+[Combined role verification](RU5.md) passed locally across 20 database identities in two gyms, 324 foreign-branch HTTP denials, mixed grants, elapsed trial and revocation. Owner and Admin regressions passed after the documented reruns. Role UI phases RU-1 through RU-5 are complete locally. No hosted sign-off, migration, push or deployment.
+
+### 28 December 2026 · Local launch audit
+
+[Audit and 43-row review](FINAL_LAUNCH_AUDIT.md) recorded 30 local scenarios, eight partial, two bounded and three deferred. Twenty audit checks passed. Prepare a clean candidate and resolve protected staging Admin access before hosted verification. Production promotion on hold. No release or provider changes.

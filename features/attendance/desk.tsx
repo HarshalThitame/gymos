@@ -30,9 +30,10 @@ const stamp = (time: string) =>
     dateStyle: "medium",
     timeStyle: "short",
   });
-async function request(branch: string, command: Command) {
+async function request(branch: string, command: Command, signal?: AbortSignal) {
   const r = await fetch("/api/access", {
     method: "POST",
+    signal,
     cache: "no-store",
     headers: {
       "Content-Type": "application/json",
@@ -128,10 +129,16 @@ function Display({
     </section>
   );
 }
-function Workspace({ branch }: { branch: string }) {
+export function Workspace({ branch, selected }: { branch: string; selected?: string }) {
   const [reasonText, setReasonText] = useState("");
   const [entryKey, setEntryKey] = useState(0);
   const [review, setReview] = useState<{ number: string; data: Desk }>();
+  const reads = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    reads.current = controller;
+    return () => controller.abort();
+  }, [branch]);
   async function inspect(number: string) {
     setBusy(true);
     setError("");
@@ -141,6 +148,7 @@ function Workspace({ branch }: { branch: string }) {
       const response = await fetch("/api/access", {
         method: "POST",
         cache: "no-store",
+        signal: reads.current?.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "contracts",
@@ -162,7 +170,7 @@ function Workspace({ branch }: { branch: string }) {
     }
   }
   const [board, setBoard] = useState<Board>();
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState(selected ?? "");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -177,7 +185,7 @@ function Workspace({ branch }: { branch: string }) {
       const data = await request(branch, {
         op: "list",
         number: filter || undefined,
-      });
+      }, reads.current?.signal);
       if (id === sequence.current) setBoard(data);
     } catch {
       if (id === sequence.current) {
@@ -215,7 +223,7 @@ function Workspace({ branch }: { branch: string }) {
       }
       setNotice(message);
       setReview(undefined);
-      setFilter("");
+      setFilter(selected ?? "");
     } catch (e) {
       setReview(undefined);
       setError(
@@ -227,6 +235,11 @@ function Workspace({ branch }: { branch: string }) {
       setBusy(false);
     }
   }
+  const canEnter = !selected || (
+    review?.number === selected &&
+    review.data.periods?.some(period => period.status === "active") &&
+    !board?.visits.some(visit => !visit.out_at)
+  );
   if (display)
     return (
       <Display
@@ -283,7 +296,7 @@ function Workspace({ branch }: { branch: string }) {
                   setFilter(number);
                   return;
                 }
-                if (data.get("intent") !== "manual") return;
+                if (!canEnter || data.get("intent") !== "manual") return;
                 void post(
                   { op: "manual", number, reason: reason || undefined },
                   "Checked in · " + number,
@@ -291,7 +304,7 @@ function Workspace({ branch }: { branch: string }) {
               }}
             >
               <Field
-                id="number"
+                id="number" defaultValue={selected} readOnly={!!selected}
                 disabled={busy}
                 onChange={() => {
                   setReview(undefined);
@@ -326,14 +339,14 @@ function Workspace({ branch }: { branch: string }) {
                 type="submit"
                 name="intent"
                 value="manual"
-                disabled={busy}
+                disabled={busy || !canEnter}
                 className="primary"
               >
                 Check in
               </Button>
-              <Button type="submit" name="intent" value="find" disabled={busy}>
+              {!selected && <Button type="submit" name="intent" value="find" disabled={busy}>
                 Find visits
-              </Button>
+              </Button>}
             </form>
             {review && (
               <div role="status">
@@ -342,12 +355,11 @@ function Workspace({ branch }: { branch: string }) {
                 </h3>
                 <Coverage periods={review.data.periods ?? []} />
                 <p>
-                  Snapshot for {review.data.today}. Only expired memberships can
-                  use an authorised override.
+                  Snapshot for {review.data.today}. {board.override && "Only expired memberships can use an authorised override."}
                 </p>
               </div>
             )}
-            <div className="gc-qr">
+            {!selected && <div className="gc-qr">
               <h2 className="flex gap-2 items-center">
                 <QrCode aria-hidden size={22} /> QR attendance
               </h2>
@@ -383,12 +395,12 @@ function Workspace({ branch }: { branch: string }) {
               ) : (
                 <p>QR display requires Growth or Professional.</p>
               )}
-            </div>
+            </div>}
           </section>
           <section className="panel">
             <div className="row flex-wrap">
               <h2>Visits {filter && "· " + filter}</h2>
-              {filter && (
+              {filter && !selected && (
                 <Button onClick={() => setFilter("")}>Show all</Button>
               )}
             </div>
@@ -397,7 +409,7 @@ function Workspace({ branch }: { branch: string }) {
               seconds
             </p>
             {!board.visits.length && (
-              <p>No visits yet. Enter a member number to check in.</p>
+              <p>No visits yet. Check eligibility before entry.</p>
             )}
             {board.visits.map((v) => (
               <article key={v.id} className="gc-visit">

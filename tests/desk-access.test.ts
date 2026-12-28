@@ -8,7 +8,9 @@ const all = [...primary, ...secondary];
 it("does not combine an owner role with reception on another branch", () => {
   const branches = groupGrants([owner, reception]);
   const branch = selectDeskBranch(branches, "b", "Overview")!;
-  expect(all.filter(t => canVisit(branch, t))).toEqual(["Members","Memberships","Attendance","Finance"]);
+  expect(all.filter(t => canVisit(branch, t))).toEqual(["Overview","Members","Memberships","Attendance","Finance"]);
+  expect(canVisit(branch,"Front desk")).toBe(true);
+  expect(canVisit(branches[0]!,"Front desk")).toBe(false);
   expect(selectDeskBranch(branches, "gone", "Overview")).toBeUndefined();
   expect(selectDeskBranch(branches, null, "Settings")?.id).toBe("a");
 });
@@ -32,4 +34,14 @@ it("restricts managers and ignores revoked branches", () => {
   const branches = groupGrants([{...owner,role:"manager"}]);
   expect(all.filter(t=>!canVisit(branches[0]!,t))).toEqual(["Settings","Subscription","Email","Support"]);
   expect(selectDeskBranch(branches,"b","Members")).toBeUndefined();
+});
+
+it("keeps the coach switcher limited to trainer grants and separate from desk access", () => {
+  const trainer = {...reception,role:"trainer",directory:false};
+  const rows = groupGrants([owner,trainer,reception],true);
+  expect(rows.map(r=>r.roles)).toEqual([["trainer"]]);
+  expect(canVisit(rows[0]!,"Coach")).toBe(true);
+  expect(all.filter(t=>canVisit(rows[0]!,t))).toEqual([]);
+  expect(selectDeskBranch(rows,"a","Coach")).toBeUndefined();
+  expect(groupGrants([trainer])).toEqual([]);
 });

@@ -475,6 +475,9 @@ export default function Login({
                             {session.workspace && (
                               <Workspace data={session.workspace} />
                             )}
+                            {session.grants?.some(g => g.role === "trainer") && (
+                              <Link href="/coach" className="btn primary" prefetch={false}>Open coach workspace</Link>
+                            )}
                             {session.grants?.some((g) => g.directory) && (
                               <div className="desk-shortcuts">
                                 <Link
@@ -483,6 +486,7 @@ export default function Login({
                                 >
                                   Open members
                                 </Link>
+                                {session.grants.some(g => g.directory && g.role === "reception") && <Link className="btn" href="/desk/front-desk">Front desk</Link>}
                                 {session.grants.some(
                                   (g) => g.directory && g.reports,
                                 ) && (
@@ -531,10 +535,10 @@ export default function Login({
                             {session.grants?.some((g) => g.portal) && (
                               <Link
                                 prefetch={false}
-                                href="/me/pass"
+                                href="/me/home"
                                 className="btn primary"
                               >
-                                Open member pass
+                                Open member home
                               </Link>
                             )}
                             {session.grants?.map((g) => (
@@ -584,6 +588,7 @@ export default function Login({
                                         Reception
                                       </option>
                                       <option value="manager">Manager</option>
+                                      <option value="trainer">Trainer</option>
                                       <option value="member">Member</option>
                                     </select>
                                   </label>

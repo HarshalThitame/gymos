@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Button, Feedback } from "@/components/ui/primitives";
 import { sections, type Section, type Portal } from "./schema";
 import Preferences from "./preferences";
+import MemberDetails from "./details";
 import Scanner from "./scanner";
 import "./portal.css";
 
@@ -24,6 +25,8 @@ const day = (s: string) =>
     timeZone: "UTC",
   });
 const titles = {
+  home: "Home",
+  fitness: "Fitness",
   pass: "My pass",
   scan: "Check in",
   attendance: "Attendance",
@@ -94,7 +97,9 @@ export default function MemberPortal({ section }: { section: Section }) {
         .register("/me/sw.js", { scope: "/me/" })
         .catch(() => {});
   }, []);
+  const [signingOut, setSigningOut] = useState(false);
   useEffect(() => {
+    if (signingOut) return;
     let request: AbortController | undefined;
     let expiry: number | undefined;
     function clear() {
@@ -172,8 +177,9 @@ export default function MemberPortal({ section }: { section: Section }) {
       window.removeEventListener("offline", load);
       window.removeEventListener("online", load);
     };
-  }, [attempt]);
+  }, [attempt, signingOut]);
   async function logout() {
+    setSigningOut(true);
     show(undefined);
     try {
       const r = await fetch("/api/access", {
@@ -212,13 +218,27 @@ export default function MemberPortal({ section }: { section: Section }) {
             <a className="btn" href="/login">
               Sign in
             </a>
-            <Button onClick={() => reload((n) => n + 1)}>Retry</Button>
+            <Button
+              onClick={() => {
+                setSigningOut(false);
+                reload((n) => n + 1);
+              }}
+            >
+              Retry
+            </Button>
           </section>
         ) : !data ? (
           <Feedback state="Loading" />
         ) : (
           <>
             {section === "preferences" && <Preferences />}
+            {(section === "home" || section === "fitness") && (
+              <MemberDetails
+                key={data.session + section}
+                data={data}
+                section={section}
+              />
+            )}
             {section === "pass" && <Pass data={data} />}
             {section === "scan" && <Scanner data={data} />}
             {section === "attendance" && (

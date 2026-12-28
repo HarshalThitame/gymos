@@ -17,7 +17,7 @@ type Access = {
   status: "ready" | "loading" | "failed" | "denied";
 };
 const loading: Access = { branches: [], status: "loading" };
-const branchKey = "gymcrest.desk.branch";
+
 const themeKey = "gymcrest.desk.theme";
 const icons = [LayoutGrid, Users, CreditCard, ScanLine, Wallet, ChartNoAxesCombined];
 
@@ -39,13 +39,17 @@ function BranchDesk({ title, Workspace }: {
   title: Title;
   Workspace: ComponentType<{ branch: string; access: DeskBranch }>;
 }) {
+  const coach = title === "Coach";
+  const branchKey = coach ? "gymcrest.coach.branch" : "gymcrest.desk.branch";
   const [access, setAccess] = useState<Access>(loading);
   const [menu, setMenu] = useState(false);
   const [theme, setTheme] = useState<string | null>(null);
   const refresh = useRef<(id?: string) => void>(() => {});
   const { current, branches, status } = access;
   const owner = current?.roles.includes("owner");
-  const dark = theme ? theme === "dark" : !!owner;
+  const manager = !owner && current?.roles.includes("manager");
+  const reception = current && canVisit(current,"Front desk") && (!(owner || manager) || !current.reports || title === "Front desk");
+  const dark = theme ? theme === "dark" : !!(owner || manager);
 
   useEffect(() => {
     let pending: AbortController | undefined;
@@ -76,7 +80,7 @@ function BranchDesk({ title, Workspace }: {
           setAccess({ branches: [], status: "denied" });
           return;
         }
-        const rows = groupGrants(deskSession.parse(body).grants);
+        const rows = groupGrants(deskSession.parse(body).grants, coach);
         const next = selectDeskBranch(rows, selected, title);
         if (next) {
           selected = next.id;
@@ -99,23 +103,24 @@ function BranchDesk({ title, Workspace }: {
       channel?.close();
       window.removeEventListener("pageshow", restored);
     };
-  }, [title]);
+  }, [title, branchKey, coach]);
 
-  const more = secondary.filter(item => current && canVisit(current, item));
+  const more = coach ? [] : secondary.filter(item => current && canVisit(current, item));
   const visible = current && canVisit(current, title);
   return (
-    <div className={`shell desk-frame ${title === "Members" ? "members-shell" : "contracts"}${owner ? " owner-desk" : ""}`}
+    <div className={`shell desk-frame ${title === "Members" ? "members-shell" : "contracts"}${coach || owner || manager || (reception && (title === "Front desk" || title === "Overview")) ? " owner-desk" : ""}`}
       data-theme={dark ? "dark" : "light"}>
       <a className="skip" href="#desk-content">Skip to workspace</a>
       <header className="desk-bar">
         <Brand />
-        {current && current.directory && (
+        {!coach && current && current.directory && (
           <nav aria-label="Workspace">
             {primary.map((item, i) => {
               if (!canVisit(current, item)) return null;
+              const front = reception && item === "Overview";
               const Icon = icons[i]!;
-              return <Link key={item} prefetch={false} href={"/desk/" + item.toLowerCase()}
-                aria-current={title === item ? "page" : undefined}><Icon aria-hidden />{item}</Link>;
+              return <Link key={item} prefetch={false} href={front ? "/desk/front-desk" : "/desk/" + item.toLowerCase()}
+                aria-current={title === item || (front && title === "Front desk") ? "page" : undefined}><Icon aria-hidden />{front ? "Front desk" : item}</Link>;
             })}
           </nav>
         )}
@@ -139,7 +144,7 @@ function BranchDesk({ title, Workspace }: {
       </Modal>}
       <main id="desk-content" tabIndex={-1}>
         <div className="desk-title">
-          <h1>{title}</h1>
+          <h1>{reception && title === "Overview" ? "Front desk" : manager && title === "Overview" ? "Today" : title}</h1>
           {branches.length > 0 && <label>Branch
             <select aria-label="Branch" value={current?.id ?? ""} onChange={e => refresh.current(e.target.value)}>
               {!current && <option value="" disabled>Choose branch</option>}
