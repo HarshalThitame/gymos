@@ -209,3 +209,57 @@
     }
   }
 }
+
+/* Keep registration, confirmation and server feedback in one reading order. */
+.members-shell dialog:has(.member-entry) {
+  width: min(460px, 94vw);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px #05112533;
+}
+.members-shell .dialog-inner:has(.member-entry) {
+  padding: clamp(14px, 4vw, 24px);
+  & > .row {
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  & h2 { font-size: 21px; letter-spacing: -.035em; }
+  & .field label { font-weight: 600; }
+  & .check {
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    padding: 12px;
+    border-radius: 12px;
+    margin-block: 12px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  & .check input {
+    width: 18px;
+    height: 18px;
+    min-height: 18px;
+    flex: none;
+    accent-color: var(--action);
+    cursor: pointer;
+  }
+  & .shared-phone {
+    background: color-mix(in srgb, var(--action) 8%, var(--card));
+    border-color: var(--action);
+  }
+  & [role="alert"] {
+    border-inline-start: 3px solid var(--danger);
+    padding-inline-start: 12px;
+    margin: 12px 0;
+  }
+  & .issues p { color: inherit; margin: 4px 0; }
+  & .btn.primary { width: 100%; min-height: 48px; margin-top: 4px; }
+}
+.members-shell .toolbar .btn:not(.primary) {
+  border: 1px solid var(--line);
+}
+.members-shell .actions .btn.link { color: var(--action); }
+@media (min-width: 761px) {
+  .members-shell tbody tr:focus-within,
+  .members-shell tbody tr:hover { background: var(--canvas); }
+}

@@ -162,3 +162,30 @@
     }
   }
 }
+
+.owner-today :is(article, section) { box-shadow: var(--desk-shadow); }
+.owner-today .ot-cards article {
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.owner-today .ot-cards article div {
+  font-weight: 650;
+  color: inherit;
+  line-height: 1.35;
+  flex-wrap: nowrap;
+}
+.owner-today .ot-cards article strong { margin-top: auto; padding-top: 12px; }
+.owner-today .ot-cards article:not(:first-child) svg { color: var(--action); }
+.owner-today > .ot-row .btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.owner-today > .ot-row .btn:hover { color: var(--action); }
+@media (max-width: 520px) {
+  .owner-today > .ot-row { flex-wrap: nowrap; line-height: 1.5; }
+  .owner-today > .ot-row .btn { flex: none; }
+  .owner-today .ot-cards article div { align-items: flex-start; }
+}

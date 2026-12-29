@@ -512,3 +512,46 @@ Local production build, lint, typecheck, 397 unit tests and 46 Playwright checks
 
 ## 29 December · Owner link latency
 The [local comparison](OWNER_NAVIGATION_SPEED.md) measured median click-to-content at 467 ms on a 390 px viewport and 451 ms on desktop under simulated delay. Build, lint, typecheck, 408 unit tests, 46 browser tests and the disposable authenticated Owner run passed. Hosted measurement is pending.
+
+### 29 December 2026 · Audit follow-up on 3f29afa
+Closed five local findings in the [role audit](SYSTEM_AUDIT_2026-12-29.md). Checked automatic gym resume and retry after an injected 503, duplicate registration and reload, Manager draft and contact persistence, Reception trial conversion, expired account support, credit without payment and a synthetic profile correction with a single audit entry. Setup button background now switches with the foreground to prevent transient low contrast. See [results and limits](evidence/audit-3f29afa.txt), including failed attempts. No hosted writes or release.
+
+## Owner registration · 29 December 2026
+Local Chromium 360 and 1280 px, disposable MFA owner and PostgreSQL passed. Run `python3 scripts/test_auth.py 3498 registration` with local server. API 400 is expected for short phone. [Evidence](evidence/owner-registration-local.txt). Desk 2 steps 1.1–1.7 user-reported, age and lifecycle checks local only.
+
+## Owner E2E steps 2–7 · 29 December 2026
+Local build on 3f29afa with existing workspace changes. [Run output](evidence/owner-journey-local.txt). Reproduce against local Supabase and a local Next server using the appropriate port.
+- `python3 scripts/test_auth.py 3498 owner-journey` covers BASE plan, cancellation and reassignment, manual ₹600 and ₹399.50 receipts, refund, adjustment, attendance and report totals of ₹899.50 net collections, ₹120 expenses and one check-in.
+- `python3 scripts/test_owner_shell.py 3499 operations` covers freeze/resume, pending renewal, expired entry denial, reasoned override, duplicate check-in rejection and QR revocation.
+- `python3 scripts/test_owner_shell.py 3501 renewal` uses a separate expired member D130. A ₹500 manual cash receipt restored eligibility. PostgreSQL joined the payment allocation, paid term and completed visit on the new contract.
+- Local contracts, finance, attendance and reports Python suites and 62 Vitest cases passed. No hosted verification, external payments or deployment.
+
+## Owner E2E steps 8–13 · 29 December 2026
+
+Local build on 3f29afa with workspace changes, simulated users and local Mailpit. [Run evidence](evidence/owner-8-13-local.txt). No staging or production sign-off.
+
+|Step|Local verification|
+|---|---|
+|8 Staff|Created and cancelled an invitation. Verified invitation binding, replay rejection, removal of branch access and live revocation. Isolated staff run denied 64 foreign-branch requests per role for Reception and Manager. CSV and XLSX accepted 1,000 records. CSV refused 1,001.|
+|9 Trainer|Assigned, replaced and ended assignments. Removing the branch role revoked the remaining assignment. SQL counted three revoked assignments. Separate coach test verified two publications, two entries, one private note and denial after reassignment.|
+|10 Leads|Public enquiry with consent, follow-up, trial booking and registration. SQL matched one converted lead to GO701 in the same gym and branch with the expected phone.|
+|11 Website|Published snapshot stayed public after a different private draft. Restored version, unpublished and verified branch isolation and stale-write checks.|
+|12 Reminders|Owner consent survived reload, unsubscribe and Reply-To removal passed. Verified renewal scheduling, deduplication, retry and simulated bounce with Mailpit. External delivery remains unverified.|
+|13 Settings and security|Checked independent branch hours and concurrent gym rename (one success and one conflict). Reset required authenticator, rejected OTP replay and old password, revoked prior session and required MFA on next login. Suspended gym routes and support API returned 404.|
+
+Reproduce with a local server using `python3 scripts/test_owner_shell.py PORT` and separate runs with go7, coach, go9-fixes and go8. Also run scripts/test_{website,engagement,fitness,core_branches}.py and scripts/test_auth.py PORT. Run HTTP suites serially to avoid shared localhost request limits. The isolated staff run used the staff section of test_auth.py with a fresh MFA fixture.
+
+The first combined run missed the oversized-export assertion (original status unavailable). A subsequent run hit HTTP 429 on fitness. Added export status diagnostics. After cooldown the complete serial Auth suite passed, including 324 foreign-branch denials across five roles and export boundaries. No limits changed. Nine targeted Vitest files passed 117 tests. TypeScript and targeted ESLint passed.
+
+## Five role E2E runs · 29 December 2026
+[Mobile report](ROLE_E2E_2026-12-29.html) · [Local results](evidence/roles-2026-12-29/results.txt). Existing local build based on 3f29afa with workspace changes. No hosted sign-off. Used disposable accounts, simulated QR camera and local PostgreSQL.
+
+- 408 Vitest tests and 11 transactional SQL suites passed, including two gyms, four branches and 20 identities. The HTTP run verified 324 denials for unrelated branches. Manager hours, assignment and follow-up persisted. Reception registered a trial member and a lost receipt response followed by retry produced exactly one payment.
+- Trainer reassignment initially returned 429 under the shared loopback limit. Independent repeat after cooldown verified 403, hidden details and private note isolation. Two Member sessions showed separate fitness plans, receipts and visits. Logout cleared cached data.
+- Super Admin MFA, directory, suspension and restoration, sales trial linking, ticket closure, audit paging, mail capacity and sign-out passed. Dashboard figures matched local SQL. Monitor capacity previously included 42 existing local reservations. The revised SQL test moves them outside its time window inside a rolled-back transaction. Before and after the test the counts were 14 daily and 42 monthly, status paused.
+- Local reproduction follows RU5.md with test_auth.py PORT ru5, test_owner_shell.py PORT manager, reception, coach and ru5 separately. Also run test_portal.py and test_{monitor,gyms,sales,support,records}.py PORT serially. Report checked with six decoded screenshots at 320, 390 and 1440 px.
+
+## Six-role UI review · 29 December 2026
+[Review gallery](GYMCREST_UI_REVIEW.html) · [Checks](evidence/ui-review-2026-12-29.txt). Preserved Owner Option A and Super Admin Concept D. Main review surfaces are Owner Overview, Add member, Manager Today, Reception Front desk, Trainer Coach, Member Home and Super Admin Overview. The gallery embeds local fixture captures at 390 and 1440 px, light and dark. It contains no live sessions.
+
+Aligned desk navigation, improved metric labels and renewal actions, grouped reception and coach tabs, and adapted Member Home to larger screens. The initial member theme transition briefly left low-contrast text on Sign out. Button foreground and background now switch together. Added six registration dialog checks for both themes at 320, 390 and 1440 px. Admin shell and monitor tests used temporary MFA fixtures. Temporary accounts from an interrupted test and a local script naming collision were cleaned up. No permission changes, migration, external messaging, billing or deployment. Physical devices, hosted review and final visual approval remain open.

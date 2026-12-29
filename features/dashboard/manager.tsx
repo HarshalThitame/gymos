@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { CalendarClock, MessagesSquare, RefreshCw, ScanLine, Users } from "lucide-react";
 import { Modal } from "@/components/ui/primitives";
 import { request } from "../memberships/request";
 import type { Desk } from "../memberships/schema";
@@ -51,14 +52,14 @@ export default function ManagerToday({ home, leads, date, money, refresh, cursor
   return <div className="owner-today manager-today">
     <div className="ot-row">
       <span>Manager · {date(today)} · {new Date(home.asOf).toLocaleTimeString("en-IN", {hour:"2-digit", minute:"2-digit", timeZone:home.zone})} {home.zone}</span>
-      <button className="btn" onClick={refresh}>Refresh</button>
+      <button className="btn" onClick={refresh}><RefreshCw aria-hidden /> Refresh</button>
     </div>
     <div className="ot-cards">
-      <article><b>Renewals to review</b><strong>{count}{next && "+"}</strong><small>Next 7 days</small></article>
-      <article><b>Follow-ups due</b><strong>{m.followupsDue ?? "—"}</strong>
+      <article><div><CalendarClock aria-hidden />Renewals to review</div><strong>{count}{next && "+"}</strong><small>Next 7 days</small></article>
+      <article><div><MessagesSquare aria-hidden />Follow-ups due</div><strong>{m.followupsDue ?? "—"}</strong>
         {leads && m.followupsDue !== null ? <a href={`/desk/leads?branch=${branch}&filter=due`}>Review leads</a> : <small>CRM unavailable</small>}</article>
-      <article><b>Visits today</b><strong>{days.find(d => d.day === today)?.visits ?? "—"}</strong><a href="/desk/attendance">Attendance</a></article>
-      <article><b>Eligible members</b><strong>{m.eligible}</strong><small>Of {m.members} active records</small></article>
+      <article><div><ScanLine aria-hidden />Visits today</div><strong>{days.find(d => d.day === today)?.visits ?? "—"}</strong><a href="/desk/attendance">Attendance</a></article>
+      <article><div><Users aria-hidden />Eligible members</div><strong>{m.eligible}</strong><small>Of {m.members} active records</small></article>
     </div>
     <div className="ot-body">
       <section id="renewals" tabIndex={-1}>

@@ -443,3 +443,16 @@ GitHub main and Vercel match 9733f5e. CI passed. Two hosted onboarding and branc
 
 ### Desk performance · 29 December
 [Owner click-path optimization](OWNER_NAVIGATION_SPEED.md) measured locally. After a staging release, repeat Overview → Members → Attendance on Desk 2 and measure phone load time including Back on the same connection.
+
+### 29 December 2026 · Role audit follow-up
+[Local regression evidence](SYSTEM_AUDIT_2026-12-29.md) covers the repaired session tests, Manager and Reception CRM, Owner recovery and credit. Hosted verification still needs an authenticated Desk 2 session, authorized platform figures, a controlled inbox and signup. A genuine sales journey and a verified privacy request need participants. Provider work remains deferred.
+
+- Owner registration regression passed locally. Hosted 18+ and edit/archive/restore verification outstanding.
+
+- Owner steps 2–7 passed on local fixtures. Hosted acceptance remains open. See [evidence](evidence/owner-journey-local.txt).
+
+- Owner steps 8–13 passed locally. [Evidence](evidence/owner-8-13-local.txt). Hosted walkthrough and external reminder delivery remain open.
+
+- Local Manager, Reception, Trainer, Member and Super Admin E2E passed. [Role report](ROLE_E2E_2026-12-29.html). Hosted acceptance and physical device checks remain open.
+
+- Six-role [UI review gallery](GYMCREST_UI_REVIEW.html) available locally. Review covers selected role screens and registration. Hosted and physical-device acceptance are still open.

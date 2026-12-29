@@ -208,3 +208,48 @@
   box-shadow: inset 0 -3px currentColor;
   cursor: progress;
 }
+
+/* Keep the workspace header aligned with the desk content. */
+.desk-frame .desk-bar {
+  padding-inline: max(4%, (100% - 1280px) / 2);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 2px 12px #10160806;
+}
+.desk-frame.contracts main { max-width: 1280px; }
+.desk-title select { min-height: 44px; font-weight: 600; }
+.desk-frame .desk-bar nav {
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--canvas);
+}
+.desk-frame .desk-bar nav a[aria-current] {
+  background: var(--card);
+  box-shadow: 0 1px 4px #12191016, inset 0 -2px var(--action);
+}
+.owner-desk {
+  --desk-shadow: 0 2px 3px #17200906, 0 8px 24px #17200904;
+}
+.owner-desk .panel { box-shadow: var(--desk-shadow); }
+.owner-desk .btn.primary:hover { filter: brightness(.95); }
+.owner-desk :is(input:not([type=checkbox]), select, textarea):focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+@media (max-width: 850px) {
+  .desk-frame .desk-bar nav { column-gap: 0; }
+  .desk-frame .desk-bar nav a { gap: 4px; }
+  .desk-frame .desk-bar nav a svg { width: 15px; height: 15px; }
+  .desk-frame .desk-bar nav:has(a:last-child:nth-child(5)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    & a { grid-column: span 2; }
+    & a:nth-child(n+4) { grid-column: span 3; }
+  }
+}
+@media (min-width: 390px) and (max-width: 520px) {
+  .desk-frame .desk-bar nav a svg { display: block; }
+}
+@media (max-width: 520px) {
+  .desk-title { gap: 6px; }
+  .desk-title select { max-width: 34vw; padding-inline: 8px; }
+  .owner-desk :is(input:not([type=checkbox]), textarea) { font-size: 16px; }
+}

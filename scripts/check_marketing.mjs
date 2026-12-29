@@ -1,3 +1,4 @@
+import process from "node:process";
 /* global performance */
 // Run only against a compiled local app and its disposable Supabase project.
 import { chromium, expect } from "@playwright/test";
@@ -6,7 +7,9 @@ import { randomInt, randomBytes } from "node:crypto";
 import console from "node:console";
 const gym = "Demo-" + randomBytes(8).toString("hex");
 const phone = "9" + randomInt(100000000, 1000000000);
-const origin = "http://www.localhost:3430";
+const port = Number(process.argv[2] || 3430);
+if (!Number.isInteger(port) || port < 1024 || port > 65535) throw Error("Invalid local port");
+const origin = `http://www.localhost:${port}`;
 function sql(input) {
   return execFileSync(
     "docker",

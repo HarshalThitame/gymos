@@ -1,4 +1,5 @@
 "use client";
+import { Moon, Sun, LogOut, RefreshCw } from "lucide-react";
 import { Brand } from "@/components/crest";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -200,13 +201,13 @@ export default function MemberPortal({ section }: { section: Section }) {
   }
   return (
     <div className="shell member-app" data-theme={dark ? "dark" : "light"}>
-      <main>
-        <div className="row flex-wrap">
+      <main className={section === "home" ? "member-home" : undefined}>
+        <div className="member-tools">
           <Brand />
-          <Button onClick={() => theme(!dark)}>
-            {dark ? "Light" : "Dark"}
+          <Button className="icon" aria-label={dark ? "Light" : "Dark"} onClick={() => theme(!dark)}>
+            {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
           </Button>
-          <Button onClick={logout}>Sign out</Button>
+          <Button onClick={logout}><LogOut aria-hidden />Sign out</Button>
         </div>
         <h1>{titles[section]}</h1>
         {error ? (
@@ -277,7 +278,7 @@ export default function MemberPortal({ section }: { section: Section }) {
                 )}
               </section>
             )}
-            <Button onClick={() => reload((n) => n + 1)}>Refresh</Button>
+            <Button onClick={() => reload((n) => n + 1)}><RefreshCw aria-hidden />Refresh</Button>
           </>
         )}
         <nav aria-label="Member">

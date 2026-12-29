@@ -1,4 +1,5 @@
 "use client";
+import { Activity, Dumbbell, FilePenLine, RefreshCw, Users } from "lucide-react";
 import { useWorkspaceHistory } from "@/components/ui/workspace-history";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DeskShell } from "@/components/ui/desk-shell";
@@ -110,7 +111,7 @@ function Board({ branch, refresh }: { branch: string; refresh: () => void }) {
     return (
       <section className="panel">
         <p role="alert">{error}</p>
-        <Button onClick={refresh}>Refresh roster</Button>
+        <Button onClick={refresh}><RefreshCw aria-hidden /> Refresh roster</Button>
         <a className="btn" href="/login">
           Account
         </a>
@@ -134,17 +135,17 @@ function Board({ branch, refresh }: { branch: string; refresh: () => void }) {
             minute: "2-digit",
           })}
         </p>
-        <Button onClick={refresh}>Refresh roster</Button>
+        <Button onClick={refresh}><RefreshCw aria-hidden /> Refresh roster</Button>
       </div>
       <section aria-label="Coaching summary" className="coach-stats">
-        {Object.entries({
-          "Assigned members": m.assigned,
-          "Open drafts": m.drafts,
-          "Workout starts": m.scheduledWorkouts,
-          "Members logged": m.workoutDays,
-        }).map(([label, value], index) => (
+        {([
+          ["Assigned members", m.assigned, Users],
+          ["Open drafts", m.drafts, FilePenLine],
+          ["Workout starts", m.scheduledWorkouts, Dumbbell],
+          ["Members logged", m.workoutDays, Activity],
+        ] as const).map(([label, value, Icon], index) => (
           <article className="panel" key={label}>
-            <span>{label}</span>
+            <span><Icon aria-hidden />{label}</span>
             <strong>{value}</strong>
             <small>{index < 2 ? "Current" : "Today"}</small>
           </article>

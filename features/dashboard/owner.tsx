@@ -143,14 +143,14 @@ export default function BranchToday({ branch, view, leads }: { branch: string; v
           {home.zone}
         </span>
         <button className="btn" onClick={() => load({})}>
-          Refresh
+          <RefreshCw aria-hidden /> Refresh
         </button>
       </div>
       <div className="ot-cards">
         {cards.map(([Icon, name, value]) => (
           <article key={name}>
             <div>
-              <Icon size={17} />
+              <Icon aria-hidden />
               {name}
             </div>
             <strong>{value}</strong>

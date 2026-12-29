@@ -1,3 +1,4 @@
+import { ScanLine, Ticket, ReceiptText, CalendarCheck } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Dashboard } from "../dashboard/schema";
@@ -20,7 +21,7 @@ function Home({ data, summary }: { data: Portal; summary: Summary }) {
   const { pass, remainingDates, dues } = summary.metrics;
   const latest = data.receipts[0];
   return (
-    <>
+    <div className="member-overview">
       <section className="digital-pass">
         <div>
           {data.gym} · {data.location}
@@ -46,14 +47,14 @@ function Home({ data, summary }: { data: Portal; summary: Summary }) {
       </section>
       <div className="member-actions">
         <Link prefetch={false} className="btn primary" href="/me/scan">
-          Scan for check-in
+          <ScanLine aria-hidden />Scan for check-in
         </Link>
         <Link prefetch={false} className="btn" href="/me/pass">
-          My pass
+          <Ticket aria-hidden />My pass
         </Link>
       </div>
-      <section className="panel">
-        <h2>Outstanding dues</h2>
+      <section className="panel member-balance">
+        <h2><ReceiptText aria-hidden />Outstanding dues</h2>
         <strong className="text-2xl">{money(dues)}</strong>
         <h2>Latest receipt</h2>
         {latest ? (
@@ -75,7 +76,7 @@ function Home({ data, summary }: { data: Portal; summary: Summary }) {
         My plans and progress →
       </Link>
       <section className="panel">
-        <h2>Recent visits · IST</h2>
+        <h2><CalendarCheck aria-hidden />Recent visits · IST</h2>
         {data.visits.length ? (
           <ul>
             {data.visits.slice(0, 3).map((v) => (
@@ -92,7 +93,7 @@ function Home({ data, summary }: { data: Portal; summary: Summary }) {
           View attendance
         </Link>
       </section>
-    </>
+    </div>
   );
 }
 

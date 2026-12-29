@@ -1,0 +1,71 @@
+29 Dec 2026 IST · local Next build, disposable Supabase Auth tenants and Mailpit
+
+[all]
+Owner shell passed mixed
+Owner shell passed today
+Owner shell passed noCRM
+Owner shell passed directory
+Owner shell passed operations
+Owner shell passed finance
+Owner shell passed administration
+Owner shell passed removed
+Owner shell passed expired
+
+[go7]
+Owner shell passed growth
+
+[coach]
+Coach invitation, scoped roster, 320/390/1440 themes and axe, plans, session, measurement, 409, private notes, reassignment 403 and desk denial passed
+SQL verified two publications, two entries and one private note
+
+[go9-fixes]
+Owner shell passed sharedName
+Concurrent branch rename returned one 200 and one 409. Both branches show the winner.
+Missing authenticator denied and password unchanged
+320px axe, Mailpit reset, OTP replay denial, old password denied, new login requires MFA
+Original authenticated session revoked
+
+[go8]
+Owner shell passed recovery
+Suspended gym refused login, support and subscription routes, export and support API
+
+[website]
+Website isolation, grants, stale writes, enquiries, rollback and expiry passed
+
+[fitness]
+Fitness invitations, scope, publication race, history, corrections and revocation passed
+
+[core_branches]
+Concurrent two-branch membership starts, scoped QR and manual admission passed
+
+[staff]
+Mobile login, HttpOnly cookie, resume and logout passed
+Owner MFA and verified host passed
+reception 64 foreign branch HTTP denials passed
+CSV and XLSX export at 1000 rows and refusal at 1001 passed
+manager 64 foreign branch HTTP denials passed
+All three staff registrations through invoice and manager hours passed
+Invitation binding, replay, escalation and live revocation passed
+
+[engagement]
+Lead scope, transitions, consent, dedup, renewal, lease, retry, Mailpit and bounce passed
+
+[unit]
+ Test Files  9 passed (9)
+      Tests  117 passed (117)
+
+[test_auth.py serial rerun]
+owner 68 foreign branch HTTP denials passed
+member 64 foreign branch HTTP denials passed
+Member and owner consent, cross-role and session checks passed
+reception 64 foreign branch HTTP denials passed
+CSV and XLSX export at 1000 rows and refusal at 1001 passed
+manager 64 foreign branch HTTP denials passed
+All three staff registrations through invoice and manager hours passed
+Invitation binding, replay, escalation and live revocation passed
+Gyms, open tickets and every sales aggregate matched independent SQL
+Authenticated trainer scope, published plans and private note isolation passed
+trainer 64 foreign branch HTTP denials passed
+Live Overview cleared on refresh after database grant revocation
+Platform MFA, support, revocation, entitlement and recovery controls passed
+TypeScript and targeted ESLint passed

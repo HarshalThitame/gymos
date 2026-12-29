@@ -41,7 +41,8 @@ def verify_exports(client, sql, tenant, branch, host, port):
             json=dict(action="members", branch=branch, command=dict(
                 op="export", format=fmt, status="archived", query="EXPORT-")), timeout=15)
 
-    assert export("csv").status_code == 422
+    oversized = export("csv")
+    assert oversized.status_code == 422, f"Expected export limit 422, received {oversized.status_code}"
     sql(f"delete from gymos.members where tenant_id='{tenant}' and member_no='EXPORT-1001';")
     rows = list(csv.DictReader(io.StringIO(export("csv").content.decode("utf-8-sig"))))
     assert {row["member_no"] for row in rows} == {f"'EXPORT-{i}" for i in range(1, 1001)}

@@ -1,0 +1,7 @@
+Mobile login, HttpOnly cookie, resume and logout passed
+Owner MFA and verified host passed
+API 400
+Required fields, adult confirmation, invalid ID and short phone blocked
+Duplicate member number rejected and original preserved on reload
+Edit, archive, restore, shared phone confirmation, reload and search passed
+DB verified exactly two active registrations sharing one normalized phone

@@ -31,6 +31,20 @@ try {
     const result = await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
     expect(result.violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([]);
   };
+  async function verifyContact() {
+    await goto("leads");
+    await page.getByText("Record activity", {exact:true}).click();
+    await page.locator(".lead-inbox article select").first().selectOption("contacted");
+    await page.getByLabel("Contact note").fill("Trial requested");
+    const day = new Date(Date.now()+172800000).toISOString().slice(0,10);
+    await page.getByLabel("Next follow-up (IST)").fill(day+"T09:00");
+    await button("Save activity").click();
+    await expect(page.getByText("Activity saved.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(/Follow up by/)).toBeVisible();
+    await expect(page.getByText("Book trial",{exact:true})).toBeVisible();
+    return day;
+  }
   if (stage === "receptionBasic") {
     await goto("overview");
     await expect(page.locator(".front-follow")).toContainText("Unavailable");
@@ -108,6 +122,18 @@ try {
     expect(requests.some(r=>r.action==="reports")).toBe(false);
     await goto("reports");
     await expect(page.getByText("Access restricted")).toBeVisible();
+    const day = await verifyContact();
+    await page.getByText("Book trial",{exact:true}).click();
+    await page.getByLabel("Trial time (IST)").fill(day+"T10:30");
+    await button("Confirm trial").click();
+    await page.getByText("Convert to member").click();
+    await page.getByLabel("Member number",{exact:true}).fill("R201");
+    await page.getByLabel("Full name",{exact:true}).fill("Trial Visitor");
+    await page.locator("[name=adult]").check();
+    await button("Register member").click();
+    await expect(page.getByText("Registered in Members")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("Registered in Members")).toBeVisible();
   } else if (stage === "manager") {
     const field = label => page.getByLabel(label,{exact:true});
     await goto("overview");
@@ -173,8 +199,14 @@ try {
     await expect(page.getByText("Branch performance")).toBeVisible();
     await goto("website");
     await expect(page.getByText(/Ask an owner to publish/)).toBeVisible();
-    await goto("leads");
-    await expect(page.getByText("Record activity").first()).toBeVisible();
+    for(const [name,value] of Object.entries({"Headline":"Manager draft","Site description":"Studio tour","Address":"Baner Road","Public phone":"9000000001","Opening hours":"Daily","Plans and prices":"Annual"}))
+      await field(name).fill(value);
+    await button("Save draft").click();
+    await expect(page.getByText("Draft saved.")).toBeVisible();
+    await page.reload();
+    await expect(field("Headline")).toHaveValue("Manager draft");
+    await expect(button("Publish saved draft")).toHaveCount(0);
+    await verifyContact();
     for(const view of ["settings","subscription","support","email"]){
       await goto(view);
       await expect(page.getByText("Access restricted")).toBeVisible();
@@ -412,6 +444,34 @@ try {
       body:JSON.stringify({action:"members",branch:id,command:{op:"list",query:"",status:"active",owner:{filter:"all",sort:"dues"}}})
     })).status,b);
     expect(denied).toBe(403);
+  } else if (stage === "renewal") {
+    const number = page.locator("#number");
+    await goto("memberships");
+    await number.fill("D130");
+    await button("Find member").click();
+    await expect(page.locator(".gc-validity")).toContainText("expired");
+    await button("Request renewal").click();
+    await expect(page.locator("article strong").filter({hasText:"pending"})).toBeVisible();
+    await goto("finance");
+    await page.locator("#finance-number").fill("D130");
+    await button("Find account").click();
+    await button("Issue invoice").click();
+    await expect(page.getByText("Balance ₹500.00")).toBeVisible();
+    await page.getByText("Record payment", {exact:true}).click();
+    const form = page.locator("form").filter({has:button("Post receipt")});
+    await form.getByLabel("Method").selectOption("cash");
+    await form.getByLabel("Amount (₹)").fill("500");
+    await form.getByLabel("Unique payment reference").fill("RENEW-D130");
+    await form.getByRole("checkbox").check();
+    await button("Post receipt").click();
+    await expect(page.getByText("Balance ₹0.00")).toBeVisible();
+    await goto("attendance");
+    await number.fill("D130");
+    await button("Check eligibility").click();
+    await expect(page.locator(".gc-validity")).toContainText("Eligible");
+    await button("Check in").click();
+    await button("Check out D130").click();
+    await expect(page.getByText("Checked out · D130")).toBeVisible();
   } else if (stage === "operations") {
     const number = page.locator("#number");
     const find = async id => {
@@ -500,6 +560,20 @@ try {
     await button("Back to desk").click();
     await button("Revoke display").click();
     await expect(button("Start QR display")).toBeVisible();
+  } else if (stage === "credit") {
+    await goto("finance");
+    await page.locator("#finance-number").fill("A101");
+    await button("Find account").click();
+    await button("Issue invoice").click();
+    await page.getByText("Authorize credit",{exact:true}).click();
+    const form = page.locator("form").filter({has:button("Approve credit")});
+    const date = form.getByLabel("Due date");
+    await date.fill(await date.getAttribute("min"));
+    await form.getByLabel("Reason").fill("Approved extension");
+    await button("Approve credit").click();
+    await expect(page.getByText(/Credit due /)).toBeVisible();
+    await expect(page.getByText("Balance ₹100.00")).toBeVisible();
+    await check();
   } else if (stage === "finance") {
     await goto("finance");
     const month=page.getByLabel("Ledger month");
@@ -748,7 +822,6 @@ try {
       }
     }
     await page.goto(url+"/login");
-    await button("Resume existing session").click();
     await link("Manage subscription").click();
     await expect(page.getByText(/Growth · restricted/i)).toBeVisible();
     await layouts("subscription");

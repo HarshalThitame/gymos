@@ -1,0 +1,34 @@
+Mobile login, HttpOnly cookie, resume and logout passed
+Owner MFA and verified host passed
+Duplicate member number rejected and original preserved on reload
+Member UI CRUD, shared phone review, atomic import rejection and CSV/XLSX re-preview passed
+Membership request, cancellation, responsive layouts and axe passed
+Finance invoice, partial and final receipts, refund, adjustment, expense and axe passed
+Authenticated attendance, responsive axe, exit and QR display passed
+Report reconciliation, chart, date ranges, responsive table and axe passed
+Owner shell passed mixed
+Owner shell passed today
+Owner shell passed noCRM
+Owner shell passed directory
+Owner shell passed operations
+Owner shell passed renewal
+Renewal paid, eligible and checked out on the new contract
+Contract scope, clock, evidence, race, shift, resume and cancellation passed
+Reports reconcile split payments, refunds, sales, adjustments, dues, roles and midnight
+Finance replay, rollback, partial, split, refund race, credit, debt and reconciliation passed
+Attendance RLS, plans, proof, pending, frozen, expired, override audit, replay and checkout passed
+payments ->  Index Only Scan using payments_tenant_id_branch_id_member_id_created_at_idx on payments  (cost=0.28..4.30 rows=1 width=0) (actual time=0.033..0.034 rows=0 loops=1)
+invoices ->  Index Scan using invoices_tenant_id_due_date_idx on invoices  (cost=0.14..6.88 rows=1 width=0) (actual time=0.011..0.011 rows=0 loops=1)
+expenses ->  Seq Scan on expenses  (cost=0.00..1.36 rows=1 width=0) (actual time=0.029..0.029 rows=0 loops=1)
+attendance_logs ->  Index Scan using attendance_logs_tenant_id_branch_id_token_id_idx on attendance_logs  (cost=0.28..7.01 rows=1 width=0) (actual time=0.047..0.057 rows=2 loops=1)
+refunds ->  Seq Scan on refunds  (cost=0.00..2.81 rows=1 width=0) (actual time=0.043..0.043 rows=0 loops=1)
+memberships ->  Index Only Scan using memberships_tenant_id_branch_id_start_date_member_id_idx on memberships  (cost=0.28..4.30 rows=1 width=0) (actual time=0.059..0.060 rows=1 loops=1)
+Empty windows, scope, limits, eligibility, repeat visits, renewals, expiry and plans passed
+
+ RUN  v5.1.2 /media/rutik-thitame/New/Harshal/Dev.Work/gymcrest-staging-review
+
+
+ Test Files  4 passed (4)
+      Tests  62 passed (62)
+   Start at  20:50:50
+   Duration  658ms (import 66%, tests 20%, transform 10%, worker 4%)

@@ -107,6 +107,17 @@ try:
     call(requests.Session(),"session",403,extra_headers={"Cookie":"gymos="+before_mfa})
     print("Owner MFA and verified host passed",flush=True)
     assert call(a,"dashboard",view="owner",branch=branch)["metrics"]["members"]==0
+    if sys.argv[2:] in (["registration"], ["owner-journey"]):
+        subprocess.run(["node", "scripts/check_members.mjs", sys.argv[2]],
+                       input=json.dumps([port, host, a.cookies.get("gymos")]), text=True, check=True)
+        if sys.argv[2] == "owner-journey":
+            sys.exit(0)
+        assert sql(f"""select string_agg(member_no, ',' order by member_no)
+            from gymos.members where tenant_id='{tenant}'""") == "M-001,M-002"
+        assert sql(f"""select count(*) from gymos.members where tenant_id='{tenant}'
+            and status='active' and normalized_phone='+919876543210'""") == "2"
+        print("DB verified exactly two active registrations sharing one normalized phone")
+        sys.exit(0)
     call(a,"dashboard",403,view="manager",branch=branch)
     call(a,"dashboard",400,view="owner",branch=branch,tenant=tenant)
     verify_foreign_branch(call, a, sql)

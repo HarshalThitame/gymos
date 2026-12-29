@@ -497,3 +497,29 @@
   flex: 1 0 auto;
   min-width: fit-content;
 }
+
+/* Retain the management palette and keep actionable metrics distinguishable. */
+.management .mg-title {
+  padding-bottom: var(--gap);
+  border-bottom: var(--border);
+}
+.management .mg-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-shadow: 0 2px 3px #10223a05, 0 6px 20px #10223a06;
+}
+.management .mg-card > div { color: var(--ink); font-weight: 600; }
+.management .mg-card strong { font-variant-numeric: tabular-nums; }
+.management .mg-card:has(.mg-drill:is(:hover,:focus-visible)) {
+  border-color: var(--action);
+  background: var(--hover);
+}
+.management .mg-tile { border: 1px solid color-mix(in srgb, var(--action) 14%, transparent); }
+.management .mg-dock {
+  box-shadow: 0 -4px 18px #10223a0a;
+}
+.management .mg-dock button:is([aria-current],[data-active="true"]) {
+  box-shadow: inset 0 2px var(--action);
+  font-weight: 700;
+}

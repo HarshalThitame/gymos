@@ -190,3 +190,8 @@
 .owner-setup progress::-webkit-progress-bar { background: var(--line); }
 .owner-setup progress::-webkit-progress-value { background: var(--action); }
 .owner-setup progress::-moz-progress-bar { background: var(--action); }
+
+/* Switch the button's foreground and background together on theme changes. */
+.owner-setup .btn.primary {
+  transition-property: transform;
+}

@@ -1,0 +1,372 @@
+GYMCREST | 2026-12-29 | LOCAL ONLY
+3f29afa5c64914370c1610484d56f1dfdec1bf2d
+Selected output, no session data or test account details. Exit code 0 means success.
+
+corepack pnpm lint / typecheck / test / build / test:e2e
+test 0
+lint 0
+typecheck 0
+e2e 0
+full 0
+Test Files  35 passed (35)
+Tests  408 passed (408)
+✓ Compiled successfully in 1353ms
+Finished TypeScript in 3.2s ...
+First Playwright run without navigation environment
+18 skipped
+28 passed (27.2s)
+Repeat with local runtime and NAV_GYM=demo-pulse.localhost
+46 passed (41.3s)
+
+Database • tests/db/NAME.sql with ON_ERROR_STOP=1 on local supabase_db_gymos
+branch_matrix 0
+revocation 0
+trial_eligibility 0
+platform_gyms 0
+platform_records 0
+grants 0
+session_guards 0
+desk 0
+identity 0
+operations 0
+sales_queue 0
+subscription_filters 0
+
+Local python3 scripts/test_NAME.py
+members 0
+contracts 0
+finance 0
+attendance 0
+fitness 0
+portal 0
+reports 0
+website 0
+engagement 0
+onboarding 0
+Quota race, archive, restore cap, atomic rejection, RLS, stale edit, transfer denial and expiry passed
+Contract scope, clock, evidence, race, shift, resume and cancellation passed
+Finance replay, rollback, partial, split, refund race, credit, debt and reconciliation passed
+Attendance RLS, plans, proof, pending, frozen, expired, override audit, replay and checkout passed
+Fitness invitations, scope, publication race, history, corrections and revocation passed
+Starter, wrong branch, replacement, stale record, profile link, archive, revocation and expiry passed
+Empty windows, scope, limits, eligibility, repeat visits, renewals, expiry and plans passed
+Website isolation, grants, stale writes, enquiries, rollback and expiry passed
+Lead scope, transitions, consent, dedup, renewal, lease, retry, Mailpit and bounce passed
+
+Admin browser • python3 scripts/test_NAME.py PORT
+Four initial invocations lacked PORT and exited before setup. Results below include PORT.
+gyms 1
+support 0
+records 0
+sales 0
+monitor 0
+pricing 1
+Initial concurrent directory counts 32/30 versus 33/31, subscription counts 9/5 versus 8/4.
+Sequential retests with no other role fixtures
+gyms 0
+pricing 0
+
+solo_gyms
+Pagination, debounced global slug and name search, no matches and combined filters passed
+Running mandate and subscription unchanged during suspension
+Cancel, required reason, double submit, dashboard refresh, all drill-downs and access history passed
+Retry passed
+Drawer cancellation and simulated revision conflict recovery passed
+Revoked grant removed all directory data
+Pre-MFA, malformed request and revoked detail denied. Exactly one suspension and one restoration.
+
+admin_sales
+Oversized year rejected, lead created, conversation, demo and lost transitions passed
+Combined filters, paid exclusion, trial selection, empty queue, reset and add form passed
+Concurrent suspension blocked writer, then HTTP 409. Expired trial HTTP 409. No attribution, revision, activity or link audit side effects.
+Pre-MFA, invalid scope and revoked sales denied. Trial link persisted. Manual paid denied.
+
+admin_support
+Keyboard filters, reply, closure, read-only history and reset passed
+Pre-MFA and revoked access denied. Closed reply and repeated closure returned 409.
+
+admin_records
+Three 36-row histories passed lookahead and uniqueness checks
+Full conversation older and newer passed
+Full activity history older and newer passed
+Full access history older and newer passed
+Status and search, dates, operator, target, audit page two and reset passed
+Pre-MFA and revoked access denied. Record reads passed.
+
+admin_monitor
+MFA, private field exclusion, SQL capacity parity, write denial and grant revocation passed
+Read-only email, audit detail, logout cancellation, cookie clearing and second tab denial passed
+Previous session denied after sign-out
+
+solo_pricing
+Server status and cycle combination, unchanged snapshot, zero matches and reset passed
+Current prices, version, validation, paise review, cancellation, intercepted conflict, duplicate protection and reload passed
+Pre-MFA, invalid scope and revoked catalog denied. Catalog unchanged.
+
+python3 scripts/test_owner_shell.py PORT [mode] • owner denotes default mode. auth = test_auth.py PORT ru5.
+manager 0
+reception 0
+coach 0
+ru5 0
+owner 0
+auth 1
+onboarding 0
+go7 0
+go8 1
+go9-fixes 0
+owner
+Owner shell passed mixed
+Owner shell passed today
+Owner shell passed noCRM
+Owner shell passed directory
+Owner shell passed operations
+Owner shell passed finance
+Owner shell passed administration
+Owner shell passed removed
+Owner shell passed expired
+manager
+Owner shell passed manager
+reception
+Owner shell passed reception
+Owner shell passed receptionBasic
+ru5
+Owner shell passed removed
+Owner shell passed expired
+A dashboard owner 200
+A dashboard reception 200
+B dashboard reception 200
+B dashboard owner 403
+B deskAdmin settings 403
+B members create 200
+Removed branch B grant in the same session
+B dashboard reception 403
+B members create 403
+A dashboard owner 200
+Trial elapsed while status remained trialing
+A dashboard owner 403
+A dashboard reception 403
+A members create 403
+SQL confirmed only the authorized creation persisted
+coach
+Coach invitation, scoped roster, 320/390/1440 themes and axe, plans, session, measurement, 409, private notes, reassignment 403 and desk denial passed
+SQL verified two publications, two entries and one private note
+go7
+Owner shell passed growth
+go9-fixes
+Owner shell passed sharedName
+Missing authenticator denied and password unchanged
+320px axe, Mailpit reset, OTP replay denial, old password denied, new login requires MFA
+Concurrent branch rename returned one 200 and one 409. Both branches show the winner.
+Original authenticated session revoked
+
+Original go8 and auth failures
+locator.click: Timeout 20000ms exceeded.
+  - waiting for getByRole('button', { name: 'Resume existing session', exact: true })
+at scripts/check_owner_shell.mjs:751:45 {
+locator.click: Timeout 30000ms exceeded.
+  - waiting for getByText('Resume existing session')
+at scripts/check_login.mjs:25:51 {
+Temporary probe with obsolete clicks removed in check_owner_shell, check_login, check_members. No application changes.
+recovery 0
+joint 1
+isolated 1
+fresh 0
+Owner shell passed recovery
+Suspended gym refused login, support and subscription routes, export and support API
+joint stopped on check_shell.mjs:265, sales panel after Retry sales. Isolated rerun additionally logged HTTP status codes.
+joint
+Mobile login, HttpOnly cookie, resume and logout passed
+Owner MFA and verified host passed
+owner 68 foreign branch HTTP denials passed
+Backup authenticator recovery passed
+Member UI CRUD, shared phone review, atomic import rejection and CSV/XLSX re-preview passed
+Membership request, cancellation, responsive layouts and axe passed
+Finance invoice, partial and final receipts, refund, adjustment, expense and axe passed
+Authenticated attendance, responsive axe, exit and QR display passed
+Report reconciliation, chart, date ranges, responsive table and axe passed
+API 422
+Templates, draft privacy, media, responsive axe, enquiry and unpublish passed
+Lead capture, assignment, follow-up, history, responsive and axe passed
+Subscription annual prices, responsive and axe passed
+member 64 foreign branch HTTP denials passed
+30 authenticated reads across three sessions, six workers, p95 354.1 ms
+Member and owner consent, cross-role and session checks passed
+Member pass, scoped worker, denied camera, camera QR, switch, offline and axe passed
+Two members, QR rotation, wrong branch, replay, expiry, manual race and revocation passed
+reception 64 foreign branch HTTP denials passed
+CSV and XLSX export at 1000 rows and refusal at 1001 passed
+manager 64 foreign branch HTTP denials passed
+All three staff registrations through invoice and manager hours passed
+Invitation binding, replay, escalation and live revocation passed
+No platform navigation or records before MFA or after revocation
+Rendered KPI and attention values match API {"gyms":8,"suspended":0,"trials":4,"pastDue":1,"recurring":0,"mrr":0,"openTickets":3,"conversions":0,"observedFailedInvoices":null,"registrations":1}
+ExpectError: expect(locator).toBeVisible() failed
+Locator: locator('.sa-bars').or(getByText('No sales leads yet.'))
+Timeout: 5000ms
+isolated
+Mobile login, HttpOnly cookie, resume and logout passed
+Owner MFA and verified host passed
+owner 68 foreign branch HTTP denials passed
+Backup authenticator recovery passed
+Member UI CRUD, shared phone review, atomic import rejection and CSV/XLSX re-preview passed
+Membership request, cancellation, responsive layouts and axe passed
+Finance invoice, partial and final receipts, refund, adjustment, expense and axe passed
+Authenticated attendance, responsive axe, exit and QR display passed
+Report reconciliation, chart, date ranges, responsive table and axe passed
+API 422
+Templates, draft privacy, media, responsive axe, enquiry and unpublish passed
+Lead capture, assignment, follow-up, history, responsive and axe passed
+Subscription annual prices, responsive and axe passed
+member 64 foreign branch HTTP denials passed
+30 authenticated reads across three sessions, six workers, p95 312.1 ms
+Member and owner consent, cross-role and session checks passed
+Member pass, scoped worker, denied camera, camera QR, switch, offline and axe passed
+Two members, QR rotation, wrong branch, replay, expiry, manual race and revocation passed
+reception 64 foreign branch HTTP denials passed
+CSV and XLSX export at 1000 rows and refusal at 1001 passed
+manager 64 foreign branch HTTP denials passed
+All three staff registrations through invoice and manager hours passed
+Invitation binding, replay, escalation and live revocation passed
+No platform navigation or records before MFA or after revocation
+HTTP 429 undefined
+ExpectError: expect(locator).toHaveCount(expected) failed
+Locator:  locator('.mg-card')
+Timeout:  5000ms
+fresh
+Mobile login, HttpOnly cookie, resume and logout passed
+Owner MFA and verified host passed
+owner 68 foreign branch HTTP denials passed
+Backup authenticator recovery passed
+Member UI CRUD, shared phone review, atomic import rejection and CSV/XLSX re-preview passed
+Membership request, cancellation, responsive layouts and axe passed
+Finance invoice, partial and final receipts, refund, adjustment, expense and axe passed
+Authenticated attendance, responsive axe, exit and QR display passed
+Report reconciliation, chart, date ranges, responsive table and axe passed
+API 422
+Templates, draft privacy, media, responsive axe, enquiry and unpublish passed
+Lead capture, assignment, follow-up, history, responsive and axe passed
+Subscription annual prices, responsive and axe passed
+member 64 foreign branch HTTP denials passed
+30 authenticated reads across three sessions, six workers, p95 308.5 ms
+Member and owner consent, cross-role and session checks passed
+Member pass, scoped worker, denied camera, camera QR, switch, offline and axe passed
+Two members, QR rotation, wrong branch, replay, expiry, manual race and revocation passed
+reception 64 foreign branch HTTP denials passed
+CSV and XLSX export at 1000 rows and refusal at 1001 passed
+manager 64 foreign branch HTTP denials passed
+All three staff registrations through invoice and manager hours passed
+Invitation binding, replay, escalation and live revocation passed
+No platform navigation or records before MFA or after revocation
+Rendered KPI and attention values match API {"gyms":8,"suspended":0,"trials":4,"pastDue":1,"recurring":0,"mrr":0,"openTickets":3,"conversions":0,"observedFailedInvoices":null,"registrations":1}
+Recent support ticket opened and focused
+HTTP 503 sales
+HTTP 429 undefined
+Range-only read, unchanged snapshot, API totals, daily rows and isolated retry passed
+Email monitoring, confirmation cancellation and hydration passed
+Gyms, open tickets and every sales aggregate matched independent SQL
+Operations MFA, support round trip, widths and axe passed
+Authenticated trainer scope, published plans and private note isolation passed
+trainer 64 foreign branch HTTP denials passed
+Two member homes, fitness isolation, progress, themes, axe and logout passed
+Live Overview cleared on refresh after database grant revocation
+HTTP 403 undefined
+No platform navigation or records before MFA or after revocation
+Platform MFA, support, revocation, entitlement and recovery controls passed
+
+FOLLOW-UP | 29 Dec 2026
+Local working tree on 3f29afa, original scripts updated in repository. Synthetic accounts only.
+Original build on port 3496 for role checks. New production build on 3497 after setup contrast fix.
+Earlier failures retained above. Signup attempts below include the failed runs before remediation.
+signup and color failed contrast (390 light, primary 3.96 against 4.5). signup2 passed axe then timed out at subscription after cross-host login.
+Exit codes (0 = pass)
+marketing 0
+signup 1
+color 1
+manager 0
+auth 0
+reception 0
+credit 0
+go8 0
+lint 0
+unit 0
+build 0
+privacy 0
+typecheck 0
+e2e 0
+signup2 1
+lint2 0
+signup3 0
+
+auth
+Mobile login, HttpOnly cookie, resume and logout passed
+Owner MFA and verified host passed
+owner 68 foreign branch HTTP denials passed
+Backup authenticator recovery passed
+Duplicate member number rejected and original preserved on reload
+Member UI CRUD, shared phone review, atomic import rejection and CSV/XLSX re-preview passed
+Membership request, cancellation, responsive layouts and axe passed
+Finance invoice, partial and final receipts, refund, adjustment, expense and axe passed
+Authenticated attendance, responsive axe, exit and QR display passed
+Report reconciliation, chart, date ranges, responsive table and axe passed
+Templates, draft privacy, media, responsive axe, enquiry and unpublish passed
+Lead capture, assignment, follow-up, history, responsive and axe passed
+Subscription annual prices, responsive and axe passed
+member 64 foreign branch HTTP denials passed
+Member and owner consent, cross-role and session checks passed
+Member pass, scoped worker, denied camera, camera QR, switch, offline and axe passed
+Two members, QR rotation, wrong branch, replay, expiry, manual race and revocation passed
+reception 64 foreign branch HTTP denials passed
+CSV and XLSX export at 1000 rows and refusal at 1001 passed
+manager 64 foreign branch HTTP denials passed
+All three staff registrations through invoice and manager hours passed
+Invitation binding, replay, escalation and live revocation passed
+Range-only read, unchanged snapshot, API totals, daily rows and isolated retry passed
+Email monitoring, confirmation cancellation and hydration passed
+Gyms, open tickets and every sales aggregate matched independent SQL
+Operations MFA, support round trip, widths and axe passed
+Authenticated trainer scope, published plans and private note isolation passed
+trainer 64 foreign branch HTTP denials passed
+Two member homes, fitness isolation, progress, themes, axe and logout passed
+Platform MFA, support, revocation, entitlement and recovery controls passed
+
+manager
+Owner shell passed manager
+Manager draft persisted and follow-up verified in SQL
+
+reception
+Owner shell passed reception
+Owner shell passed receptionBasic
+Reception trial and linked registration persisted
+
+credit
+Owner shell passed credit
+One authorized credit persisted without a payment
+
+go8
+Owner shell passed recovery
+Suspended gym refused login, support and subscription routes, export and support API
+
+marketing
+Catalog, mobile demo, qualified lead, consent, duplicate and throttle passed
+
+privacy
+Scoped correction, subject readback, other members unchanged and one owner audit entry passed
+Starter, wrong branch, replacement, stale record, profile link, archive, revocation and expiry passed
+
+signup3
+Email verification, MFA, saved draft and resume passed
+Expired OTP, resend, gym sign-in and first manually paid membership passed
+Cross-host manual resume used
+Backup authenticator and expired owner handoff passed
+Trial retry, single provisioning, logo, workspace and gym login host passed
+
+unit
+Test Files  35 passed (35)
+Tests  408 passed (408)
+
+e2e
+46 passed (29.8s)
+
+build
+✓ Compiled successfully in 3.3s
+Finished TypeScript in 3.7s ...

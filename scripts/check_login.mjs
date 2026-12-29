@@ -22,7 +22,11 @@ try {
   expect(cookie?.httpOnly).toBe(true);
   expect(cookie?.sameSite).toBe("Strict");
   await page.reload();
-  await page.getByText("Resume existing session").click();
+  await expect(page.getByText(/No active branch/)).toBeVisible();
+  await page.route("**/api/access", route => route.fulfill({status:503,body:"{}"}), {times:1});
+  await page.reload();
+  await expect(page.getByText(/Could not check your session/)).toBeVisible();
+  await page.getByRole("button", { name: "Resume existing session" }).click();
   await expect(page.getByText(/No active branch/)).toBeVisible();
   await page.getByText("Sign out").click();
   await expect(page.getByLabel("Password")).toBeVisible();

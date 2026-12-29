@@ -511,3 +511,22 @@ Work locally from staging-app 2bfa64a. Reproduce lost history, make workspace se
 
 ## Desk navigation latency
 Measure the authenticated Owner sequence Overview → Members → Attendance under repeatable latency. Overlap route work with a fresh session read, keep branch and grant checks, and compare mobile and desktop rendering before release. No production changes.
+
+## 29 Dec 2026 · Audit follow-up
+Update local login regression tests, verify duplicate member handling, staff CRM, recovery and onboarding on disposable data. Record evidence and separate hosted or manual checks. No release or provider changes.
+- Local follow-up recorded in docs/SYSTEM_AUDIT_2026-12-29.md. Remaining hosted and participant checks are listed separately from the local results.
+
+## Owner E2E Step 1 · Registration
+Run disposable Owner MFA tests for required fields, consent, invalid input, duplicate IDs, shared phone review, persistence and directory changes. Stop before memberships. Track hosted evidence separately.
+
+## Owner E2E steps 2–7
+Run local plan, assignment, manual receipts, attendance, expiry, renewal and reporting against isolated fixtures. No provider calls or hosted writes.
+
+## Owner E2E steps 8–13
+Verify local staff and permissions, trainer lifecycle, enquiry conversion, public website, reminder consent and delivery to Mailpit, settings and session recovery. Separate local evidence from hosted acceptance.
+
+## Remaining role E2E · 29 December
+Run Manager, Reception, Trainer, Member and Super Admin locally with isolated tenants. Check role and branch boundaries, expiry, revocation and accessible layouts. Keep external providers and hosted data untouched.
+
+## Visual review and polish · six roles
+Preserve Option A, Concept D, existing permissions and real data. Review narrow navigation, action placement, metric hierarchy, desktop Member Home and mobile form wrapping. Rebuild and run responsive, accessibility and role checks locally. No hosted changes.

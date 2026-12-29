@@ -151,6 +151,7 @@ print("%06d"%((int.from_bytes(d[i:i+4],"big")&0x7fffffff)%1000000))`,
         for (const theme of ["dark","light"]) {
           expect(await page.evaluate(()=>globalThis.document.documentElement.scrollWidth)).toBe(width);
           const audit=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
+          for (const v of audit.violations) console.log(width,theme,v.id,v.nodes.map(n=>n.failureSummary));
           expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
           if (process.env.GO8_SHOTS && [390,1440].includes(width))
             await page.screenshot({path:process.env.GO8_SHOTS+"/setup-"+width+"-"+theme+".png",fullPage:true});
@@ -238,7 +239,6 @@ print("%06d"%((int.from_bytes(d[i:i+4],"big")&0x7fffffff)%1000000))`,
       console.log("Expired OTP, resend, gym sign-in and first manually paid membership passed");
       const gymLogin = new URL("/login",page.url()).href;
       await page.goto(gymLogin);
-      await click("Resume existing session");
       await click("Add authenticator");
       const backup=await page.locator("code").innerText();
       const backupId=await page.locator("select[name=factor]").inputValue();
@@ -262,8 +262,15 @@ print("%06d"%((int.from_bytes(d[i:i+4],"big")&0x7fffffff)%1000000))`,
       await expect(page.getByRole("heading",{name:"Access restricted"})).toBeVisible();
       await click("Sign in at " + slug + ".localhost");
       await page.waitForURL(gymLogin);
-      await click("Resume existing session");
-      await page.getByText("Manage subscription").click();
+      // A Strict session cookie may be absent on the first cross-site navigation.
+      const resume = page.getByRole("button", {name:"Resume existing session"});
+      const manage = page.getByRole("link", {name:"Manage subscription"});
+      await expect(resume.or(manage)).toBeVisible({timeout:12000});
+      if (await resume.isVisible()) {
+        await resume.click();
+        console.log("Cross-host manual resume used");
+      }
+      await manage.click();
       await expect(page.getByText(/Growth · restricted/i)).toBeVisible();
       console.log("Backup authenticator and expired owner handoff passed");
     }

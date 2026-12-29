@@ -37,9 +37,62 @@ try {
       console.log("API", r.status());
   });
   await page.goto(origin + "/login");
-  await button("Resume existing session").click();
   await page.getByText("Open members").click();
+  const registration = process.argv[2] === "registration";
+  if (registration) {
+    const { default: AxeBuilder } = await import("@axe-core/playwright");
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const dark of [false, true]) {
+        await setDeskTheme(dark);
+        await button("Add member").click();
+        const modal = page.getByRole("dialog");
+        await expect(modal).toBeVisible();
+        expect(await modal.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+        const audit = await new AxeBuilder({ page })
+          .include("dialog[open]")
+          .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+          .analyze();
+        expect(audit.violations.map((v) => [v.id, v.nodes[0].target])).toEqual([]);
+        if (process.env.GYMOS_REGISTRATION_SHOTS)
+          await page.screenshot({
+            path: process.env.GYMOS_REGISTRATION_SHOTS + "/" + width +
+              (dark ? "-dark.png" : "-light.png"),
+            animations: "disabled",
+          });
+        await button("Close").click();
+      }
+    }
+    console.log("Registration dialog width and axe passed at 320, 390 and 1440 in both themes");
+    await page.setViewportSize({ width: 360, height: 800 });
+  }
   await button("Add member").click();
+  if (registration) {
+    const save = button("Save member");
+    for (const [label, value] of [
+      ["Member number", "M-003"],
+      ["Full name", "Sachin Jadhav"],
+      ["Phone number", "9876543212"],
+    ]) {
+      await save.click();
+      await expect(field(label)).toBeFocused();
+      expect(await field(label).evaluate((el) => el.validity.valueMissing)).toBe(true);
+      await field(label).fill(value);
+    }
+    await save.click();
+    await expect(page.getByRole("checkbox")).toBeFocused();
+    await page.getByRole("checkbox").check();
+    await field("Member number").fill("@bad");
+    await save.click();
+    await expect(field("Member number")).toBeFocused();
+    await field("Member number").fill("M-003");
+    await field("Phone number").fill("12345");
+    await save.click();
+    await expect(page.getByText(/Check the member number/)).toBeVisible();
+    await button("Close").click();
+    console.log("Required fields, adult confirmation, invalid ID and short phone blocked");
+    await button("Add member").click();
+  }
   await field("Member number").fill("M-001");
   await field("Full name").fill("Ravi Patil");
   await field("Phone number").fill("9876543210");
@@ -54,6 +107,18 @@ try {
       path: process.env.GYMOS_FIXTURE_SHOTS + "/mobile.png",
       fullPage: true,
     });
+  await button("Add member").click();
+  await field("Member number").fill("M-001");
+  await field("Full name").fill("Duplicate Test");
+  await field("Phone number").fill("9876543211");
+  await page.getByRole("checkbox").check();
+  await button("Save member").click();
+  await expect(page.getByText(/Member number already in use/)).toBeVisible();
+  await button("Close").click();
+  await page.reload();
+  await expect(page.getByText("Ravi Patil")).toBeVisible();
+  await expect(page.getByText("Duplicate Test")).toHaveCount(0);
+  console.log("Duplicate member number rejected and original preserved on reload");
   await button("Edit").click();
   await field("Full name").fill("रवी पाटील");
   await button("Save member").click();
@@ -66,6 +131,38 @@ try {
   await button("Confirm restore").click();
   await expect(page.getByText("Member restored.")).toBeVisible();
   await field("Status").selectOption("active");
+  if (registration) {
+    await expect(page.getByText("रवी पाटील")).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await button("Add member").click();
+    await field("Member number").fill("m-002");
+    await field("Full name").fill("Anita Rao");
+    await field("Phone number").fill("+91 98765 43210");
+    await page.getByRole("checkbox").check();
+    await button("Save member").click();
+    const review = page.getByRole("checkbox", { name: /I reviewed shared/ });
+    await expect(review).toBeVisible();
+    await button("Save member").click();
+    await expect(review).toBeFocused();
+    await review.check();
+    await button("Save member").click();
+    await expect(page.getByText("Anita Rao")).toBeVisible();
+    await page.reload();
+    for (const query of ["Anita Rao", "M-002", "9876543210"]) {
+      await field("Find members").fill(query);
+      const result = page.waitForResponse((response) =>
+        response.url().endsWith("/api/access") &&
+        response.request().postData()?.includes(query) && response.ok(),
+      );
+      await button("Search").click();
+      await result;
+      await expect(page.getByText("रवी पाटील")).toHaveCount(query === "9876543210" ? 1 : 0);
+      await expect(page.getByRole("table").getByText("Anita Rao")).toBeVisible();
+    }
+    console.log("Edit, archive, restore, shared phone confirmation, reload and search passed");
+    await browser.close();
+    process.exit(0);
+  }
   await button("Import").click();
   const file = field("Choose a file");
   const csv =
@@ -307,6 +404,10 @@ try {
   console.log(
     "Report reconciliation, chart, date ranges, responsive table and axe passed",
   );
+  if (process.argv[2] === "owner-journey") {
+    await browser.close();
+    process.exit(0);
+  }
   await page.goto(origin + "/desk/website");
   await field("Gym name").fill("Peak Club");
   await field("Opening hours").fill("6 am to 10 pm");

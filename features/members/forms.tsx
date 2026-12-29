@@ -78,7 +78,7 @@ export function MemberForm({ branch, op, member, done }: Props) {
     }
   }
   return (
-    <form onSubmit={submit}>
+    <form className={op === "create" || op === "edit" ? "member-entry" : undefined} onSubmit={submit}>
       <fieldset disabled={busy}>
         {importing ? (
           <>
@@ -198,7 +198,7 @@ export function MemberForm({ branch, op, member, done }: Props) {
           </div>
         ) : null}
         {!!warnings.length && (
-          <label className="check">
+          <label className="check shared-phone">
             <input
               type="checkbox"
               required

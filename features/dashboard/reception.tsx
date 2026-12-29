@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Search } from "lucide-react";
 import dynamic from "next/dynamic";
 import type { DeskBranch } from "@/components/ui/desk-access";
 import { Button, Field } from "@/components/ui/primitives";
@@ -100,6 +101,7 @@ export default function Reception({
             className="primary"
             disabled={!query.trim() || busy}
           >
+            <Search aria-hidden />
             {busy ? "Searching…" : "Search"}
           </Button>
         </form>
@@ -124,11 +126,11 @@ export default function Reception({
       <div className="front-columns">
         {selected && (
           <section className="front-detail grid min-w-0 gap-4">
-            <div className="panel">
+            <div className="panel front-switcher">
               <h2 ref={detail} tabIndex={-1}>
                 Member · {selected}
               </h2>
-              <div className="flex flex-wrap gap-2">
+              <div className="front-tabs">
                 {(Object.keys(screens) as Screen[]).map((s) => (
                   <Button
                     key={s}
@@ -139,18 +141,18 @@ export default function Reception({
                     {s}
                   </Button>
                 ))}
-                <Button
-                  onClick={() => {
-                    select("");
-                    setResults(undefined);
-                    search("");
-                    refresh((n) => n + 1);
-                    document.getElementById("lookup")?.focus();
-                  }}
-                >
-                  Done
-                </Button>
               </div>
+              <Button
+                onClick={() => {
+                  select("");
+                  setResults(undefined);
+                  search("");
+                  refresh((n) => n + 1);
+                  document.getElementById("lookup")?.focus();
+                }}
+              >
+                Done
+              </Button>
             </div>
             <Workspace key={selected} branch={branch} selected={selected} />
           </section>

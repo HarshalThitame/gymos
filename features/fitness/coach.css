@@ -11,6 +11,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   & .coach-stats article {
+    margin-top: 0;
     display: grid;
     gap: 6px;
     padding: clamp(12px, 2vw, 24px);
@@ -142,5 +143,30 @@
 @media (min-width: 850px) {
   .coach .coach-item > label:first-child {
     grid-column: auto;
+  }
+}
+.coach {
+  & > .coach-line { font-size: 13px; }
+  & > .coach-line p { flex: 1 1 145px; }
+  & > .coach-line .btn { border: 1px solid var(--line); background: var(--card); }
+  & .coach-stats span { display: flex; gap: 7px; align-items: center; font-size: 13px; }
+  & .coach-stats article:not(:first-child) svg { color: var(--action); }
+  & .coach-stats article { grid-template-rows: 1fr auto auto; }
+  & .coach-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 5px;
+    background: var(--canvas);
+    border-radius: 14px;
+  }
+  & .coach-tabs .btn { padding-inline: 5px; font-size: 13px; }
+  & .coach-detail [role="status"] {
+    border-inline-start: 3px solid var(--action);
+    background: color-mix(in srgb, var(--action) 8%, var(--card));
+    padding: 9px 12px;
+  }
+  @media (max-width: 560px) {
+    & .coach-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    & > .coach-line .btn { padding-inline: 8px; }
   }
 }

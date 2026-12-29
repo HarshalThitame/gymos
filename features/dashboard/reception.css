@@ -43,3 +43,31 @@
     }
   }
 }
+.front-desk {
+  & .front-switcher {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+  }
+  & .front-switcher > .btn { grid-area: 1 / 2; color: var(--action); }
+  & .front-tabs {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1.6fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    background: var(--canvas);
+    border-radius: 13px;
+  }
+  & .front-tabs .btn { padding-inline: 4px; font-size: 13px; }
+  & .front-row span { color: var(--muted); }
+  & .front-row:is(:hover,:focus-visible) { background: var(--canvas); }
+  & > .panel > form { margin-block: 12px; }
+  & > .panel > form .field { margin: 0; }
+  @media (max-width: 520px) {
+    & > .panel > form { gap: 8px; }
+    & > .panel > form .btn { padding-inline: 10px; }
+    & > .panel > form .field { flex-basis: 120px; }
+  }
+}

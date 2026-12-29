@@ -1,0 +1,155 @@
+Local test results · 29 December 2026 · 3f29afa + workspace changes
+ Test Files  35 passed (35)
+      Tests  408 passed (408)
+First trainer reassignment run hit local HTTP 429. Repeated after cooldown.
+First capacity run included previous local reservation history. Repeated after test isolation.
+
+[auth]
+Mobile login, HttpOnly cookie, resume and logout passed
+Owner MFA and verified host passed
+owner 68 foreign branch HTTP denials passed
+Backup authenticator recovery passed
+Duplicate member number rejected and original preserved on reload
+Member UI CRUD, shared phone review, atomic import rejection and CSV/XLSX re-preview passed
+Membership request, cancellation, responsive layouts and axe passed
+Finance invoice, partial and final receipts, refund, adjustment, expense and axe passed
+Authenticated attendance, responsive axe, exit and QR display passed
+Report reconciliation, chart, date ranges, responsive table and axe passed
+Templates, draft privacy, media, responsive axe, enquiry and unpublish passed
+Lead capture, assignment, follow-up, history, responsive and axe passed
+Subscription annual prices, responsive and axe passed
+member 64 foreign branch HTTP denials passed
+30 authenticated reads across three sessions, six workers, p95 306.5 ms
+Member and owner consent, cross-role and session checks passed
+Member pass, scoped worker, denied camera, camera QR, switch, offline and axe passed
+Two members, QR rotation, wrong branch, replay, expiry, manual race and revocation passed
+reception 64 foreign branch HTTP denials passed
+CSV and XLSX export at 1000 rows and refusal at 1001 passed
+manager 64 foreign branch HTTP denials passed
+All three staff registrations through invoice and manager hours passed
+Invitation binding, replay, escalation and live revocation passed
+No platform navigation or records before MFA or after revocation
+Recent support ticket opened and focused
+Dashboard 429 keeps last successful timestamp and retries on request
+Range-only read, unchanged snapshot, API totals, daily rows and isolated retry passed
+Email monitoring, confirmation cancellation and hydration passed
+Gyms, open tickets and every sales aggregate matched independent SQL
+Operations MFA, support round trip, widths and axe passed
+Authenticated trainer scope, published plans and private note isolation passed
+trainer 64 foreign branch HTTP denials passed
+Two member homes, fitness isolation, progress, themes, axe and logout passed
+Live Overview cleared on refresh after database grant revocation
+No platform navigation or records before MFA or after revocation
+Platform MFA, support, revocation, entitlement and recovery controls passed
+
+[manager]
+Owner shell passed manager
+Manager draft persisted and follow-up verified in SQL
+
+[reception]
+Owner shell passed reception
+Reception trial and linked registration persisted
+Owner shell passed receptionBasic
+
+[coach]
+Coach invitation, scoped roster, 320/390/1440 themes and axe, plans, session, measurement, 409, private notes, reassignment 403 and desk denial passed
+SQL verified two publications, two entries and one private note
+
+[ru5]
+A dashboard owner 200
+A dashboard reception 200
+B dashboard reception 200
+B dashboard owner 403
+B deskAdmin settings 403
+B members create 200
+Removed branch B grant in the same session
+B dashboard reception 403
+B members create 403
+A dashboard owner 200
+Owner shell passed removed
+Trial elapsed while status remained trialing
+A dashboard owner 403
+A dashboard reception 403
+A members create 403
+SQL confirmed only the authorized creation persisted
+Owner shell passed expired
+
+[monitor]
+MFA, private field exclusion, SQL capacity parity, write denial and grant revocation passed
+Read-only email, audit detail, logout cancellation, cookie clearing and second tab denial passed
+Previous session denied after sign-out
+
+[portal]
+Scoped correction, subject readback, other members unchanged and one owner audit entry passed
+Starter, wrong branch, replacement, stale record, profile link, archive, revocation and expiry passed
+
+[branch_matrix]
+NOTICE:  PASS elapsed trial: 10 dashboard denials, 2 portal and 2 roster denials, 10 active controls
+ROLLBACK
+
+[revocation]
+ROLLBACK
+
+[trial_eligibility]
+NOTICE:  PASS sa10-expired denied
+NOTICE:  PASS sa10-disabled denied
+NOTICE:  PASS sa10-ended denied
+NOTICE:  PASS sa10-during denied
+ROLLBACK
+
+[platform_gyms]
+NOTICE:  23 gyms, global search, combined filters, aggregate counts, detail, denial, duplicate, restore and history passed
+ROLLBACK
+
+[platform_records]
+NOTICE:  SA9 host, MFA, revocation, tied timestamps, IST boundaries, literal search, isolation and paging passed
+ROLLBACK
+
+[grants]
+ROLLBACK
+
+[operations]
+NOTICE:  SA7 foreign reply and close, stale reply and repeated closure denied
+ROLLBACK
+
+[session_guards]
+ROLLBACK
+
+[sales_queue]
+NOTICE:  SA6 queue, lookup, duplicate, manual paid, host, MFA and revocation passed
+ROLLBACK
+
+[subscription_filters]
+NOTICE:  SA5 status, cycle, count, page boundary, snapshot, host, MFA and revocation passed
+ROLLBACK
+
+[monitor_capacity]
+NOTICE:  SA8 paused, ready, daily and monthly 80 percent, exhaustion, rolling release and expiry passed
+ROLLBACK
+
+[gyms]
+Pagination, debounced global slug and name search, no matches and combined filters passed
+Cancel, required reason, double submit, dashboard refresh, all drill-downs and access history passed
+Retry passed
+Drawer cancellation and simulated revision conflict recovery passed
+Revoked grant removed all directory data
+Pre-MFA, malformed request and revoked detail denied. Exactly one suspension and one restoration.
+Disposable identities and 23 directory records removed.
+
+[sales]
+Concurrent suspension blocked writer, then HTTP 409. Expired trial HTTP 409. No attribution, revision, activity or link audit side effects.
+Oversized year rejected, lead created, conversation, demo and lost transitions passed
+Combined filters, paid exclusion, trial selection, empty queue, reset and add form passed
+Pre-MFA, invalid scope and revoked sales denied. Trial link persisted. Manual paid denied.
+
+[support]
+Keyboard filters, reply, closure, read-only history and reset passed
+Pre-MFA and revoked access denied. Closed reply and repeated closure returned 409.
+
+[records]
+Three 36-row histories passed lookahead and uniqueness checks
+Full conversation older and newer passed
+Full activity history older and newer passed
+Full access history older and newer passed
+Status and search, dates, operator, target, audit page two and reset passed
+Pre-MFA and revoked access denied. Record reads passed.

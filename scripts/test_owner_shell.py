@@ -78,6 +78,18 @@ try:
     offset = digest[-1] & 15
     code = (struct.unpack(">I", digest[offset:offset+4])[0] & 0x7fffffff) % 1000000
     assert len(call("verify", factor=factor["factor"], code=f"{code:06d}")["grants"]) == 3
+    if sys.argv[2:] == ["credit"]:
+        plan = call("contracts", branch=str(a), command=dict(
+            op="plan", code="CREDIT", revision=0, price=10000, unit="days", duration=30))["id"]
+        member = call("contracts", branch=str(a), command=dict(op="list", number="A101"))["member"]
+        call("contracts", branch=str(a), command=dict(op="start", member=member, revision=1, plan=plan))
+        check("credit")
+        assert sql(f"""select count(*) from gymos.invoice_credit c join gymos.invoices i
+            on i.tenant_id=c.tenant_id and c.invoice=i.id where i.tenant_id='{gym}' and i.member_id='{member}'
+            and i.total=10000 and c.reason='Approved extension'""") == "1"
+        assert sql(f"select count(*) from gymos.payments where tenant_id='{gym}'") == "0"
+        print("One authorized credit persisted without a payment")
+        raise SystemExit(0)
     if sys.argv[2:] == ["ru5"]:
         def probe(location, status, action, **payload):
             response = client.post(f"http://127.0.0.1:{port}/api/access",
@@ -187,7 +199,7 @@ try:
             select '{gym}','{a}','Z'||n,'Load Member','+919000000003' from generate_series(1,{size-1}) n""")
         check(f"performance-{size}")
         raise SystemExit(0)
-    if sys.argv[2:] not in (["manager"], ["reception"]):
+    if sys.argv[2:] not in (["manager"], ["reception"], ["renewal"]):
         check("mixed")
     today = call("dashboard", view="owner", branch=str(a))["today"]
     sql(f"""begin; set local search_path=gymos,pg_catalog;
@@ -230,6 +242,10 @@ try:
           delete from gymos.attendance_logs where tenant_id='{gym}';""")
         assert {g["role"] for g in call("session")["grants"]} == {"reception"}
         check("reception")
+        assert sql(f"""select count(*) from gymos.leads l join gymos.members m on m.id=l.converted_member
+            where l.tenant_id='{gym}' and l.branch_id='{a}' and l.stage='converted'
+            and l.trial_at is not null and m.member_no='R201' and m.normalized_phone='+919100000001'""") == "1"
+        print("Reception trial and linked registration persisted")
         assert sql(f"select count(*) from gymos.payments where tenant_id='{gym}' and reference='RU2'") == "1"
         assert sql(f"select count(*) from gymos.attendance_logs where tenant_id='{gym}' and out_at is not null") == "1"
         sql(f"update gymos.saas_subscriptions set plan_id=(select id from gymos.saas_plans where available and code='starter') where tenant_id='{gym}'")
@@ -256,12 +272,18 @@ try:
         commit;""")
         assert {g["role"] for g in call("session")["grants"]} == {"manager"}
         check("manager")
+        assert sql(f"""select count(*) from gymos.lead_activities a join gymos.lead_followups f
+            on f.tenant_id=a.tenant_id and f.lead=a.lead where a.tenant_id='{gym}' and a.actor='{actor}'
+            and a.note='Trial requested' and f.closed_at is null and f.due_at>now()""") == "1"
+        print("Manager draft persisted and follow-up verified in SQL")
         assert call("deskAdmin", branch=str(a), command={"op":"hours"})["days"][0] == "06:15-21:30"
         assert sql(f"select count(*) from gymos.trainer_assignments where tenant_id='{gym}'") == "1"
         raise SystemExit(0)
-    check("today")
+    if sys.argv[2:] != ["renewal"]:
+        check("today")
     sql(f"update gymos.saas_subscriptions set plan_id=(select id from gymos.saas_plans where available and code='starter') where tenant_id='{gym}'")
-    check("noCRM")
+    if sys.argv[2:] != ["renewal"]:
+        check("noCRM")
     if sys.argv[2:] == ["overview"]:
         raise SystemExit(0)
     # A second page with tied names, one expired period and the only debtor
@@ -282,6 +304,19 @@ try:
     assert directory("all","end")["rows"][0]["member_no"] == "D130"
     assert directory("all","dues")["rows"][0]["due"] == 15025
     assert directory("dues","name")["rows"][0]["member_no"] == "A101"
+    if sys.argv[2:] == ["renewal"]:
+        check("renewal")
+        assert directory("expired")["total"] == 0
+        assert directory("eligible")["total"] == 23
+        assert sql(f"""select count(*) from gymos.members m
+            join gymos.memberships c on c.member_id=m.id
+            join gymos.invoices i on i.contract=c.id
+            join gymos.payment_allocations p on p.invoice=i.id
+            join gymos.attendance_logs v on v.contract=c.id
+            where m.tenant_id='{gym}' and m.member_no='D130' and c.state='paid'
+            and p.amount=50000 and v.out_at is not null""") == "1"
+        print("Renewal paid, eligible and checked out on the new contract")
+        raise SystemExit(0)
     check("directory")
 
     sql(f"""begin; set local search_path=gymos,pg_catalog;
@@ -291,6 +326,8 @@ try:
     sql(f"""insert into gymos.membership_history(tenant_id,contract,sequence,event,actor_id,snapshot)
       select m.tenant_id,m.id,m.revision,m.state,'{actor}',to_jsonb(m) from gymos.memberships m where m.tenant_id='{gym}'""")
     check("operations")
+    if sys.argv[2:] == ["operations"]:
+        raise SystemExit(0)
     sql(f"""begin; set local search_path=gymos,pg_catalog;
     delete from email_attempts where job in (select id from email_outbox where tenant_id='{gym}');
     delete from email_outbox where tenant_id='{gym}';

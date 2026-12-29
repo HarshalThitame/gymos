@@ -18,3 +18,20 @@
   }
   @media(max-width: 900px) { & .ot-body { grid-template-columns: 100%; } }
 }
+.owner-today.manager-today {
+  & .renewal > span:last-child {
+    padding: 6px 10px;
+    background: color-mix(in srgb, var(--action) 9%, var(--card));
+    border-radius: 8px;
+    font-weight: 650;
+  }
+  & .renewal:is(:hover,:focus-visible) > span:last-child {
+    background: var(--action);
+    color: var(--on-action);
+  }
+  & .manager-bars {
+    background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 25%);
+    background-size: 100% calc(100% - 26px);
+    background-repeat: no-repeat;
+  }
+}
