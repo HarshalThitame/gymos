@@ -1,7 +1,8 @@
 "use client";
 import { Brand } from "@/components/crest";
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
+import { beginDeskNavigation, deskSessionRead } from "./desk-navigation";
 import { LayoutGrid, Users, ScanLine, Wallet, ChartNoAxesCombined, CreditCard, Menu, Moon, Sun } from "lucide-react";
 import { Button, Feedback, Modal } from "./primitives";
 import {
@@ -26,6 +27,11 @@ function remember(key: string, value: string) {
 }
 function saved(key: string) {
   try { return sessionStorage.getItem(key); } catch { return null; }
+}
+
+function PendingLink() {
+  const { pending } = useLinkStatus();
+  return pending ? <span className="desk-pending" aria-hidden /> : null;
 }
 
 export function DeskShell({ title, Workspace }: {
@@ -54,20 +60,17 @@ function BranchDesk({ title, Workspace }: {
   useEffect(() => {
     let pending: AbortController | undefined;
     let selected = saved(branchKey);
-    async function load(id?: string) {
+    async function load(id?: string, initial = false) {
       pending?.abort();
-      const controller = new AbortController();
+      const {controller, response: session} = deskSessionRead(initial);
       pending = controller;
       if (id) selected = id;
       setAccess(loading);
       setMenu(false);
       setTheme(saved(themeKey));
       try {
-        const response = await fetch("/api/access", {
-          method: "POST", cache: "no-store", signal: controller.signal,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "session" }),
-        });
+        const response = await session;
+        if (!response) throw Error();
         if (controller.signal.aborted) return;
         if (response.status === 401 || response.status === 403) {
           setAccess({ branches: [], status: "denied" });
@@ -97,7 +100,7 @@ function BranchDesk({ title, Workspace }: {
     const channel = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("gymos-session");
     channel?.addEventListener("message", changed);
     window.addEventListener("pageshow", restored);
-    void load();
+    void load(undefined, true);
     return () => {
       pending?.abort();
       channel?.close();
@@ -119,8 +122,10 @@ function BranchDesk({ title, Workspace }: {
               if (!canVisit(current, item)) return null;
               const front = reception && item === "Overview";
               const Icon = icons[i]!;
-              return <Link key={item} prefetch={false} href={front ? "/desk/front-desk" : "/desk/" + item.toLowerCase()}
-                aria-current={title === item || (front && title === "Front desk") ? "page" : undefined}><Icon aria-hidden />{front ? "Front desk" : item}</Link>;
+              const href = front ? "/desk/front-desk" : "/desk/" + item.toLowerCase();
+              return <Link key={item} prefetch={false} href={href}
+                onNavigate={() => beginDeskNavigation(href, owner ? current.id : undefined)}
+                aria-current={title === item || (front && title === "Front desk") ? "page" : undefined}><Icon aria-hidden />{front ? "Front desk" : item}<PendingLink /></Link>;
             })}
           </nav>
         )}
@@ -138,6 +143,7 @@ function BranchDesk({ title, Workspace }: {
       {menu && <Modal title="More" drawer close={() => setMenu(false)}>
         <nav className="desk-more" aria-label="More destinations">
           {more.map(item => <Link key={item} prefetch={false} href={"/desk/" + item.toLowerCase()}
+            onNavigate={() => beginDeskNavigation("/desk/" + item.toLowerCase())}
             aria-current={title === item ? "page" : undefined} onClick={() => setMenu(false)}>{item}</Link>)}
           <Link href="/login" prefetch={false}>Account</Link>
         </nav>

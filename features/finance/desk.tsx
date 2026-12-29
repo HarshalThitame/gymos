@@ -1,4 +1,5 @@
 "use client";
+import { deskFetch } from "@/components/ui/desk-navigation";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { DeskShell } from "@/components/ui/desk-shell";
 import { Button, Field, Feedback } from "@/components/ui/primitives";
@@ -21,7 +22,7 @@ const stamp = (at: string) =>
   new Date(at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST";
 class Rejected extends Error {}
 async function request(branch: string, command: Command, key?: string, signal?: AbortSignal) {
-  const response = await fetch("/api/access", {
+  const response = await deskFetch({
     method: "POST",
     signal,
     cache: "no-store",

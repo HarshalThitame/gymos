@@ -1,4 +1,5 @@
 "use client";
+import { deskFetch } from "@/components/ui/desk-navigation";
 import { useEffect, useRef, useState } from "react";
 import { Clock3, Wallet, ScanLine, RefreshCw, Users } from "lucide-react";
 import { Feedback } from "@/components/ui/primitives";
@@ -53,7 +54,7 @@ export default function BranchToday({ branch, view, leads }: { branch: string; v
       const range = anchor
         ? { from: shift(anchor, previous ? -13 : -6), to: anchor }
         : undefined;
-      const response = await fetch("/api/access", {
+      const response = await deskFetch({
         method: "POST",
         cache: "no-store",
         signal: controller.signal,

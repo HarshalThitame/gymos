@@ -1,10 +1,11 @@
+import { deskFetch } from "@/components/ui/desk-navigation";
 import type { Directory, Report } from "./schema";
 export async function request(
   branch: string,
   command: object,
   signal?: AbortSignal,
 ) {
-  const response = await fetch("/api/access", {
+  const response = await deskFetch({
     method: "POST",
     signal,
     headers: { "Content-Type": "application/json" },

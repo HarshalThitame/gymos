@@ -1,4 +1,5 @@
 "use client";
+import { deskFetch } from "@/components/ui/desk-navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -73,7 +74,7 @@ function Workspace({ branch }: { branch: string }) {
     const controller = new AbortController();
     async function load() {
       try {
-        const r = await fetch("/api/access", {
+        const r = await deskFetch({
           method: "POST",
           cache: "no-store",
           signal: controller.signal,

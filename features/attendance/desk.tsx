@@ -1,4 +1,5 @@
 "use client";
+import { deskFetch } from "@/components/ui/desk-navigation";
 import { Coverage } from "../memberships/coverage";
 import type { Desk } from "../memberships/schema";
 import { QrCode } from "lucide-react";
@@ -31,7 +32,7 @@ const stamp = (time: string) =>
     timeStyle: "short",
   });
 async function request(branch: string, command: Command, signal?: AbortSignal) {
-  const r = await fetch("/api/access", {
+  const r = await deskFetch({
     method: "POST",
     signal,
     cache: "no-store",

@@ -440,3 +440,6 @@ GitHub main and Vercel match 9733f5e. CI passed. Two hosted onboarding and branc
 
 ### Navigation and session recovery · 29 December
 [Local navigation work](NAVIGATION_SESSION_AUDIT.md) covers Admin history, login session recovery, Trainer selection and shared directory filters. Hosted review should repeat the signed-in Back, Forward, reload, account and logout paths on Android before release.
+
+### Desk performance · 29 December
+[Owner click-path optimization](OWNER_NAVIGATION_SPEED.md) measured locally. After a staging release, repeat Overview → Members → Attendance on Desk 2 and measure phone load time including Back on the same connection.

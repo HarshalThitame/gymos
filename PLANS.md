@@ -508,3 +508,6 @@ Prepare a local release branch from verified main, include scoped RU files, add 
 
 ## Navigation and session recovery
 Work locally from staging-app 2bfa64a. Reproduce lost history, make workspace selection addressable, preserve authorized context on Back and refresh, and check login recovery, detail views and denied access. Run unit, browser, lint, types and build checks before any staging handoff. No deployment or data changes.
+
+## Desk navigation latency
+Measure the authenticated Owner sequence Overview → Members → Attendance under repeatable latency. Overlap route work with a fresh session read, keep branch and grant checks, and compare mobile and desktop rendering before release. No production changes.

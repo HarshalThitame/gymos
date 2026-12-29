@@ -509,3 +509,6 @@ GitHub main and Vercel match 9733f5e. CI passed. Two hosted onboarding and branc
 
 ## 29 December · Navigation and session recovery
 Local production build, lint, typecheck, 397 unit tests and 46 Playwright checks passed. The [audit and rerun notes](NAVIGATION_SESSION_AUDIT.md) identify fixture boundaries and remaining real-device checks. No push, deployment or migration.
+
+## 29 December · Owner link latency
+The [local comparison](OWNER_NAVIGATION_SPEED.md) measured median click-to-content at 467 ms on a 390 px viewport and 451 ms on desktop under simulated delay. Build, lint, typecheck, 408 unit tests, 46 browser tests and the disposable authenticated Owner run passed. Hosted measurement is pending.
