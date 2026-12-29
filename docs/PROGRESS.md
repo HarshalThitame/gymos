@@ -506,3 +506,6 @@ GitHub main and Vercel match 9733f5e. CI passed. Two hosted onboarding and branc
 ### 28 December 2026 · Staging readiness
 
 [Local candidate 959418e](STAGING_READINESS.md) passed clean and synthetic preview builds, 397 unit tests and 28 browser cases. Protected Admin alias remains opt-in. No push, deployment or hosted verification.
+
+## 29 December · Navigation and session recovery
+Local production build, lint, typecheck, 397 unit tests and 46 Playwright checks passed. The [audit and rerun notes](NAVIGATION_SESSION_AUDIT.md) identify fixture boundaries and remaining real-device checks. No push, deployment or migration.

@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { pushWorkspace } from "@/components/ui/workspace-history";
 import { Modal } from "@/components/ui/primitives";
 import "./management.css";
 
@@ -222,7 +223,10 @@ export function AppHeader({
           }
         >
           <strong>{identity.role}</strong>
-          <Link href={identity.accountHref}>Account</Link>
+          <Link href={identity.accountHref} scroll={false} onNavigate={event => {
+            event.preventDefault();
+            pushWorkspace(identity.accountHref, "account");
+          }}>Account</Link>
         </ActionMenu>
       </div>
     </header>

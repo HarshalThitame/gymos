@@ -153,9 +153,11 @@ export const emptyAudit = {
   to: "",
 };
 export function AuditFilters({
+  initial,
   apply,
   busy,
 }: {
+  initial: typeof emptyAudit;
   apply: (v: typeof emptyAudit) => void;
   busy: boolean;
 }) {
@@ -177,6 +179,7 @@ export function AuditFilters({
   return (
     <form
       className="mg-panel sa-records"
+      key={JSON.stringify(initial)}
       onSubmit={submit}
       onReset={() => {
         fail("");
@@ -185,27 +188,27 @@ export function AuditFilters({
     >
       <label>
         From (IST)
-        <input name="from" type="date" min="0001-01-01" max="9999-12-31" />
+        <input name="from" defaultValue={initial.from} type="date" min="0001-01-01" max="9999-12-31" />
       </label>
       <label>
         To (IST)
-        <input name="to" type="date" min="0001-01-01" max="9999-12-31" />
+        <input name="to" defaultValue={initial.to} type="date" min="0001-01-01" max="9999-12-31" />
       </label>
       <label>
         Action contains
         <input
-          name="action"
+          name="action" defaultValue={initial.action}
           maxLength={80}
           placeholder="e.g. tenants.restore"
         />
       </label>
       <label>
         Operator UUID
-        <input name="operator" maxLength={36} placeholder="Exact operator ID" />
+        <input name="operator" defaultValue={initial.operator} maxLength={36} placeholder="Exact operator ID" />
       </label>
       <label>
         Record, event ID or reason
-        <input name="search" maxLength={100} placeholder="Search text or ID" />
+        <input name="search" defaultValue={initial.search} maxLength={100} placeholder="Search text or ID" />
       </label>
       <div className="flex flex-wrap gap-2">
         <button className="btn primary" disabled={busy}>

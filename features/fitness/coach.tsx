@@ -1,4 +1,5 @@
 "use client";
+import { useWorkspaceHistory } from "@/components/ui/workspace-history";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DeskShell } from "@/components/ui/desk-shell";
 import { Button, Field } from "@/components/ui/primitives";
@@ -33,7 +34,12 @@ function Board({ branch, refresh }: { branch: string; refresh: () => void }) {
   const [home, setHome] = useState<Home>();
   const [rows, setRows] = useState<Member[]>([]);
   const [query, filter] = useState("");
-  const [selected, select] = useState<Member>();
+  const route = useWorkspaceHistory();
+  const selected = rows.find(row => row.assignment === route.params.get("assignment"));
+  function select(member?: Member) {
+    if (member) route.update({assignment: member.assignment, tab: undefined}, false, "coach");
+    else route.close("coach", {assignment: undefined, tab: undefined});
+  }
   const [error, fail] = useState("");
   const [version, reset] = useState(0);
   const lost = useCallback(
@@ -219,7 +225,8 @@ function Detail({
   close: () => void;
   lost: () => void;
 }) {
-  const [tab, show] = useState<(typeof tabs)[number]>("Workout");
+  const route = useWorkspaceHistory();
+  const tab = tabs.find(t => t === route.params.get("tab")) ?? "Workout";
   const [history, setHistory] = useState<History>();
   const [library, setLibrary] = useState<Exercise[]>([]);
   const [notes, setNotes] = useState<Note[]>();
@@ -366,7 +373,7 @@ function Detail({
                 className={tab === t ? "primary" : ""}
                 onClick={() => {
                   if (t !== tab) {
-                    show(t);
+                    route.update({tab: t});
                     setNotes(undefined);
                     fail("");
                     tell("");

@@ -437,3 +437,6 @@ GitHub main and Vercel match 9733f5e. CI passed. Two hosted onboarding and branc
 ### 28 December 2026 · Staging readiness
 
 [Local candidate 959418e](STAGING_READINESS.md) passed clean and synthetic preview builds, 397 unit tests and 28 browser cases. Protected Admin alias remains opt-in. No push, deployment or hosted verification.
+
+### Navigation and session recovery · 29 December
+[Local navigation work](NAVIGATION_SESSION_AUDIT.md) covers Admin history, login session recovery, Trainer selection and shared directory filters. Hosted review should repeat the signed-in Back, Forward, reload, account and logout paths on Android before release.

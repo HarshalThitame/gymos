@@ -1,8 +1,9 @@
 "use client";
 
+import { ViewMemory, ViewScroll } from "./view-state";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { pushWorkspace, useWorkspaceHistory } from "@/components/ui/workspace-history";
 import { PlatformAccount } from "./account";
 import {
   LayoutDashboard,
@@ -71,16 +72,26 @@ export function Platform({
     filter?: GymFilter,
   ) => ReactNode;
 }) {
-  const router = useRouter();
-  const account = useSearchParams().get("account") === "1";
+  const { params, close } = useWorkspaceHistory();
+  const account = params.get("account") === "1";
   const [count, countFactors] = useState<number | null>(null);
-  const [{ active, ticket, filter }, select] = useState<{
-    active: View;
-    ticket?: string;
-    filter?: GymFilter;
-  }>({ active: "overview" });
-  function navigate(active: View, ticket?: string, filter?: GymFilter) {
-    select({ active, ticket, filter });
+  const slug = (key: View) =>
+    key === "tenants" ? "subscriptions" : key === "catalog" ? "plans" : key;
+  const active =
+    items.find((i) => slug(i.key) === params.get("view"))?.key ?? "overview";
+  const ticket =
+    active === "support" ? (params.get("ticket") ?? undefined) : undefined;
+  const preset = params.get("filter");
+  const filter =
+    preset === "suspended" || preset === "trials" ? preset : undefined;
+  const accountParams = new URLSearchParams(params);
+  accountParams.set("account", "1");
+  function navigate(next: View, ticketId?: string, initial?: GymFilter) {
+    const query = new URLSearchParams({ view: slug(next) });
+    if (ticketId) query.set("ticket", ticketId);
+    if (initial && initial !== "all") query.set("filter", initial);
+    if (next !== active || ticketId !== ticket || initial !== filter)
+      pushWorkspace("/admin?" + query);
     requestAnimationFrame(() => {
       document
         .getElementById("workspace-content")
@@ -88,9 +99,9 @@ export function Platform({
       window.scrollTo(0, 0);
     });
   }
-  const [access, setAccess] = useState<"checking" | "allowed" | "denied">(
-    "checking",
-  );
+  const [access, setAccess] = useState<
+    "checking" | "allowed" | "denied" | "offline"
+  >("checking");
   const deny = useCallback(() => setAccess("denied"), []);
   useEffect(() => {
     let pending: AbortController | undefined;
@@ -106,7 +117,8 @@ export function Platform({
         body: JSON.stringify({ action: "session" }),
       })
         .then(async (response) => {
-          if (!response.ok) return false;
+          if (response.status === 401 || response.status === 403) return false;
+          if (!response.ok) throw Error();
           const session = await response.json();
           if (session.state !== "platform") return false;
           if (!controller.signal.aborted)
@@ -115,9 +127,10 @@ export function Platform({
             );
           return true;
         })
-        .catch(() => false)
+        .catch(() => null)
         .then((ok) => {
-          if (!controller.signal.aborted) setAccess(ok ? "allowed" : "denied");
+          if (!controller.signal.aborted)
+            setAccess(ok === null ? "offline" : ok ? "allowed" : "denied");
         });
     }
     const channel =
@@ -146,6 +159,15 @@ export function Platform({
         <main className="col-span-full text-center">
           {access === "checking" ? (
             <LoadingSkeleton />
+          ) : access === "offline" ? (
+            <>
+              <p role="status">
+                Could not verify your session. Check your connection.
+              </p>
+              <button className="btn" onClick={() => location.reload()}>
+                Retry
+              </button>
+            </>
           ) : (
             <>
               <h1>Super Admin</h1>
@@ -161,28 +183,31 @@ export function Platform({
       </div>
     );
   return (
-    <ApplicationShell<View>
-      workspace="Platform"
-      active={active}
-      items={items}
-      identity={{
-        role: "Super Admin",
-        initials: "SA",
-        accountHref: "/admin?account=1",
-      }}
-      initialDark={initialDark}
-      select={(active) => select({ active })}
-    >
-      <div className="ops">
-        {children(active, deny, navigate, ticket, filter)}
-        {account && (
-          <PlatformAccount
-            count={count}
-            denied={deny}
-            close={() => router.replace("/admin", { scroll: false })}
-          />
-        )}
-      </div>
-    </ApplicationShell>
+    <ViewMemory>
+      <ApplicationShell<View>
+        workspace="Platform"
+        active={active}
+        items={items}
+        identity={{
+          role: "Super Admin",
+          initials: "SA",
+          accountHref: "/admin?" + accountParams,
+        }}
+        initialDark={initialDark}
+        select={(key) => navigate(key)}
+      >
+        <div className="ops">
+          <ViewScroll view={active} />
+          {children(active, deny, navigate, ticket, filter)}
+          {account && (
+            <PlatformAccount
+              count={count}
+              denied={deny}
+              close={() => close("account", { account: undefined })}
+            />
+          )}
+        </div>
+      </ApplicationShell>
+    </ViewMemory>
   );
 }

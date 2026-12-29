@@ -1,4 +1,5 @@
 "use client";
+import { useWorkspaceHistory } from "@/components/ui/workspace-history";
 import type { DeskBranch } from "@/components/ui/desk-access";
 import { DeskShell } from "@/components/ui/desk-shell";
 import { useEffect, useRef, useState } from "react";
@@ -35,27 +36,30 @@ function DirectoryView({
   access: DeskBranch;
 }) {
   const owner = access.roles.includes("owner");
-  const [detail, show] = useState<Member>();
+  const route = useWorkspaceHistory();
+  const scoped = route.params.get("branch") === branch;
+  function choice(key: string, choices: string[], fallback: string) {
+    const value = scoped ? route.params.get(key) : null;
+    return value && choices.includes(value) ? value : fallback;
+  }
   const [options, choose] = useState(() => {
-    const params = new URLSearchParams(
-      typeof window === "undefined" ? "" : window.location.search,
-    );
-    const dues =
-      owner &&
-      params.get("branch") === branch &&
-      params.get("filter") === "dues";
-    return dues
-      ? { filter: "dues", sort: "dues" }
-      : { filter: "all", sort: "number" };
+    const filter = owner ? choice("filter", ["eligible","ending","expired","dues","visited","ready"], "all") : "all";
+    const sort = owner ? choice("sort", ["number","name","end","dues"], filter === "dues" ? "dues" : "number") : "number";
+    return {filter, sort};
   });
   const view = owner ? options : undefined;
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState({
     query: "",
-    status: options.filter === "dues" ? "all" : "active",
+    status: choice("status", ["active","archived","all"], options.filter === "dues" ? "all" : "active"),
   });
   const [pages, setPages] = useState<string[]>([]);
   const [data, setData] = useState<Directory>();
+  const detail = owner && scoped ? data?.rows.find(m => m.id === route.params.get("member")) : undefined;
+  function show(member?: Member) {
+    if (member) route.update({branch, member:member.id}, false, "member");
+    else route.close("member", {member:undefined});
+  }
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
   const [retry, setRetry] = useState(0);
@@ -120,7 +124,9 @@ function DirectoryView({
       setDownloading(false);
     }
   }
-  function update(query: string, status: string) {
+  function update(query: string, status: string, next = options) {
+    route.update({branch, status, filter: owner ? next.filter : undefined,
+      sort: owner ? next.sort : undefined, member: undefined}, true);
     setFilter({ query, status });
     setPages([]);
     setNote("");
@@ -128,12 +134,12 @@ function DirectoryView({
   }
   function refine(next: typeof options) {
     choose(next);
-    update(search, filter.status);
+    update(search, filter.status, next);
   }
   function reset() {
     choose({ filter: "all", sort: "number" });
     setSearch("");
-    update("", "active");
+    update("", "active", {filter:"all",sort:"number"});
   }
   const full = data && data.used >= data.cap;
   return (

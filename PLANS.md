@@ -505,3 +505,6 @@ Prepare a local release branch from verified main, include scoped RU files, add 
 ### 28 December 2026 · Staging readiness
 
 [Local candidate 959418e](docs/STAGING_READINESS.md) passed clean and synthetic preview builds, 397 unit tests and 28 browser cases. Protected Admin alias remains opt-in. No push, deployment or hosted verification.
+
+## Navigation and session recovery
+Work locally from staging-app 2bfa64a. Reproduce lost history, make workspace selection addressable, preserve authorized context on Back and refresh, and check login recovery, detail views and denied access. Run unit, browser, lint, types and build checks before any staging handoff. No deployment or data changes.

@@ -2,7 +2,7 @@
 
 import { Brand } from "@/components/crest";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Field } from "@/components/ui/primitives";
 import "./login.css";
 import SetupFlow, { headings, Workspace } from "../signup/setup";
@@ -37,11 +37,13 @@ type Access = {
 
 export default function Login({
   base,
+  resume = false,
   register = false,
   memberSignup = false,
   memberRegistration,
 }: {
   base?: string;
+  resume?: boolean;
   register?: boolean;
   memberSignup?: boolean;
   memberRegistration?: string;
@@ -55,6 +57,39 @@ export default function Login({
   const [session, setSession] = useState<Access>({ state: "signedOut" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [checking, check] = useState(resume);
+  useEffect(() => {
+    if (!resume) return;
+    const controller = new AbortController();
+    async function restore() {
+      try {
+        const response = await fetch("/api/access", {
+          method: "POST", cache: "no-store",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({action:"session"}),
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
+        });
+        if (!response.ok) {
+          if (![401,403].includes(response.status)) throw Error();
+          return;
+        }
+        const next: Access = await response.json();
+        if (controller.signal.aborted) return;
+        if (next.state === "platform") {
+          window.location.replace("/admin");
+          return;
+        }
+        setSession(next);
+      } catch {
+        if (!controller.signal.aborted) setError("Could not check your session. Retry Resume existing session.");
+      } finally {
+        if (!controller.signal.aborted) check(false);
+      }
+    }
+    void restore();
+    return () => controller.abort();
+  }, [resume]);
+  if (checking) return <main role="status">Checking your session…</main>;
   async function send(action: string, fields: object = {}) {
     setBusy(true);
     setNotice("");
@@ -461,7 +496,7 @@ export default function Login({
                     ) : (
                       <>
                         {session.state === "platform" ? (
-                          <Link className="btn" href="/admin">
+                          <Link replace className="btn" href="/admin">
                             Open Super Admin
                           </Link>
                         ) : (
@@ -476,47 +511,47 @@ export default function Login({
                               <Workspace data={session.workspace} />
                             )}
                             {session.grants?.some(g => g.role === "trainer") && (
-                              <Link href="/coach" className="btn primary" prefetch={false}>Open coach workspace</Link>
+                              <Link replace href="/coach" className="btn primary" prefetch={false}>Open coach workspace</Link>
                             )}
                             {session.grants?.some((g) => g.directory) && (
                               <div className="desk-shortcuts">
-                                <Link
+                                <Link replace
                                   className="btn primary"
                                   href="/desk/members"
                                 >
                                   Open members
                                 </Link>
-                                {session.grants.some(g => g.directory && g.role === "reception") && <Link className="btn" href="/desk/front-desk">Front desk</Link>}
+                                {session.grants.some(g => g.directory && g.role === "reception") && <Link replace className="btn" href="/desk/front-desk">Front desk</Link>}
                                 {session.grants.some(
                                   (g) => g.directory && g.reports,
                                 ) && (
                                   <>
-                                    <Link className="btn" href="/desk/overview">Overview</Link>
-                                    <Link className="btn" href="/desk/reports">
+                                    <Link replace className="btn" href="/desk/overview">Overview</Link>
+                                    <Link replace className="btn" href="/desk/reports">
                                       Reports
                                     </Link>
                                   </>
                                 )}
-                                <Link className="btn" href="/desk/attendance">
+                                <Link replace className="btn" href="/desk/attendance">
                                   Attendance
                                 </Link>
-                                <Link className="btn" href="/desk/finance">
+                                <Link replace className="btn" href="/desk/finance">
                                   Finance
                                 </Link>
-                                <Link className="btn" href="/desk/memberships">
+                                <Link replace className="btn" href="/desk/memberships">
                                   Memberships
                                 </Link>
                                 {session.grants.some(
                                   (g) => g.directory && g.leads,
                                 ) && (
-                                  <Link className="btn" href="/desk/leads">
+                                  <Link replace className="btn" href="/desk/leads">
                                     Leads
                                   </Link>
                                 )}
                                 {session.grants.some(
                                   (g) => g.directory && g.website,
                                 ) && (
-                                  <Link className="btn" href="/desk/website">
+                                  <Link replace className="btn" href="/desk/website">
                                     Website
                                   </Link>
                                 )}
@@ -524,16 +559,16 @@ export default function Login({
                             )}
                             {owner && (
                               <div className="desk-shortcuts owner-tools">
-                                <Link className="btn" href="/desk/subscription">
+                                <Link replace className="btn" href="/desk/subscription">
                                   Manage subscription
                                 </Link>
-                                <Link className="btn" href="/desk/support">
+                                <Link replace className="btn" href="/desk/support">
                                   Support tickets
                                 </Link>
                               </div>
                             )}
                             {session.grants?.some((g) => g.portal) && (
-                              <Link
+                              <Link replace
                                 prefetch={false}
                                 href="/me/home"
                                 className="btn primary"

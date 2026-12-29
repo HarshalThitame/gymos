@@ -1,3 +1,5 @@
+import { useWorkspaceHistory } from "@/components/ui/workspace-history";
+import { useViewState } from "./view-state";
 import { History } from "./records";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import {
@@ -411,13 +413,19 @@ export function GymDirectory({
   initial?: GymFilter;
   denied: Denied;
 }) {
-  const [filters, update] = useState({
+  const [filters, update] = useViewState("gyms:" + (initial ?? "all"), {
     ...defaults,
     access: initial === "suspended" ? "suspended" : "all",
     trials: initial === "trials",
   });
   const [target, confirm] = useState<Gym>();
-  const [detail, view] = useState<string>();
+  const route = useWorkspaceHistory();
+  const id = route.params.get("gym");
+  const detail = id && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id) ? id : undefined;
+  function view(gym?: string) {
+    if (gym) route.update({gym}, false, "gym");
+    else if (detail) route.close("gym", {gym: undefined});
+  }
   const [notice, say] = useState("");
   const query = {
     op: "gymDirectory",

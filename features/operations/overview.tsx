@@ -1,3 +1,4 @@
+import { useViewState } from "./view-state";
 import { useEffect, useState, useId } from "react";
 import {
   Info,
@@ -427,7 +428,7 @@ export function Overview({
   denied: () => void;
   navigate: Navigate;
 }) {
-  const [{ length, revision }, change] = useState({ length: 30, revision: 0 });
+  const [{ length, revision }, change] = useViewState("period", { length: 30, revision: 0 });
   const [version, refresh] = useState(0);
   const [all, show] = useState(false);
   const dashboard = usePanel("dashboard", version + revision, denied, length);

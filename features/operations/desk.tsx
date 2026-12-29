@@ -1,5 +1,7 @@
 "use client";
 
+import { useWorkspaceHistory } from "@/components/ui/workspace-history";
+import { useViewState } from "./view-state";
 import { DeskShell } from "@/components/ui/desk-shell";
 import { Overview, SubscriptionSummary } from "./overview";
 import {
@@ -104,7 +106,7 @@ export default function Operations({
           view === "catalog" ? (
             <Pricing denied={denied} />
           ) : view === "gyms" ? (
-            <GymDirectory denied={denied} initial={filter} />
+            <GymDirectory key={filter ?? "all"} denied={denied} initial={filter} />
           ) : view === "overview" ? (
             <Overview denied={denied} navigate={navigate} />
           ) : view === "email" ? (
@@ -112,7 +114,7 @@ export default function Operations({
           ) : (
             <Panel
               ticket={ticket}
-              key={view}
+              key={ticket ?? view}
               openPlans={
                 view === "tenants" ? () => navigate("catalog") : undefined
               }
@@ -150,22 +152,27 @@ function Panel({
   platform: boolean;
   denied?: () => void;
 }) {
-  const [inbox, setInbox] = useState<TicketFilter>("all");
-  const [term, setTerm] = useState("");
-  const [audit, setAudit] = useState(emptyAudit);
+  const [inbox, setInbox] = useViewState<TicketFilter>((ticket ?? tab) + ":inbox", "all");
+  const [term, setTerm] = useViewState((ticket ?? tab) + ":term", "");
+  const [audit, setAudit] = useViewState((ticket ?? tab) + ":audit", emptyAudit);
   const supportFilter = platform && tab === "support";
-  const [queue, setQueue] = useState({
+  const [queue, setQueue] = useViewState((ticket ?? tab) + ":queue", {
     stage: "all",
     search: "",
     dueOnly: false,
   });
-  const [status, filterStatus] = useState("all");
-  const [cycle, filterCycle] = useState("all");
+  const route = useWorkspaceHistory();
+  function subscriptionParam(key: string, allowed: object) {
+    const value = route.params.get(key);
+    return tab === "tenants" && value && Object.hasOwn(allowed, value) ? value : "all";
+  }
+  const status = subscriptionParam("status", subscriptionStates);
+  const cycle = subscriptionParam("cycle", mandateCycles);
   const filtered = tab === "tenants" && (status !== "all" || cycle !== "all");
   const [details, inspect] = useState<Gym>();
   const [target, setTarget] = useState<Gym>();
   const [saved, showSaved] = useState(false);
-  const [page, go] = useState(0);
+  const [page, go] = useViewState((ticket ?? tab) + ":page", 0);
   const [refresh, reload] = useState(0);
   const [data, set] = useState<Data>();
   const [busy, lock] = useState(true);
@@ -315,7 +322,7 @@ function Panel({
             <select
               value={status}
               onChange={(e) => {
-                filterStatus(e.target.value);
+                route.update({status:e.target.value}, true);
                 load(0);
               }}
             >
@@ -331,7 +338,7 @@ function Panel({
             <select
               value={cycle}
               onChange={(e) => {
-                filterCycle(e.target.value);
+                route.update({cycle:e.target.value}, true);
                 load(0);
               }}
             >
@@ -346,8 +353,7 @@ function Panel({
             className="btn"
             disabled={!filtered}
             onClick={() => {
-              filterStatus("all");
-              filterCycle("all");
+              route.update({status:undefined,cycle:undefined}, true);
               load(0);
             }}
           >
@@ -360,6 +366,7 @@ function Panel({
       )}
       {tab === "audit" && (
         <AuditFilters
+          initial={audit}
           busy={busy}
           apply={(q) => {
             setAudit(q);
@@ -392,6 +399,7 @@ function Panel({
           </div>
           <form
             className="sa-search"
+            key={term}
             onSubmit={(e) => {
               e.preventDefault();
               setTerm(String(new FormData(e.currentTarget).get("term")).trim());
@@ -405,7 +413,7 @@ function Panel({
           >
             <label>
               Subject, gym slug or ticket ID
-              <input name="term" maxLength={100} placeholder="Search tickets" />
+              <input defaultValue={term} name="term" maxLength={100} placeholder="Search tickets" />
             </label>
             <button disabled={busy} className="btn primary">
               Search
